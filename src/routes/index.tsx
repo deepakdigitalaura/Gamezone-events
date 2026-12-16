@@ -5,11 +5,8 @@ import inflatable from "@/assets/inflatable.jpg";
 import bounceCastle from "@/assets/stock/bounce-castle.jpg";
 import concessions from "@/assets/concessions.jpg";
 import yardGames from "@/assets/stock/yard-games.jpg";
-import { eventTypes, faqs, gallery, trucksFirst } from "@/data/catalog";
-import { useCatalog } from "@/lib/use-catalog";
+import { faqs } from "@/data/catalog";
 import { useCart } from "@/lib/cart";
-import { money } from "@/lib/pricing";
-import { ProductCard, TrailerCard } from "@/components/site/ProductCard";
 import { AvailabilityModal } from "@/components/site/AvailabilityModal";
 import { getTruckCatalog, saveAvailabilityQuote } from "@/lib/truck.functions";
 
@@ -84,66 +81,11 @@ const budgets = [
   "$5,000+",
 ];
 
-// Icons only — the categories themselves come from the database.
-const catIcon: Record<string, string> = {
-  "gaming-trucks": "🚚",
-  concessions: "🍦",
-  inflatables: "🏰",
-  interactives: "🎮",
-  "obstacle-courses": "🏁",
-  specialty: "✨",
-  "water-fun": "💦",
-  "photo-booths": "📸",
-  "tables-chairs": "🪑",
-  tents: "⛺",
-  "yard-games": "🎯",
-};
-
-const steps = [
-  {
-    n: "01",
-    title: "Pick your date",
-    text: "Tell us when and where. You see open start times and your travel fee before you pay.",
-  },
-  {
-    n: "02",
-    title: "Build your party",
-    text: "Choose a package and add-ons. Pay 50% today and the balance on arrival before gameplay, or pay in full.",
-  },
-  {
-    n: "03",
-    title: "We roll up",
-    text: "We bring the trailer, provide power and set up. Your Game Coach runs the games.",
-  },
-];
-
-const galleryCaptions = [
-  "The truck arrives",
-  "Bouncers & inflatables",
-  "Treats & concessions",
-  "Photo booths",
-  "The gaming lounge",
-  "Tents & seating",
-];
-
-// Owner-confirmed facts only (Dec 16 2026); no unverified console, game-count or Wi-Fi claims.
-const ticker = [
-  "GAME COACH INCLUDED",
-  "UP TO {CAP} PLAYERS AT ONE TIME",
-  "24 FT & 40 FT TRAILERS",
-  "WE PROVIDE OUR OWN POWER",
-  "CLIMATE-CONTROLLED",
-  "VR ADD-ON",
-];
-
 function Index() {
   const cat = Route.useLoaderData();
   const packages = cat.ok ? cat.packages : [];
   // Staff-editable (Admin → Trailer checkout); both trailers share this value for now.
   const capacity = cat.ok ? (cat.settings.playerCapacity ?? 24) : 24;
-  const { listings, categories } = useCatalog();
-  // The trailer card takes the first spot.
-  const popular = trucksFirst(listings).slice(0, 7);
   const [availabilityOpen, setAvailabilityOpen] = useState(false);
   // The date goes into the shared event details, so the popup and booking page start from it.
   const { event, setEvent } = useCart();
@@ -346,92 +288,25 @@ function Index() {
         </div>
       </section>
 
-      {/* ── TICKER ── */}
-      <div className="ticker" aria-hidden="true">
-        <div>
-          {[...ticker, ...ticker].map((w, i) => (
-            <span key={i}>
-              {w.replace("{CAP}", String(capacity))} <b>◆</b>{" "}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* ── SHOP BY CATEGORY ── */}
-      <section className="sec" style={{ paddingBottom: 20 }}>
-        <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow">Start here</p>
-            <h2>Shop by category</h2>
-          </div>
-          <div className="cats">
-            {categories.map((c) => (
-              <Link key={c.id} className="cat" to="/rentals" search={{ category: c.id }}>
-                <div className="ic">{catIcon[c.id] ?? "🎉"}</div>
-                <h3>{c.name}</h3>
-                <p>Shop now →</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── MOST BOOKED ── */}
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow c">Most booked</p>
-            <h2>The rentals everyone adds</h2>
-            <p>
-              Add rentals to your gaming party. Inflatables and event rentals need availability and
-              pricing confirmed by our team, so we quote them separately — nothing is reserved or
-              charged until you agree.
-            </p>
-          </div>
-          <div className="gzgrid">
-            <TrailerCard />
-            {popular.map((l) => (
-              <ProductCard key={l.slug} l={l} />
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── GAMING PACKAGES ── */}
-      <section className="sec" id="packages-home" style={{ background: "var(--bg2)" }}>
+      <section className="sec mk-sec" id="packages-home">
         <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow">Gaming trailer packages</p>
-            <h2>Pick your play time</h2>
-            <p>
-              Every package includes a Game Coach, a climate-controlled trailer and up to {capacity}{" "}
-              players gaming at one time. Prices shown{" "}
-              <strong style={{ color: "var(--cyan)" }}>before travel and HST</strong>. Need longer?
-              Add extra hours to the 3-hour package at $175 per hour, subject to availability.
-            </p>
+          <div className="mk-head">
+            <h2>Gaming Packages</h2>
+            <span className="mk-rule" />
+            <p>Choose a gaming trailer package that fits your event.</p>
           </div>
-          <div className="pkgs">
+          <div className="mk-pkgs">
             {packages.map((p) => {
               const rec = p.minutes === 120;
               const hrs = p.minutes / 60;
               return (
-                <article key={p.id} className={`pkg${rec ? " pop" : ""}`}>
-                  {rec && <span className="popflag">Recommended for birthdays</span>}
-                  <div className="pkg-icon" aria-hidden="true">
-                    🎮
-                  </div>
-                  <h3>{hrs} Hours</h3>
-                  <p className="tag">{p.blurb}</p>
-                  <div className="amt">{money(p.price)}</div>
-                  <p className="per">
-                    {hrs} hours of gaming · up to {capacity} players
-                  </p>
-                  <span className="beforetax">Before travel &amp; HST</span>
-                  <ul>
-                    {p.perks.map((k) => (
-                      <li key={k}>{k}</li>
-                    ))}
-                  </ul>
+                <article key={p.id} className={`mk-pkg${rec ? " pop" : ""}`}>
+                  <h3>
+                    <span aria-hidden="true">🎮</span> {hrs} Hours
+                    {rec && <span className="mk-rec">Recommended</span>}
+                  </h3>
+                  <p>{p.blurb}</p>
                   <Link
                     className="btn btn-lime"
                     to="/booking-gaming-trailer"
@@ -453,14 +328,12 @@ function Index() {
       </section>
 
       {/* ── EVENT ATTRACTIONS ── */}
-      <section className="sec sec-dark-alt">
+      <section className="sec mk-sec">
         <div className="wrap">
-          <div className="sec-head sec-head-row">
-            <div>
-              <p className="eyebrow">Add-ons &amp; extras</p>
-              <h2>EVENT ATTRACTIONS</h2>
-            </div>
-            <p className="sec-subtext">Add exciting attractions to your event quote.</p>
+          <div className="mk-head">
+            <h2>Event Attractions</h2>
+            <span className="mk-rule" />
+            <p>Add exciting attractions to your event quote.</p>
           </div>
           <div className="attractions-grid">
             {attractions.map((a) => {
@@ -489,7 +362,7 @@ function Index() {
       </section>
 
       {/* ── BUILD YOUR EVENT FORM ── */}
-      <section className="sec build-event-sec" id="build-event">
+      <section className="sec mk-sec build-event-sec" id="build-event">
         <div className="wrap build-event-wrap">
           <div className="build-event-left">
             <h2>
@@ -634,7 +507,7 @@ function Index() {
       </section>
 
       {/* ── CATEGORY TILES ── */}
-      <section className="sec cat-tiles-sec">
+      <section className="sec mk-sec cat-tiles-sec">
         <div className="wrap">
           <div className="cat-tiles">
             <Link className="cat-tile" to="/rentals" search={{ category: "inflatables" }}>
@@ -657,78 +530,17 @@ function Index() {
         </div>
       </section>
 
-      {/* ── HOW IT WORKS ── */}
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow c">How it works</p>
-            <h2>From idea to party in 3 steps</h2>
-          </div>
-          <div className="steps">
-            {steps.map((s) => (
-              <div className="step" key={s.n}>
-                <div className="n">{s.n}</div>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── BUILT FOR YOUR EVENT ── */}
-      <section className="sec" style={{ background: "var(--bg2)", paddingTop: 70 }}>
-        <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow">Every occasion</p>
-            <h2>Built for your event</h2>
-          </div>
-          <div className="occ">
-            {eventTypes.map((e) => (
-              <Link key={e.slug} to="/events/$type" params={{ type: e.slug }}>
-                <img src={e.image} alt={e.name} loading="lazy" />
-                <span className="ov">
-                  <h3>{e.name}</h3>
-                  <p>{e.headline}</p>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── GALLERY ── */}
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow c">Real parties</p>
-            <h2>Inside the Game Zone trailer</h2>
-            <p>Real GameZone photos — the trailer, the lounge, and the parties inside it.</p>
-          </div>
-          <div className="gal">
-            {gallery.map((g, i) => (
-              <figure key={g.alt}>
-                <img src={g.src} alt={g.alt} loading="lazy" />
-                <figcaption>
-                  <b>{galleryCaptions[i] ?? g.alt}</b>
-                  <Link to="/rentals">Browse rentals →</Link>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── FAQ ── */}
-      <section className="sec">
+      <section className="sec mk-sec">
         <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow c">Good to know</p>
+          <div className="mk-head">
             <h2>Frequently Asked Questions</h2>
+            <span className="mk-rule" />
           </div>
           <div className="faq">
             {faqs
               .filter((f) => f.home)
+              .slice(0, 3)
               .map((f) => (
                 <details key={f.q}>
                   <summary>{f.q}</summary>
