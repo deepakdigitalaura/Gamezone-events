@@ -433,7 +433,7 @@ function Index() {
                     ))}
                   </ul>
                   <Link
-                    className={`btn ${rec ? "btn-lime" : "btn-cyan"}`}
+                    className="btn btn-lime"
                     to="/booking-gaming-trailer"
                     search={{ hours: hrs }}
                   >
