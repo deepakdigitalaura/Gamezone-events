@@ -2805,56 +2805,21 @@ body.gz .hero-v2 h1 {
   }
 }
 
-/* Dec 15 mockup footer: one neon-bordered row */
-body.gz .mk-footer {
-  padding: 24px 0 16px;
-}
-body.gz .mk-fbar {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 14px 22px;
+/* Dec 15 mockup footer theme: neon cyan-bordered panel, same content */
+body.gz footer .fgrid {
+  padding: 26px 28px;
   border: 1.5px solid var(--cyan);
   border-radius: 12px;
   background: linear-gradient(180deg, #0f2046, #0a1430);
   box-shadow: 0 0 14px rgba(2, 183, 227, 0.3);
 }
-body.gz .mk-fbar nav {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
+body.gz footer h4 {
+  color: var(--cyan);
+  font-style: italic;
 }
-body.gz .mk-fbar nav a {
-  color: var(--text);
-  padding: 4px 14px;
-  border-left: 1px solid rgba(255, 255, 255, 0.35);
-  font-size: 0.9rem;
-}
-body.gz .mk-fbar nav a:hover,
-body.gz .mk-fphone:hover {
+body.gz footer .fgrid a:hover {
   color: var(--cyan);
 }
-body.gz .mk-fphone {
-  color: var(--text);
-  font-family: "Chakra Petch", sans-serif;
-  font-weight: 700;
-  font-size: 1.1rem;
-  white-space: nowrap;
-}
-body.gz .mk-footer .fbot {
-  margin-top: 12px;
-}
-@media (max-width: 760px) {
-  body.gz .mk-fbar {
-    flex-wrap: wrap;
-    justify-content: space-between;
-  }
-  body.gz .mk-fbar nav {
-    order: 3;
-    flex-basis: 100%;
-  }
-  body.gz .mk-fbar nav a {
-    border-left: 0;
-    padding: 4px 10px 4px 0;
-  }
+body.gz footer .fbot {
+  border-top: 0;
 }

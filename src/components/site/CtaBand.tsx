@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useRouterState } from "@tanstack/react-router";
 import { AvailabilityModal } from "./AvailabilityModal";
 
 /**
@@ -8,9 +7,6 @@ import { AvailabilityModal } from "./AvailabilityModal";
  */
 export function CtaBand() {
   const [open, setOpen] = useState(false);
-  // The homepage mockup (Dec 15) has no band; its own availability widget covers this.
-  const home = useRouterState({ select: (s) => s.location.pathname === "/" });
-  if (home) return null;
   return (
     <section className="cta">
       <div className="wrap">
