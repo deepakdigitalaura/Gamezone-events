@@ -2823,3 +2823,53 @@ body.gz footer .fgrid a:hover {
 body.gz footer .fbot {
   border-top: 0;
 }
+
+/* Dec 15 mockup theme for the CTA band: neon panel instead of flat lime */
+body.gz .cta {
+  background: transparent;
+  padding: 28px 0 0;
+}
+body.gz .cta .wrap {
+  padding-top: 26px;
+  padding-bottom: 26px;
+  border: 1.5px solid var(--cyan);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #0f2046, #0a1430);
+  box-shadow: 0 0 14px rgba(2, 183, 227, 0.3);
+}
+body.gz .cta h2 {
+  color: var(--text);
+  font-style: italic;
+  font-weight: 800;
+}
+body.gz .cta p {
+  color: var(--text);
+}
+body.gz .cta .btn:not(.btn-call-outline) {
+  background: var(--lime);
+  color: #08110a;
+  box-shadow: 0 0 14px rgba(89, 220, 29, 0.5);
+}
+body.gz .cta .btn-call-outline {
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+body.gz .cta .wrap {
+  padding-left: 28px;
+  padding-right: 28px;
+}
+body.gz .cta .btn-call-outline {
+  color: var(--cyan) !important;
+}
+body.gz .cta .btn-call-outline::before {
+  background: var(--cyan);
+}
+body.gz .cta .btn-call-outline::after {
+  background: #0d1b3e;
+}
+body.gz .cta .btn-call-outline:hover {
+  color: #08110a !important;
+}
+body.gz .cta .btn-call-outline:hover::after {
+  background: var(--cyan);
+}
