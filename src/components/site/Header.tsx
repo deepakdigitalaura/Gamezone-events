@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Phone } from "lucide-react";
-import logo from "@/assets/game-zone-logo.webp";
+import { ChevronDown, Menu, Phone } from "lucide-react";
+import badge from "@/assets/gz-badge.webp";
 import cities from "@/data/cities.json";
 
 // Header matches the Dec 15 mockup: logo + 3 dropdown groups + phone number only.
@@ -44,18 +44,13 @@ export function Header() {
   return (
     <header>
       <div className="wrap nav">
-        <Link className="logo" to="/">
-          <img src={logo} alt="GameZone Events logo" width={110} height={72} />
+        <Link className="logo" to="/" aria-label="Game Zone Events home">
+          <img src={badge} alt="" width={84} height={56} />
+          <span className="wordmark">
+            Game Zone
+            <span>Events</span>
+          </span>
         </Link>
-        <button
-          className="burger"
-          aria-label="Menu"
-          aria-expanded={open}
-          aria-controls="mainnav"
-          onClick={() => setOpen(!open)}
-        >
-          ☰
-        </button>
         <nav id="mainnav" aria-label="Main" className={open ? "open" : undefined}>
           {navGroups.map((g) => (
             <div className="hasmenu" key={g.label}>
@@ -64,7 +59,7 @@ export function Header() {
                 activeProps={{ className: "on", "aria-current": "page" }}
                 onClick={() => setOpen(false)}
               >
-                {g.label} ▾
+                {g.label} <ChevronDown className="chev" size={16} aria-hidden="true" />
               </Link>
               <div className="citymenu">
                 {g.links.map((l) => (
@@ -77,8 +72,17 @@ export function Header() {
           ))}
         </nav>
         <a className="header-phone" href="tel:+14377756910">
-          <Phone className="neo" size={16} aria-hidden="true" /> 437-775-6910
+          <Phone className="neo" size={20} aria-hidden="true" /> 437-775-6910
         </a>
+        <button
+          className="burger"
+          aria-label="Menu"
+          aria-expanded={open}
+          aria-controls="mainnav"
+          onClick={() => setOpen(!open)}
+        >
+          <Menu size={26} aria-hidden="true" />
+        </button>
       </div>
     </header>
   );

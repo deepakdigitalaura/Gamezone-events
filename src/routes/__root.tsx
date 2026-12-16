@@ -105,7 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;500;600&family=Exo+2:ital,wght@1,800;1,900&family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:ital,wght@0,500;0,600;1,600;1,700&display=swap",
       },
       { rel: "stylesheet", href: gamezoneCss },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
@@ -143,6 +143,8 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const bare = useRouterState({ select: (s) => isBarePath(s.location.pathname) });
+  // The Dec 15 homepage mockup has no CTA band or floating contact rail.
+  const home = useRouterState({ select: (s) => s.location.pathname === "/" });
   useEffect(captureAttribution, []);
 
   return (
@@ -157,9 +159,9 @@ function RootComponent() {
             <main id="main">
               <Outlet />
             </main>
-            <CtaBand />
+            {!home && <CtaBand />}
             <Footer />
-            <FloatCall />
+            {!home && <FloatCall />}
           </>
         )}
       </CartProvider>
