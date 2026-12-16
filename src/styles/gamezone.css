@@ -1545,6 +1545,11 @@ body.gz {
       font-size: 0.7rem;
       padding: 7px 11px;
     }
+    /* Client Dec 16: the rail must not sit on top of card/section content on mobile —
+       reserve clearance on the right so it floats over empty space, not cards. */
+    .wrap {
+      padding-right: 58px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .card,
