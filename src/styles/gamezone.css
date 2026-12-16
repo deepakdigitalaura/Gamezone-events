@@ -265,7 +265,7 @@ body.gz {
     opacity: 0.45;
     cursor: not-allowed;
   }
-  /* Header */
+  /* Header — matches the Dec 15 mockup: thin neon top line, logo, 3 dropdowns, phone only */
   header {
     position: sticky;
     top: 0;
@@ -274,23 +274,24 @@ body.gz {
     backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line);
   }
-  .topbar {
-    background: #0d120f;
-    border-bottom: 1px solid var(--line);
-    font-size: 0.8rem;
-    color: var(--gzmuted);
+  header::before {
+    content: "";
+    display: block;
+    height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
   }
-  .topbar .wrap {
+  .header-phone {
     display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding-top: 7px;
-    padding-bottom: 7px;
-    flex-wrap: wrap;
-  }
-  .topbar a {
-    color: var(--cyan);
+    align-items: center;
+    gap: 7px;
+    font-family: "Chakra Petch";
     font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .header-phone .neo {
+    color: var(--cyan);
   }
   .nav {
     display: flex;
@@ -370,66 +371,6 @@ body.gz {
   }
   .citymenu a:hover {
     color: var(--lime);
-  }
-  /* Header cart button: same flipped cut-corner shape as .btn-cut — TL + BR corners diagonally cut, TR + BL square/joined. clip-path alone clipped the border off the diagonals, so the outline is drawn as a clipped outer layer behind an identically-clipped inner fill inset by 1.5px: one continuous border line on every edge, no gaps. Icon, badge, size and position unchanged. */
-  .cartbtn {
-    position: relative;
-    isolation: isolate;
-    background: transparent;
-    border: 0;
-    color: #fff;
-    width: 46px;
-    height: 46px;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    font-size: 1.15rem;
-  }
-  .cartbtn::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.42);
-    clip-path: polygon(
-      12px 0,
-      100% 0,
-      100% calc(100% - 12px),
-      calc(100% - 12px) 100%,
-      0 100%,
-      0 12px
-    );
-    z-index: -2;
-  }
-  .cartbtn::after {
-    content: "";
-    position: absolute;
-    inset: 1.5px;
-    background: var(--panel2);
-    clip-path: polygon(
-      11px 0,
-      100% 0,
-      100% calc(100% - 11px),
-      calc(100% - 11px) 100%,
-      0 100%,
-      0 11px
-    );
-    z-index: -1;
-  }
-  .badge {
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    background: var(--lime);
-    color: #081400;
-    font-size: 0.62rem;
-    font-weight: 800;
-    min-width: 17px;
-    height: 17px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    padding: 0 4px;
-    line-height: 1;
   }
   .burger {
     display: none;
@@ -1166,50 +1107,57 @@ body.gz {
   .cta .btn:hover {
     background: #14240c;
   }
+  /* Thin single-bar footer matching the Dec 15 mockup */
   footer {
     background: #040605;
-    padding: 64px 0 30px;
+    padding: 20px 0;
     border-top: 1px solid var(--line);
   }
-  .fgrid {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr 1fr;
-    gap: 30px;
+  .fbar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
   }
-  footer img {
-    height: 64px;
+  .flogo img {
+    height: 48px;
     width: auto;
   }
-  footer h4 {
-    font-size: 0.85rem;
-    margin-bottom: 16px;
-    color: #fff;
-  }
-  footer ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 10px;
-  }
-  footer li a,
-  footer p {
-    color: var(--gzmuted);
-    font-size: 0.92rem;
-  }
-  footer li a:hover {
-    color: var(--lime);
-  }
-  .fbot {
-    border-top: 1px solid var(--line);
-    margin-top: 40px;
-    padding-top: 20px;
+  .flinks {
     display: flex;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 22px;
     flex-wrap: wrap;
+    margin: 0 auto 0 0;
+  }
+  .flinks a {
+    font-family: "Chakra Petch";
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    color: var(--gzmuted);
+  }
+  .flinks a:hover {
+    color: var(--cyan);
+  }
+  .fphone {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: "Chakra Petch";
+    font-weight: 700;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .fphone .neo {
+    color: var(--cyan);
+  }
+  .fnote {
+    text-align: center;
+    font-style: italic;
+    font-size: 0.78rem;
     color: var(--muted2);
-    font-size: 0.84rem;
+    margin: 10px 0 0;
   }
   /* Views / forms / cart */
   .view {
@@ -1574,9 +1522,6 @@ body.gz {
     .gzgrid {
       grid-template-columns: repeat(2, 1fr);
     }
-    .fgrid {
-      grid-template-columns: 1fr 1fr;
-    }
   }
   @media (max-width: 760px) {
     .aboutgrid {
@@ -1643,8 +1588,13 @@ body.gz {
     .hero-in {
       padding: 58px 0 0;
     }
-    .fgrid {
-      grid-template-columns: 1fr;
+    .fbar {
+      justify-content: center;
+      text-align: center;
+    }
+    .flinks {
+      justify-content: center;
+      margin: 0;
     }
     .summary {
       position: static;
@@ -1689,9 +1639,6 @@ body.gz {
     .nav .logo img {
       height: 60px;
     }
-  }
-  .cartbtn {
-    text-decoration: none;
   }
   a:focus-visible,
   button:focus-visible,
@@ -1769,9 +1716,6 @@ body.gz {
     color: var(--lime);
     font-family: "Chakra Petch";
     font-weight: 700;
-  }
-  .fsocial a {
-    color: var(--cyan);
   }
 
   /* =====================================================================
@@ -2805,24 +2749,6 @@ body.gz .hero-v2 h1 {
   }
 }
 
-/* Dec 15 mockup footer theme: neon cyan-bordered panel, same content */
-body.gz footer .fgrid {
-  padding: 26px 28px;
-  border: 1.5px solid var(--cyan);
-  border-radius: 12px;
-  background: linear-gradient(180deg, #0f2046, #0a1430);
-  box-shadow: 0 0 14px rgba(2, 183, 227, 0.3);
-}
-body.gz footer h4 {
-  color: var(--cyan);
-  font-style: italic;
-}
-body.gz footer .fgrid a:hover {
-  color: var(--cyan);
-}
-body.gz footer .fbot {
-  border-top: 0;
-}
 
 /* Dec 15 mockup theme for the CTA band: neon panel instead of flat lime */
 body.gz .cta {
