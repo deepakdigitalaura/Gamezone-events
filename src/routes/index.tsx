@@ -5,6 +5,24 @@ import inflatable from "@/assets/inflatable.jpg";
 import bounceCastle from "@/assets/stock/bounce-castle.jpg";
 import concessions from "@/assets/concessions.jpg";
 import yardGames from "@/assets/stock/yard-games.jpg";
+import {
+  CalendarDays,
+  Castle,
+  CheckCircle2,
+  Clock,
+  Gamepad2,
+  Info,
+  Mail,
+  MapPin,
+  MessageSquare,
+  PartyPopper,
+  Phone,
+  Snowflake,
+  Truck,
+  User,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { faqs } from "@/data/catalog";
 import { useCart } from "@/lib/cart";
 import { AvailabilityModal } from "@/components/site/AvailabilityModal";
@@ -39,17 +57,17 @@ export const Route = createFileRoute("/")({
 // 3 trust items matching the client's Dec 16 mockup.
 const trust = [
   {
-    icon: "🎮",
+    icon: Gamepad2,
     label: "Game Coach included",
     desc: "A friendly, professional host for a smooth, fun experience.",
   },
   {
-    icon: "👥",
+    icon: Users,
     label: "Up to {CAP} players",
     desc: "Room for the whole crew to play together.",
   },
   {
-    icon: "❄️",
+    icon: Snowflake,
     label: "Climate controlled",
     desc: "Comfortable, all-season gaming in our mobile trailers.",
   },
@@ -199,7 +217,7 @@ function Index() {
           {/* Availability widget */}
           <aside className="avail-widget" aria-label="Check gaming trailer availability">
             <h3>
-              <span className="avail-icon">📅</span> Gaming Trailer Availability
+              <CalendarDays className="neo" aria-hidden="true" /> Gaming Trailer Availability
             </h3>
             <div className="avail-tabs" role="tablist">
               {eventTypeTabs.map((t, i) => (
@@ -219,7 +237,9 @@ function Index() {
               <label>
                 <span>Date</span>
                 <span className="avail-input-wrap">
-                  <span className="field-icon">📅</span>
+                  <span className="field-icon">
+                    <CalendarDays className="neo" size={16} />
+                  </span>
                   <input
                     type="date"
                     value={widgetDate}
@@ -232,7 +252,9 @@ function Index() {
               <label>
                 <span>Duration</span>
                 <span className="avail-input-wrap">
-                  <span className="field-icon">⏱</span>
+                  <span className="field-icon">
+                    <Clock className="neo" size={16} />
+                  </span>
                   <select
                     value={widgetDuration}
                     onChange={(e) => setWidgetDuration(e.target.value)}
@@ -248,7 +270,9 @@ function Index() {
             <label className="avail-city">
               <span>City / postal code</span>
               <span className="avail-input-wrap">
-                <span className="field-icon">📍</span>
+                <span className="field-icon">
+                  <MapPin className="neo" size={16} />
+                </span>
                 <input
                   type="text"
                   placeholder="Enter city or postal code"
@@ -266,7 +290,8 @@ function Index() {
               Check Availability
             </button>
             <p className="avail-note">
-              <span className="avail-note-icon">🚚</span> Travel and total shown before payment.
+              <Truck className="neo" size={16} aria-hidden="true" /> Travel and total shown before
+              payment.
             </p>
           </aside>
         </div>
@@ -277,7 +302,9 @@ function Index() {
           <div className="wrap">
             {trust.map((t) => (
               <div key={t.label}>
-                <span className="trust-icon">{t.icon}</span>
+                <span className="trust-icon">
+                  <t.icon className="neo" size={36} aria-hidden="true" />
+                </span>
                 <span>
                   <strong>{t.label.replace("{CAP}", String(capacity))}</strong>
                   <span className="trust-desc">{t.desc}</span>
@@ -303,7 +330,7 @@ function Index() {
               return (
                 <article key={p.id} className={`mk-pkg${rec ? " pop" : ""}`}>
                   <h3>
-                    <span aria-hidden="true">🎮</span> {hrs} Hours
+                    <Gamepad2 className="neo" size={28} aria-hidden="true" /> {hrs} Hours
                     {rec && <span className="mk-rec">Recommended</span>}
                   </h3>
                   <p>{p.blurb}</p>
@@ -357,7 +384,10 @@ function Index() {
               );
             })}
           </div>
-          <p className="attractions-note">ℹ️ Quote-only. Availability confirmed separately.</p>
+          <p className="attractions-note">
+            <Info className="neo" size={16} aria-hidden="true" /> Quote-only. Availability confirmed
+            separately.
+          </p>
         </div>
       </section>
 
@@ -383,7 +413,10 @@ function Index() {
           >
             {buildStatus === "done" ? (
               <div className="build-success">
-                <p>🎉 Thanks! We'll be in touch within one business day to plan your event.</p>
+                <p>
+                  <PartyPopper className="neo" size={18} aria-hidden="true" /> Thanks! We'll be in
+                  touch within one business day to plan your event.
+                </p>
               </div>
             ) : (
               <>
@@ -391,7 +424,9 @@ function Index() {
                   <label>
                     Name *
                     <span className="field-wrap">
-                      <span className="field-icon">👤</span>
+                      <span className="field-icon">
+                        <User className="neo" size={16} />
+                      </span>
                       <input
                         required
                         type="text"
@@ -404,7 +439,9 @@ function Index() {
                   <label>
                     Email *
                     <span className="field-wrap">
-                      <span className="field-icon">✉️</span>
+                      <span className="field-icon">
+                        <Mail className="neo" size={16} />
+                      </span>
                       <input
                         required
                         type="email"
@@ -419,7 +456,9 @@ function Index() {
                   <label>
                     Event date *
                     <span className="field-wrap">
-                      <span className="field-icon">📅</span>
+                      <span className="field-icon">
+                        <CalendarDays className="neo" size={16} />
+                      </span>
                       <input
                         required
                         type="date"
@@ -431,7 +470,9 @@ function Index() {
                   <label>
                     City / postal code *
                     <span className="field-wrap">
-                      <span className="field-icon">📍</span>
+                      <span className="field-icon">
+                        <MapPin className="neo" size={16} />
+                      </span>
                       <input
                         required
                         type="text"
@@ -446,7 +487,9 @@ function Index() {
                   <label>
                     Phone (optional)
                     <span className="field-wrap">
-                      <span className="field-icon">📞</span>
+                      <span className="field-icon">
+                        <Phone className="neo" size={16} />
+                      </span>
                       <input
                         type="tel"
                         placeholder="(437) 775-6910"
@@ -458,7 +501,9 @@ function Index() {
                   <label>
                     Budget (optional)
                     <span className="field-wrap">
-                      <span className="field-icon">💰</span>
+                      <span className="field-icon">
+                        <Wallet className="neo" size={16} />
+                      </span>
                       <select value={buildBudget} onChange={(e) => setBuildBudget(e.target.value)}>
                         {budgets.map((b) => (
                           <option key={b}>{b}</option>
@@ -470,7 +515,9 @@ function Index() {
                 <label className="build-full">
                   Message (optional)
                   <span className="field-wrap">
-                    <span className="field-icon field-icon-top">💬</span>
+                    <span className="field-icon field-icon-top">
+                      <MessageSquare className="neo" size={16} />
+                    </span>
                     <textarea
                       rows={3}
                       placeholder="Tell us about your event, group size or any special requests…"
@@ -481,7 +528,8 @@ function Index() {
                 </label>
                 {checkedAttractions.length > 0 && (
                   <p className="build-interests">
-                    ✅ Adding to your quote:{" "}
+                    <CheckCircle2 className="neo" size={16} aria-hidden="true" /> Adding to your
+                    quote:{" "}
                     {checkedAttractions
                       .map((id) => attractions.find((a) => a.id === id)?.name)
                       .filter(Boolean)
@@ -511,7 +559,9 @@ function Index() {
         <div className="wrap">
           <div className="cat-tiles">
             <Link className="cat-tile" to="/rentals" search={{ category: "inflatables" }}>
-              <span className="cat-tile-icon">🏰</span>
+              <span className="cat-tile-icon">
+                <Castle className="neo" size={34} aria-hidden="true" />
+              </span>
               <div>
                 <strong>Inflatables &amp; Event Rentals</strong>
                 <span>Bounce houses, obstacle courses and more.</span>
@@ -519,7 +569,9 @@ function Index() {
               <span className="cat-tile-arrow">›</span>
             </Link>
             <Link className="cat-tile" to="/groups">
-              <span className="cat-tile-icon">👥</span>
+              <span className="cat-tile-icon">
+                <Users className="neo" size={34} aria-hidden="true" />
+              </span>
               <div>
                 <strong>Corporate &amp; Schools</strong>
                 <span>Team events, school programs and group bookings.</span>
