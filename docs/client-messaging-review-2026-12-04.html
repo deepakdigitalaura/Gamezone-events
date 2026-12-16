@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameZone Messaging Review</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --ink: #1c1c1e; --muted: #5f6368; --line: #e2e2de;
+    --accent: #5b3fd6;
+    --ok-bg: #e5f4ea; --ok-ink: #17663a;
+    --part-bg: #fff3d6; --part-ink: #8a5a00;
+    --no-bg: #fde7e7; --no-ink: #a12828;
+    --wait-bg: #e8eefc; --wait-ink: #2b4fa8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141416; --card: #1d1d21; --ink: #ececef; --muted: #a3a3ab; --line: #2f2f35;
+      --accent: #a594ff;
+      --ok-bg: #16331f; --ok-ink: #7fd8a0;
+      --part-bg: #3a2e10; --part-ink: #f2c766;
+      --no-bg: #3d1a1a; --no-ink: #ff9b9b;
+      --wait-bg: #1b2747; --wait-ink: #9db6ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 12px; padding-top: 8px; border-top: 2px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 20px 0 6px; }
+  p, li { max-width: 72ch; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .grid .card { margin: 0; }
+  .card h3 { margin-top: 0; }
+  .kpi { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  .kpi div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-width: 130px; }
+  .kpi b { display: block; font-size: 1.5rem; }
+  .kpi span { color: var(--muted); font-size: .85rem; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: var(--bg); }
+  tr:last-child td { border-bottom: 0; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+  .ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .part { background: var(--part-bg); color: var(--part-ink); }
+  .no { background: var(--no-bg); color: var(--no-ink); }
+  .wait { background: var(--wait-bg); color: var(--wait-ink); }
+  .note { border-left: 4px solid var(--accent); }
+  .discuss { min-width: 160px; color: var(--muted); }
+  .discuss::after { content: ""; display: block; border-bottom: 1px dashed var(--line); height: 22px; }
+  ol.steps li { margin-bottom: 6px; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 40px; }
+  @media print {
+    body { background: #fff; }
+    main { padding: 0; }
+    .card, .table-wrap { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<h1>GameZone: client messaging documents review</h1>
+<p class="sub">What the client sent on 2 Dec 2026, what we have already built, and what we need to decide. Prepared 4 Dec 2026.</p>
+
+<div class="card note">
+  <strong>In short:</strong> The client wants every customer message pre-written: emails, WhatsApp, SMS and social replies, each sent automatically at the right moment of a booking.
+  Our booking system already has the key rule ("paid → staff approves → confirmed") and a message queue. What we still need:
+  <strong>an email/SMS/WhatsApp provider</strong>, <strong>the client's approval on prices and policies</strong>, and the work to load these templates.
+</div>
+
+<div class="kpi">
+  <div><b>3</b><span>documents received</span></div>
+  <div><b>~95</b><span>message templates</span></div>
+  <div><b>52</b><span>FAQ answers</span></div>
+  <div><b>20</b><span>social post ideas</span></div>
+</div>
+
+<h2>1. What the three documents contain</h2>
+<div class="grid">
+  <div class="card">
+    <h3>Customer Communication &amp; Automation</h3>
+    <p>48 pages. The main one. Every automatic email, WhatsApp and SMS from first enquiry to after the event, with when each one sends and when it must stop.</p>
+  </div>
+  <div class="card">
+    <h3>Social Media &amp; Marketing Library</h3>
+    <p>13 pages. Instagram/Facebook DM replies, post captions, Reel/TikTok ideas and proposed campaigns. <em>Reference only; the client says it is not final copy.</em></p>
+  </div>
+  <div class="card">
+    <h3>FAQ &amp; Quick Reply Library</h3>
+    <p>13 pages. 52 common customer questions with a full answer and a short SMS answer, plus rules for an AI chat assistant.</p>
+  </div>
+</div>
+
+<h3>Message groups in the main document</h3>
+<div class="table-wrap"><table>
+  <tr><th>Group</th><th>What it covers</th></tr>
+  <tr><td><b>R01–R23</b> Home parties</td><td>Enquiry reply, quote, follow-ups (24h / 72h / 7 days), payment receipt, final confirmation, 7-day prep, day-before reminder, thank-you + review, yearly rebooking, abandoned checkout (1h / 24h), budget options, large groups, shared parties, game requests, gifts, extra time</td></tr>
+  <tr><td><b>C01–C21</b> Corporate / school / camp</td><td>Same journey, more formal: planning calls, proposals, purchase orders, venue paperwork, insurance requests, partner items pending</td></tr>
+  <tr><td><b>P01–P05</b> Payments</td><td>How to pay, failed payment, e-transfer being checked, partial payment, overdue balance</td></tr>
+  <tr><td><b>X01–X16</b> Problems &amp; changes</td><td>Cancel / reschedule, weather, blocked parking, complaints, refunds, opt-out, "talk to a human"</td></tr>
+  <tr><td><b>L01–L08</b> Marketing</td><td>Referral credit, winter offer, past-customer win-back, early access (all need marketing permission)</td></tr>
+  <tr><td><b>S…</b> Short texts</td><td>Missed call, crew on the way, running late, short-notice booking</td></tr>
+  <tr><td><b>V01–V03</b> Partners</td><td>Availability request to a supplier, confirmed work order, chasing an update</td></tr>
+</table></div>
+
+<h3>Key rules the client wants</h3>
+<ul>
+  <li><b>Payment ≠ confirmation.</b> After payment the customer gets a receipt ("awaiting staff review"). "You're confirmed" only goes out after staff approve.</li>
+  <li><b>One channel per message.</b> Never send the same thing by email, WhatsApp and SMS together.</li>
+  <li><b>Follow-ups stop</b> the moment the customer replies, pays, or staff take over.</li>
+  <li><b>Quiet hours:</b> no non-urgent messages outside 9 a.m.–8 p.m. Toronto time.</li>
+  <li><b>No blank placeholders</b> ever reach a customer. Each message is sent exactly once and logged.</li>
+  <li><b>Canadian anti-spam law (CASL):</b> marketing messages need consent, business ID and an unsubscribe link.</li>
+  <li><b>Travel is never discounted.</b> Any deal is shown as a separate "package credit".</li>
+</ul>
+
+<h2>2. What is built vs missing</h2>
+<div class="table-wrap"><table>
+  <tr><th>Item</th><th>Status</th><th>Notes</th></tr>
+  <tr><td>Paid → staff approval → confirmed flow</td><td><span class="pill ok">Built</span></td><td>Live. Receipt and confirmation are two separate messages, matching R06 / R07.</td></tr>
+  <tr><td>Message queue (send once, retry, log, cancel)</td><td><span class="pill ok">Built</span></td><td>Daily cron runs it. Already prevents duplicate sends.</td></tr>
+  <tr><td>Messages already queued by the system</td><td><span class="pill ok">Built</span></td><td>Request received, payment receipt, booking confirmed, cancelled, rescheduled, quote ready, staff approval reminders. These only need the client's new wording.</td></tr>
+  <tr><td>Corporate rates ($799 / $1,099 / $1,399 / $1,699)</td><td><span class="pill ok">Built</span></td><td>Live on /groups; matches the document.</td></tr>
+  <tr><td>Toronto travel by distance, city zones</td><td><span class="pill ok">Built</span></td><td>Live. Document's "$75 minimum or $2.50/km" to be double-checked against our settings.</td></tr>
+  <tr><td>Quote follow-ups</td><td><span class="pill part">Partial</span></td><td>We send one follow-up at 48h. Client wants three: 24h, 72h, 7 days.</td></tr>
+  <tr><td>Actually delivering email</td><td><span class="pill no">Missing</span></td><td><b>No email provider connected.</b> This is still the main launch blocker.</td></tr>
+  <tr><td>WhatsApp &amp; SMS</td><td><span class="pill no">Missing</span></td><td>Needs WhatsApp Business account (Meta-approved templates) and an SMS provider.</td></tr>
+  <tr><td>7-day prep, day-before, thank-you / review messages</td><td><span class="pill no">Missing</span></td><td>Easy to add to the queue once email works.</td></tr>
+  <tr><td>Abandoned-checkout reminders (1h / 24h)</td><td><span class="pill no">Missing</span></td><td>Needs a secure "resume booking" link.</td></tr>
+  <tr><td>Quiet hours, opt-out / unsubscribe, consent records</td><td><span class="pill no">Missing</span></td><td>Required before any marketing message.</td></tr>
+  <tr><td>Weekday vs weekend pricing</td><td><span class="pill wait">Needs approval</span></td><td>See prices below.</td></tr>
+  <tr><td>Referral, winter offer, giveaway</td><td><span class="pill wait">Needs approval</span></td><td>All marked "proposed" by the client.</td></tr>
+  <tr><td>AI chat assistant using the FAQ</td><td><span class="pill wait">Later</span></td><td>Not in current scope. FAQ can be a website FAQ page first.</td></tr>
+  <tr><td>Social media posts / DM auto-replies</td><td><span class="pill wait">Client side</span></td><td>Done in Meta Business Suite by their marketing person, not on our website.</td></tr>
+</table></div>
+
+<h2>3. Where the documents differ from the live site</h2>
+<div class="table-wrap"><table>
+  <tr><th>Topic</th><th>Client documents</th><th>Live site today</th></tr>
+  <tr><td>Party prices</td><td>Mon–Thu: $449 / $525 / $649<br>Fri–Sun &amp; holidays: $499 / $575 / $699<br><em>(90 min / 2h / 3h, marked "proposed")</em></td><td>One rate every day: $499 / $575 / $699</td></tr>
+  <tr><td>Players at once</td><td>Large trailer (8 TVs): 24–26<br>Small trailer (6 TVs): 22–24<br>27–30 = rotations, 31+ = staff review</td><td>"24 players" shown on listings; older 24 / 30 numbers in places</td></tr>
+  <tr><td>Parking space</td><td>Large: 60–65 ft, small: 45–50 ft, plus turning room</td><td>To check against our copy</td></tr>
+  <tr><td>Quote follow-ups</td><td>24h, 72h, 7 days</td><td>One at 48h</td></tr>
+  <tr><td>Old webpages (pages.json)</td><td>n/a</td><td>Still show old $429 / $649 and "FREE party upgrade" in Google results. Needs fixing regardless.</td></tr>
+</table></div>
+
+<h2>4. Decisions needed from the client</h2>
+<div class="table-wrap"><table>
+  <tr><th>#</th><th>Question</th><th class="discuss">Answer / notes</th></tr>
+  <tr><td>1</td><td>Which <b>email provider</b> do we use? (e.g. Resend, Postmark, SendGrid) Who owns the account and domain DNS?</td><td class="discuss"></td></tr>
+  <tr><td>2</td><td>Do we want <b>WhatsApp and SMS</b> at launch, or email first and the rest later?</td><td class="discuss"></td></tr>
+  <tr><td>3</td><td>Approve <b>weekday/weekend pricing</b>? From what date?</td><td class="discuss"></td></tr>
+  <tr><td>4</td><td>Confirm <b>capacity</b>: 24–26 large / 22–24 small. Update the website to match?</td><td class="discuss"></td></tr>
+  <tr><td>5</td><td><b>Deposit amount</b>, <b>cancellation/refund policy</b> and <b>staffed response hours</b> (needed in many templates)</td><td class="discuss"></td></tr>
+  <tr><td>6</td><td>Public <b>business mailing address</b> and legal name for the marketing footer (required by law)</td><td class="discuss"></td></tr>
+  <tr><td>7</td><td>Approve or drop: <b>Winter Price Lock</b> ($499 2h, Mon–Thu Jan 5–Feb 28, book by Dec 31), <b>referral</b> ($25/$25), <b>gift-card giveaway</b></td><td class="discuss"></td></tr>
+  <tr><td>8</td><td>Google <b>review link</b> to use in thank-you messages</td><td class="discuss"></td></tr>
+  <tr><td>9</td><td>Is the AI chat assistant wanted now or later?</td><td class="discuss"></td></tr>
+</table></div>
+
+<h2>5. Suggested order of work</h2>
+<ol class="steps">
+  <li><b>Connect email</b> and switch on the messages we already queue (receipt, confirmation, cancel, reschedule, quote).</li>
+  <li><b>Load the client's wording</b> into those templates (R01, R02, R06, R07, X02, X16…).</li>
+  <li><b>Add the missing timed messages:</b> 24h/72h/7-day follow-ups, 7-day prep, day-before, thank-you.</li>
+  <li><b>Add quiet hours, opt-out and consent tracking</b>, then the marketing messages once offers are approved.</li>
+  <li><b>WhatsApp/SMS</b> once accounts and Meta template approval are in place.</li>
+  <li><b>Fix site data</b> in parallel: capacity numbers, approved prices, old pages.json prices.</li>
+</ol>
+
+<footer>Source documents: GameZone Customer Communication &amp; Automation; Social Media &amp; Marketing Message Library; FAQ &amp; Quick Reply Library (all dated 2 Dec 2026, marked draft). Built/missing status checked against the codebase on 4 Dec 2026.</footer>
+
+</main>
+</body>
+</html>

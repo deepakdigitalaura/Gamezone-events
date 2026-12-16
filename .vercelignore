@@ -1,0 +1,15 @@
+node_modules
+.output
+.tanstack
+.nitro
+.wrangler
+.vercel
+.env
+.env.*
+!.env.example
+.playwright-mcp
+*.log
+
+# WordPress migration dumps: used by scripts/ locally, never by the build.
+material/wp-dump.sql
+material/wp-export.json

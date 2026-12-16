@@ -1,0 +1,242 @@
+[
+  {
+    "slug": "acton",
+    "name": "Acton"
+  },
+  {
+    "slug": "ajax",
+    "name": "Ajax"
+  },
+  {
+    "slug": "alliston",
+    "name": "Alliston"
+  },
+  {
+    "slug": "ancaster",
+    "name": "Ancaster"
+  },
+  {
+    "slug": "aurora",
+    "name": "Aurora"
+  },
+  {
+    "slug": "barrie",
+    "name": "Barrie"
+  },
+  {
+    "slug": "beamsville",
+    "name": "Beamsville"
+  },
+  {
+    "slug": "binbrook",
+    "name": "Binbrook"
+  },
+  {
+    "slug": "bolton",
+    "name": "Bolton"
+  },
+  {
+    "slug": "bowmanville",
+    "name": "Bowmanville"
+  },
+  {
+    "slug": "bradford",
+    "name": "Bradford"
+  },
+  {
+    "slug": "brampton",
+    "name": "Brampton"
+  },
+  {
+    "slug": "brantford",
+    "name": "Brantford"
+  },
+  {
+    "slug": "burlington",
+    "name": "Burlington"
+  },
+  {
+    "slug": "caledon",
+    "name": "Caledon"
+  },
+  {
+    "slug": "dundas",
+    "name": "Dundas"
+  },
+  {
+    "slug": "elora",
+    "name": "Elora"
+  },
+  {
+    "slug": "erin",
+    "name": "Erin"
+  },
+  {
+    "slug": "etobicoke",
+    "name": "Etobicoke"
+  },
+  {
+    "slug": "fergus",
+    "name": "Fergus"
+  },
+  {
+    "slug": "flamborough",
+    "name": "Flamborough"
+  },
+  {
+    "slug": "fort-erie",
+    "name": "Fort Erie"
+  },
+  {
+    "slug": "georgetown",
+    "name": "Georgetown"
+  },
+  {
+    "slug": "georgina-sutton",
+    "name": "Georgina (Sutton)"
+  },
+  {
+    "slug": "grimsby",
+    "name": "Grimsby"
+  },
+  {
+    "slug": "guelph",
+    "name": "Guelph"
+  },
+  {
+    "slug": "hamilton",
+    "name": "Hamilton"
+  },
+  {
+    "slug": "innisfil",
+    "name": "Innisfil"
+  },
+  {
+    "slug": "keswick",
+    "name": "Keswick"
+  },
+  {
+    "slug": "king",
+    "name": "King"
+  },
+  {
+    "slug": "kleinburg",
+    "name": "Kleinburg"
+  },
+  {
+    "slug": "lincoln",
+    "name": "Lincoln"
+  },
+  {
+    "slug": "maple",
+    "name": "Maple"
+  },
+  {
+    "slug": "markham",
+    "name": "Markham"
+  },
+  {
+    "slug": "milton",
+    "name": "Milton"
+  },
+  {
+    "slug": "mississauga",
+    "name": "Mississauga"
+  },
+  {
+    "slug": "newmarket",
+    "name": "Newmarket"
+  },
+  {
+    "slug": "north-york",
+    "name": "North York"
+  },
+  {
+    "slug": "oakville",
+    "name": "Oakville"
+  },
+  {
+    "slug": "orangeville",
+    "name": "Orangeville"
+  },
+  {
+    "slug": "oshawa",
+    "name": "Oshawa"
+  },
+  {
+    "slug": "paris",
+    "name": "Paris"
+  },
+  {
+    "slug": "pickering",
+    "name": "Pickering"
+  },
+  {
+    "slug": "port-perry",
+    "name": "Port Perry"
+  },
+  {
+    "slug": "richmond-hill",
+    "name": "Richmond Hill"
+  },
+  {
+    "slug": "rockwood",
+    "name": "Rockwood"
+  },
+  {
+    "slug": "scarborough",
+    "name": "Scarborough"
+  },
+  {
+    "slug": "shelburne",
+    "name": "Shelburne"
+  },
+  {
+    "slug": "st-catharines",
+    "name": "St. Catharines"
+  },
+  {
+    "slug": "stoney-creek",
+    "name": "Stoney Creek"
+  },
+  {
+    "slug": "stouffville",
+    "name": "Stouffville"
+  },
+  {
+    "slug": "thornhill",
+    "name": "Thornhill"
+  },
+  {
+    "slug": "thorold",
+    "name": "Thorold"
+  },
+  {
+    "slug": "toronto",
+    "name": "Toronto"
+  },
+  {
+    "slug": "uxbridge",
+    "name": "Uxbridge"
+  },
+  {
+    "slug": "vaughan",
+    "name": "Vaughan"
+  },
+  {
+    "slug": "waterdown",
+    "name": "Waterdown"
+  },
+  {
+    "slug": "welland",
+    "name": "Welland"
+  },
+  {
+    "slug": "whitby",
+    "name": "Whitby"
+  },
+  {
+    "slug": "woodbridge",
+    "name": "Woodbridge"
+  }
+]

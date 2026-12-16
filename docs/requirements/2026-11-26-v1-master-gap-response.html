@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Response to GameZone Website Updates v.1</title>
+<meta name="author" content="Development team">
+<style>
+@page {
+  size: letter;
+  margin: 1in;
+  @top-center { content: "Response to GameZone Website Updates v.1"; font-family: Helvetica, "Liberation Sans", Arial, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 9pt; color: #666; }
+  @bottom-center { content: counter(page) " of " counter(pages); font-family: Helvetica, "Liberation Sans", Arial, sans-serif; font-size: 9pt; color: #666; }
+  @bottom-right { content: "CONFIDENTIAL"; font-family: Helvetica, "Liberation Sans", Arial, sans-serif; font-size: 8pt; color: #aaa; letter-spacing: 0.05em; }
+}
+@page :first {
+  @top-center { content: none; }
+  @bottom-center { content: none; }
+  @bottom-right { content: none; }
+}
+@page wide {
+  size: letter landscape;
+  margin: 1in;
+}
+.page-wide {
+  page: wide;
+  text-align: center;
+}
+.page-wide img, .page-wide svg { width: 100%; height: auto; max-width: none; }
+.page-wide figure.diagram > svg { max-width: none; }
+
+html { lang: en; }
+img { max-width: 100%; height: auto; }
+body {
+  font-family: Helvetica, "Liberation Sans", Arial, "PingFang SC", "Heiti SC", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 12pt;
+  line-height: 1.5;
+  color: #111;
+  background: white;
+  hyphens: manual;
+  font-variant-ligatures: common-ligatures;
+  font-kerning: normal;
+  text-rendering: geometricPrecision;
+  margin: 0;
+  padding: 0;
+}
+
+.cover {
+  page: first;
+  page-break-after: always;
+  break-after: page;
+  text-align: left;
+  padding-top: 1.4in;
+}
+.cover .eyebrow {
+  font-size: 11pt;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #666;
+  margin: 0 0 36pt;
+}
+.cover h1.cover-title {
+  font-size: 56pt;
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 24pt;
+  max-width: 6in;
+  text-align: left;
+}
+.cover .cover-subtitle {
+  font-size: 18pt;
+  line-height: 1.35;
+  font-weight: 400;
+  color: #333;
+  margin: 0 0 36pt;
+  max-width: 5.5in;
+  text-align: left;
+}
+.cover hr.rule {
+  width: 2.5in;
+  height: 0;
+  border: 0;
+  border-top: 1.5px solid #111;
+  margin: 0 0 24pt 0;
+}
+.cover .cover-meta { font-size: 13pt; line-height: 1.6; color: #333; text-align: left; }
+.cover .cover-meta strong { font-weight: 700; }
+
+.toc { page-break-after: always; break-after: page; }
+.toc h2 {
+  font-size: 16pt;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #444;
+  font-weight: 700;
+  margin: 0 0 0.4in;
+}
+.toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.toc li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25in;
+  font-size: 12pt;
+  line-height: 1.7;
+  padding: 3pt 0;
+}
+.toc li .toc-title { flex: 0 0 auto; }
+.toc li .toc-dots { flex: 1 1 auto; border-bottom: 1px dotted #aaa; margin: 0 6pt; transform: translateY(-4pt); }
+.toc li .toc-page { flex: 0 0 auto; color: #666; font-variant-numeric: tabular-nums; }
+.toc li.level-2 { padding-left: 0.35in; font-size: 11pt; }
+.toc li a { color: inherit; text-decoration: none; }
+
+.chapter { break-before: page; page-break-before: always; }
+.chapter:first-of-type { break-before: auto; page-break-before: auto; }
+h1 {
+  font-size: 26pt;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.25in;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+h2 { font-size: 18pt; line-height: 1.3; font-weight: 700; margin: 26pt 0 8pt; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 13.5pt; line-height: 1.4; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #333; margin: 20pt 0 5pt; break-after: avoid; page-break-after: avoid; }
+h4 { font-size: 12pt; font-weight: 700; margin: 14pt 0 5pt; break-after: avoid; page-break-after: avoid; }
+
+p {
+  margin: 0 0 12pt;
+  text-align: left;
+  widows: 3;
+  orphans: 3;
+}
+p:first-child { margin-top: 0; }
+p.lead { font-size: 14pt; line-height: 1.45; color: #222; margin: 0 0 18pt; }
+
+a {
+  color: #0055cc;
+  text-decoration: underline;
+  text-decoration-thickness: 0.5pt;
+  text-underline-offset: 1.5pt;
+}
+strong { font-weight: 700; }
+em { font-style: italic; }
+
+code {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 10.5pt;
+  background: #f4f4f4;
+  padding: 1pt 3pt;
+  border-radius: 2pt;
+  border: 0.5pt solid #e4e4e4;
+}
+pre {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 10pt;
+  line-height: 1.4;
+  background: #f7f7f5;
+  padding: 10pt 12pt;
+  border: 0.5pt solid #e0e0e0;
+  border-radius: 3pt;
+  margin: 12pt 0;
+  overflow: hidden;
+  white-space: pre-wrap;
+}
+pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+.hljs-keyword { color: #8b0000; font-weight: 500; }
+.hljs-string { color: #0d6608; }
+.hljs-comment { color: #888; font-style: italic; }
+.hljs-function, .hljs-title { color: #0044aa; }
+.hljs-number { color: #a64d00; }
+
+blockquote {
+  margin: 12pt 0;
+  padding: 0 0 0 18pt;
+  border-left: 2pt solid #111;
+  color: #333;
+  font-size: 12pt;
+  line-height: 1.5;
+}
+blockquote p { margin-bottom: 6pt; text-align: left; }
+blockquote cite { display: block; margin-top: 6pt; font-style: normal; font-size: 10pt; color: #666; letter-spacing: 0.02em; }
+blockquote cite::before { content: "— "; }
+
+figure { margin: 12pt 0; }
+figure img { display: block; max-width: 100%; height: auto; }
+figcaption { font-size: 10pt; color: #666; margin-top: 6pt; font-style: italic; }
+figure.diagram { break-inside: avoid; text-align: center; }
+figure.diagram > svg { max-width: 100%; height: auto; }
+figure.diagram .diagram-caption { text-align: center; }
+figure.diagram-error { border: 1.5pt solid #b00020; padding: 8pt 10pt; text-align: left; }
+figure.diagram-error .diagram-error-title { font-weight: 700; color: #b00020; font-style: normal; margin: 0 0 6pt; }
+figure.diagram-error .diagram-error-detail { font-size: 8.5pt; white-space: pre-wrap; margin: 0; }
+.image-missing { display: inline-block; border: 1pt dashed #b00020; color: #b00020; padding: 4pt 8pt; font-size: 9pt; }
+
+table { width: 100%; border-collapse: collapse; margin: 12pt 0; font-size: 11pt; }
+th, td { border-bottom: 0.5pt solid #ccc; padding: 5pt 8pt; text-align: left; vertical-align: top; }
+th { font-weight: 700; border-bottom: 1pt solid #111; background: transparent; }
+
+ul, ol { margin: 0 0 12pt 0; padding-left: 20pt; }
+li { margin-bottom: 3pt; line-height: 1.45; }
+li > ul, li > ol { margin-top: 3pt; margin-bottom: 0; }
+
+.footnote-ref { font-size: 0.75em; vertical-align: super; line-height: 0; text-decoration: none; color: #0055cc; }
+.footnotes { margin-top: 24pt; padding-top: 12pt; border-top: 0.5pt solid #ccc; font-size: 10pt; line-height: 1.4; }
+.footnotes ol { padding-left: 18pt; }
+
+blockquote, pre, code, table, figure, li, .keep-together { break-inside: avoid; page-break-inside: avoid; }
+</style>
+<style>
+@media screen {
+  body { max-width: 42em; margin: 0 auto; padding: 2.5em 1.5em; }
+  .chapter { break-before: auto; }
+  .watermark { display: none; }
+  figure.diagram { overflow-x: auto; }
+  .toc li .toc-page, .toc li .toc-dots { display: none; }
+}
+</style>
+</head>
+<body>
+<section class="cover">
+  <h1 class="cover-title">Response to GameZone Website Updates v.1</h1>
+  <hr class="rule">
+  <div class="cover-meta">
+    <div><strong>Development team</strong></div>
+    <div>November 26, 2026</div>
+  </div>
+</section>
+<section class="toc">
+  <h2>Contents</h2>
+  <ol>
+  <li class="level-1">
+    <span class="toc-title"><a href="#toc-0">Response to “GameZone Website Updates v.1” (V1 Website and Operations Master, 25 Nov 2026)</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-0"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-1">1. Short answer</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-1"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-2">2. Already complete (built, deployed, and testable today)</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-2"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-3">3. Confirmed against the master and being corrected (no decision needed from you)</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-3"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-4">4. Points in the master that need your decision</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-4"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-5">4.1 Release gates — answered by you on 26 November, now closed</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-5"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-6">4.2 Scope conflicts with instructions we were previously given</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-6"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-7">4.3 Live features the master asks us to pull back</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-7"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-8">4.4 Technical notes on your instructions</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-8"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-9">5. The blocker that is not a website problem</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-9"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-10">6. End-to-end test and launch plan</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-10"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-11">Stage 1 — Corrections (no decisions needed)</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-11"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-12">Stage 2 — Catalogue and policy truth (unblocked by your 26 November answers)</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-12"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-13">Stage 3 — Payment to approval sequence (needs stage 2)</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-13"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-14">Stage 4 — Add-ons and partner requests (needs section 4.2)</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-14"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-15">Stage 5 — Communications (needs section 5)</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-15"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-16">Stage 6 — Historical data cutover</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-16"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-17">Stage 7 — Monitored launch</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-17"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-18">What we still need from you, in priority order</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-18"></span>
+  </li>
+  <li class="level-2">
+    <span class="toc-title"><a href="#toc-19">7. Scope note</a></span>
+    <span class="toc-dots"></span>
+    <span class="toc-page" data-toc-target="toc-19"></span>
+  </li>
+  </ol>
+</section>
+<section class="chapter"><h1 id="toc-0">Response to “GameZone Website Updates v.1” (V1 Website and Operations Master, 25 Nov 2026)</h1>
+<p>Prepared for: Zeeshan, GameZone Events
+Date: 26 November 2026
+Covers: the V1 master’s handover request on page 66 — what is already complete, what needs changing, the owner inputs still required, and an end-to-end test and launch plan.</p>
+<p>Reference build: <a href="https://gamezone-events-phi.vercel.app">https://gamezone-events-phi.vercel.app</a></p>
+<hr>
+<h2 id="toc-1">1. Short answer</h2>
+<p>The V1 master is accepted as the governing specification for V1. We are not starting a second booking engine; the existing deployment stays as the base, as instructed.</p>
+<p>Roughly <strong>two thirds of the V1 backend already exists</strong> in the current build — availability with per-resource calendars, server-authoritative pricing, atomic holds with a database-level double-booking guard, Stripe checkout, a payment ledger, a staff admin with a booking queue and calendar, scheduled-message infrastructure, SEO redirects and content migration.</p>
+<p>Five things in the current build <strong>contradict the master and will be corrected</strong>. You answered the five pricing and policy questions on 26 November, so those are closed (section 4.1). <strong>Four points still need a decision from you</strong>, because they conflict with instructions we were previously given (section 4.2). Two features are <strong>already live and the master asks us to pull them back</strong> — we will not touch those without your explicit confirmation (section 4.3).</p>
+<p>The single largest blocker is not in the website at all: <strong>no email or SMS sender is connected</strong>, so none of the 67 templates or 24 workflows can be activated by anyone yet.</p>
+<hr>
+<h2 id="toc-2">2. Already complete (built, deployed, and testable today)</h2>
+<table>
+<thead>
+<tr>
+<th>Master section</th>
+<th>Status in current build</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Scheduling engine, per-resource calendars (p13, p34)</td>
+<td>Complete. Every trailer, crew member and add-on has its own calendar; a booked event removes stock from every package and pathway that shares it.</td>
+</tr>
+<tr>
+<td>Atomic reservation and no double-selling (p16, p34, p65)</td>
+<td>Complete. Holds are taken inside one database transaction with a Postgres exclusion constraint as the final guard. Two customers cannot take the same slot even on simultaneous clicks. Concurrency tests exist.</td>
+</tr>
+<tr>
+<td>Server-authoritative pricing and versioned quotes (p33, p34)</td>
+<td>Complete. Totals, travel, discount and HST are computed server-side; the browser’s numbers are never trusted.</td>
+</tr>
+<tr>
+<td>Travel priced from a real address (p11)</td>
+<td>Complete. Google Maps distance from the dispatch yard, with a staff review flag for long routes and a previous/next route feasibility check.</td>
+</tr>
+<tr>
+<td>Checkout hold with visible expiry (p16)</td>
+<td>Complete, expiry configurable.</td>
+</tr>
+<tr>
+<td>Online payment (p11, p16)</td>
+<td>Complete in sandbox. Stripe hosted checkout, signed webhook, idempotent provider references, duplicate and late callbacks resolve to one ledger entry. <strong>Not yet live</strong> — see owner inputs.</td>
+</tr>
+<tr>
+<td>Payment ledger and balance arithmetic (p16, p33)</td>
+<td>Complete. Balance is always accepted total minus verified receipts; it is never a typed amount. Manual and e-transfer payments are recorded by staff into the same ledger.</td>
+</tr>
+<tr>
+<td>Staff admin (p30)</td>
+<td>Complete. Dashboard, booking queue with detail drawer, calendar, confirmed bookings list, leads, payment-link queue, cancel and reschedule, failed-message retry, manual payment recording, customer payment links.</td>
+</tr>
+<tr>
+<td>Content and rate editing by staff (p30, p26)</td>
+<td>Complete. Listings, categories, delivery bases, trailer-checkout options, opening hours, packages, slots and buffers are all editable in admin — nothing above is hardcoded.</td>
+</tr>
+<tr>
+<td>Message infrastructure and send window (p36, p37)</td>
+<td>Partly complete. The outbox, scheduling, deduplication, stop-rules and daily cron all exist and are tested. <strong>No sender is connected</strong>, so nothing can actually be delivered.</td>
+</tr>
+<tr>
+<td>Four pathways, page structure (p6, p7)</td>
+<td>Complete as pages: homepage, gaming trailers, rentals, party packages, group/school quotes, corporate, service areas, city pages, blog, FAQ, terms, privacy, contact, account.</td>
+</tr>
+<tr>
+<td>SEO and content migration (p26)</td>
+<td>Complete. 60 city pages and the blog are preserved at their original URLs with a tested redirect map; sitemap and noindex rules for admin, cart and checkout are in place.</td>
+</tr>
+<tr>
+<td>Historical data migration (p64)</td>
+<td>Built and dry-run clean: 283 customers, 298 bookings, 1,874 leads imported from the WordPress database with zero money mismatches, idempotent and reversible, with a reconciliation report. <strong>Not yet applied to production</strong> — awaiting your go-ahead.</td>
+</tr>
+<tr>
+<td>Release tests (p65)</td>
+<td>Partly complete. Double-booking, duplicate and late payment callbacks, integration-failure and concurrency cases are automated (121 server tests passing). The remaining rows in your matrix are listed in section 6.</td>
+</tr>
+</tbody></table>
+<h2 id="toc-3">3. Confirmed against the master and being corrected (no decision needed from you)</h2>
+<p>These are five places where the master is right and the current build is wrong. We are fixing them without further discussion.</p>
+<ol>
+<li><p><strong>The one-hour rule is currently applied twice.</strong> The build reserves a buffer both before and after every event, which produces a two-hour gap and hides slots that are genuinely bookable. The master’s rule — one shared 60-minute minimum, or longer when teardown plus route plus setup plus contingency demand it — is correct and we are implementing exactly that. The customer-facing line “1-hour buffer reserved before &amp; after” will also be removed.</p>
+</li>
+<li><p><strong>Capacity is overstated.</strong> Both trailers currently claim “up to 28 players” on six screens. This will become 24 ft / 6 screens / up to 24, and 40 ft / 8 screens / up to 30, per the master — subject to the capacity question in section 4.</p>
+</li>
+<li><p><strong>The second trailer is a duplicate of the first.</strong> The build has two identical six-screen units. The 40 ft XL needs its own real specification, photographs, measured access requirements and capacity. We need the photographs and measurements from you to finish this.</p>
+</li>
+<li><p><strong>Free delivery can still appear.</strong> Travel is currently a free-radius model, which produces $0 delivery inside the radius. We are replacing it with a hard $50 minimum and the approved city-or-distance rule, and “Request delivery quote” when an address cannot be priced — never a zero fallback.</p>
+</li>
+<li><p><strong>A verified payment currently confirms the booking immediately.</strong> The master’s sequence — payment creates a receipt and a paid resource block, then a human approves, and only then a final confirmation is sent — is correct and is a real safety improvement. We are inserting the staff approval gate between the two and splitting the current single confirmation email into a payment receipt and a separate post-approval confirmation.</p>
+</li>
+</ol>
+<h2 id="toc-4">4. Points in the master that need your decision</h2>
+<p>We will implement these as configurable fields with safe fallbacks, as the master instructs, but they cannot be published or launched on our judgement.</p>
+<h3 id="toc-5">4.1 Release gates — answered by you on 26 November, now closed</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Issue raised</th>
+<th>Your decision</th>
+<th>What we are doing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Capacity contradicts itself on page 9 (table says 24 on six screens; the paragraph says six two-player screens hold 12).</td>
+<td>Your call, not ours.</td>
+<td>We publish the master’s table figures — 24 ft up to 24, XL up to 30 — and leave both editable in admin. If a customer dispute arises from the game-mix limit, the published figure is the one you chose.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Terms unresolved while payment is in V1.</td>
+<td>No issue — Stripe is in sandbox, so no real money is moving.</td>
+<td>Agreed, this is no longer a blocker for building. It becomes a blocker again on the day we switch Stripe to live keys; we will not do that until the accepted terms text exists.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Effective date for the new rates ($499 / $575 / $699 against the live $429 / $499 / $649).</td>
+<td>New bookings take the new rates; existing bookings finish at their old rates.</td>
+<td>Exactly how the system already works — see the note below. No waiting period is needed.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>GZE50 is not mentioned in the master, and the master adds a $50-off-for-full-payment offer.</td>
+<td>Do not add a coupon; you will add coupons from the admin panel when you want them.</td>
+<td>Nothing to add or remove. The existing GZE50 <strong>is</strong> the master’s full-payment offer: $50 fixed, full payment only, refused on a deposit, with tax applied after the discount. There is no double discount, because they are the same thing. Further coupons are yours to create in admin.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Travel at $2.50 per one-way kilometre with tolls included, against a round-trip cost.</td>
+<td>Your call, not ours.</td>
+<td>We implement it exactly as written: $2.50 per one-way km, $50 minimum, city table or distance (never both), and “Request delivery quote” when an address cannot be priced. The rate is configurable in admin, so you can change it without a code release.</td>
+</tr>
+</tbody></table>
+<p><strong>One correction on the effective date.</strong> “After all the old bookings finish” would mean waiting months, because bookings already exist for dates far ahead. It is also unnecessary: every booking stores its own prices at the moment it was accepted, so an old booking keeps its old total permanently even after the catalogue changes. This means the new rates can take effect the day you say, with no risk to anything already booked. Unless you tell us otherwise, we will switch the catalogue to $499 / $575 / $699 as soon as the corrections in section 3 are deployed, and every existing booking will stay exactly as quoted.</p>
+<h3 id="toc-6">4.2 Scope conflicts with instructions we were previously given</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Issue</th>
+<th>What we need</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6</td>
+<td><strong>Are the Grand River items owned add-ons or partner items?</strong> In October and November you instructed us that Grand River is GameZone’s own supply, not a partner — one booking flow for every product, no partner badges, names or split choices, and the 26 items in the material folder go live. The master now classifies non-GameZone inventory as quote-only partner inventory.</td>
+<td>A direct answer: are those 26 items instantly bookable as owned add-ons, or do they become “Request availability”? This decision reverses a shipped flow either way, so we want it in writing. Steve’s two trailers being quote-only is clear and not in question.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>The $900 threshold versus the $1,000 threshold.</strong> On 28 October you set a $900 rule for manual versus automatic handling. The master (p18) uses $1,000 rental price for Cambridge collection.</td>
+<td>Confirm which figure applies, and whether they are the same rule or two different ones.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>The four-hour package.</strong> The master says there is no approved four-hour rate. The build has a $749 four-hour package, and historical imported bookings use it.</td>
+<td>Our plan: remove it from public pricing, keep it staff-bookable, and preserve every historical booking at its original rate. Confirm.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>XL costs the same as the 24 ft unit, and groups of 25–30 must use XL.</strong> The master states there is no approved XL surcharge.</td>
+<td>This means the largest groups consume the most expensive asset at the lowest price per head. We will build it as specified, but you should decide whether that is intended.</td>
+</tr>
+</tbody></table>
+<h3 id="toc-7">4.3 Live features the master asks us to pull back</h3>
+<p>We will not change these without your confirmation, because they are working and customers can use them today.</p>
+<ul>
+<li><strong>The holiday store (<code>/shop</code>)</strong> takes real orders now. The master says unverified products must be “Coming soon”, quote-only, or unpublished. Does the store stay live, or come down?</li>
+<li><strong>Instant booking on the Grand River catalogue</strong> — the same question as item 6, from the customer’s side.</li>
+</ul>
+<h3 id="toc-8">4.4 Technical notes on your instructions</h3>
+<ul>
+<li><strong>Immutable IDs <code>gz_main_24</code> / <code>gz_main_40</code>.</strong> We will add these as a mapping layer rather than renaming the existing identifiers, because 298 imported historical bookings are already attached to the current ones. Renaming would break that history; mapping achieves the same result safely.</li>
+<li><strong>The 24-hour versus 48-hour short-notice cutoff.</strong> The build already defaults to 24 hours with a customer-facing block on dates that are too soon. Confirm 24 or 48 and we will publish it.</li>
+<li><strong>Keeping 437-775-6910 for SMS and WhatsApp.</strong> Before we commit to this we must check number portability and WhatsApp Business eligibility; migrating a number that already has a consumer WhatsApp app on it requires removing that app first. We will report what is actually possible rather than assume.</li>
+</ul>
+<h2 id="toc-9">5. The blocker that is not a website problem</h2>
+<p><strong>No email or SMS provider is connected to this project.</strong> The outbox, scheduling, send-window logic, deduplication and stop-rules are all built and tested, and the daily cron runs — but there is no sender, so no message can leave the system.</p>
+<p>Until a provider is set up with a sender identity, a mailing address, an unsubscribe link and a recorded permission basis — which the master itself lists as a release gate on page 4 — the following cannot work, for anyone:</p>
+<ul>
+<li>payment receipts (R06 / C08)</li>
+<li>final booking confirmations (R07 / C09)</li>
+<li>every one of the 67 templates and 24 workflows</li>
+<li>the 8 a.m. to 11 p.m. follow-up window</li>
+</ul>
+<p>This is the highest-priority owner input. Everything else in the communications sections of the master is ready to receive it.</p>
+<h2 id="toc-10">6. End-to-end test and launch plan</h2>
+<h3 id="toc-11">Stage 1 — Corrections (no decisions needed)</h3>
+<p>The five items in section 3. Ends with the full automated suite green and the one-hour rule demonstrated against your page 65 cases: 11–1 then 1:30 refused on the same unit, 2 o’clock allowed only when the route genuinely fits, and a three-hour event on a distant route producing adjusted feasible starts rather than a fixed two-hour gap.</p>
+<h3 id="toc-12">Stage 2 — Catalogue and policy truth (unblocked by your 26 November answers)</h3>
+<p>New rate card at $499 / $575 / $699 with every existing booking preserved at its original total; travel at the approved $2.50 per one-way km with a $50 minimum and no free fallback; capacity set to 24 and 30. Still waiting on the city table, the XL specification and photographs, and the terms text before Stripe goes live.</p>
+<h3 id="toc-13">Stage 3 — Payment to approval sequence (needs stage 2)</h3>
+<p>Paid-pending state, payment receipt, staff review queue entry, deliberate approval, one final confirmation for that booking version. Tested with: deposit and full first payment, duplicate and late webhook callbacks, a paid payment against a lost hold going to the paid-conflict queue, and later balance payments producing a receipt only with no lifecycle restart.</p>
+<h3 id="toc-14">Stage 4 — Add-ons and partner requests (needs section 4.2)</h3>
+<p>Owned extras with real inventory, staffing, power, footprint, age and weather rules; shared stock checked across bundles and individual orders; partner requests as Q01 intake with supplier acceptance before any price or payment link exists.</p>
+<h3 id="toc-15">Stage 5 — Communications (needs section 5)</h3>
+<p>Provider connected, then templates activated in a controlled order: transactional receipts and confirmations first, optional sequences last, each verified against the send window with daylight-saving cases (22:59 sends, 23:00 waits, 07:59 waits) and the reply-suppression rule.</p>
+<h3 id="toc-16">Stage 6 — Historical data cutover</h3>
+<p>Apply the already-dry-run import to production on a database branch first, reconcile counts and money, then cut over with a tested rollback path and monitored alerts. Ambiguous records are quarantined for staff review; no old lead is enrolled into a new chase and no confirmation is resent.</p>
+<h3 id="toc-17">Stage 7 — Monitored launch</h3>
+<p>A small controlled launch, inspected for completion rates and exceptions, then expanded. Reporting: quote-to-paid conversion, paid-to-approved delay, abandoned checkout, travel objections, support load and fulfilled bookings. We will not forecast a conversion uplift without data.</p>
+<p>Stage 1 can start immediately. Stages 2 to 5 start the day the corresponding inputs arrive, and are independent of each other, so an answer on any one of them unblocks work without waiting for the rest.</p>
+<h3 id="toc-18">What we still need from you, in priority order</h3>
+<ol>
+<li>An email and SMS provider, with sender identity and permission basis. Blocks all messaging.</li>
+<li>The Grand River classification — owned add-ons or partner quote-only — and whether the holiday store stays live. Blocks the rentals flow either way.</li>
+<li>The travel city table and billing origin. The $2.50 per one-way km basis is settled; we still need the actual city-and-amount list to load, and which address the billing distance is measured from.</li>
+<li>Photographs, measured dimensions and access requirements for the 40 ft XL unit, and the physical mapping of both units to <code>gz_main_24</code> and <code>gz_main_40</code>.</li>
+<li>Owned add-on prices, staffing, footprints, anchoring and age or VR rules, per item. Each unconfigured item stays quote-only, so this gates only the items it names.</li>
+<li>The $900 versus $1,000 threshold, and whether the four-hour package is removed from public pricing only.</li>
+<li>The accepted customer terms text. Not needed to keep building, but required before Stripe is switched from sandbox to live.</li>
+</ol>
+<p>Already settled on 26 November: capacity figures, rate effective date, coupons, and the travel rate basis.</p>
+<h2 id="toc-19">7. Scope note</h2>
+<p>Everything above is within the V1 master as written. The following are genuine additions to what was previously agreed, and we are flagging them before starting, per page 66: the second physical trailer as a distinct product, the staff approval gate inserted into an already-working payment flow, and the rollback of the holiday store and instant partner booking if that is what you decide. Phase 2 is treated as a separate roadmap and is not blocking this launch.</p>
+</section>
+</body>
+</html>

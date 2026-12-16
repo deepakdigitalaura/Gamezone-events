@@ -1,0 +1,1772 @@
+// One checkout for every product. Gaming trailer: the live WordPress flow (7 steps, fixed slots, add-on bundles and
+// upgrades, deposit or full, coupon, 10-minute hold), priced only on the server.
+// `?staff=1` = staff mode (admin-only package, custom start time, no notice); the server checks
+// the staff session itself. `?coupon=CODE` pre-fills the coupon box.
+// `?product=<listing id>` books any other product the same way: Length instead of Package,
+// 30-minute start times inside its hours, no trailer add-ons step.
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { format, parseISO } from "date-fns";
+import { Check, Clock, Gift, Lock, Phone, Sparkles, Star } from "lucide-react";
+import { AddressInput } from "@/components/site/AddressInput";
+import { DateField } from "@/components/site/DateField";
+import { meta } from "@/components/site/PageHero";
+import { money } from "@/lib/pricing";
+import {
+  addonCharges,
+  CHECKOUT_DEFAULTS,
+  dateClosed,
+  type AddonRules,
+  type CheckoutOptions,
+} from "@/lib/truck-pricing";
+import { slotLabel } from "@/lib/truck-slots";
+import {
+  cancelTruckHold,
+  confirmTruckHold,
+  getAddonsTaken,
+  getTruckCatalog,
+  getTruckSlots,
+  holdTruck,
+  retermsTruckHold,
+  saveTruckLead,
+  updateTruckLead,
+  type TruckHold,
+} from "@/lib/truck.functions";
+import { torontoParts, torontoTime } from "@/lib/utils";
+
+// `?hours=3&items=a,b` pre-picks that-length package and partner rentals (Party Packages links here);
+// `?date=YYYY-MM-DD&city=…` carries the homepage availability form forward.
+type Search = {
+  staff?: boolean;
+  coupon?: string;
+  hours?: number;
+  items?: string;
+  product?: string;
+  date?: string;
+  city?: string;
+};
+
+export const Route = createFileRoute("/booking-gaming-trailer")({
+  validateSearch: (s: Record<string, unknown>): Search => ({
+    ...(String(s["staff"]) === "1" || s["staff"] === true ? { staff: true } : {}),
+    ...(typeof s["coupon"] === "string" && s["coupon"] ? { coupon: s["coupon"] } : {}),
+    ...(Number(s["hours"]) > 0 ? { hours: Number(s["hours"]) } : {}),
+    ...(typeof s["items"] === "string" && s["items"] ? { items: s["items"] } : {}),
+    ...(typeof s["product"] === "string" && s["product"] ? { product: s["product"] } : {}),
+    ...(typeof s["date"] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s["date"])
+      ? { date: s["date"] }
+      : {}),
+    ...(typeof s["city"] === "string" && s["city"].trim()
+      ? { city: s["city"].trim().slice(0, 80) }
+      : {}),
+  }),
+  head: () =>
+    meta(
+      "Book a Gaming Trailer",
+      "Pick your package, date and time, add VR or inflatables, and see your exact price before you book.",
+    ),
+  component: TruckCheckout,
+});
+
+// Dec 14 handoff §3: prices and options first; contact details come just before review.
+const STEPS = [
+  "Package",
+  "Address",
+  "Date",
+  "Time",
+  "Add-ons",
+  "More Rentals",
+  "Contact",
+  "Review",
+];
+
+type Catalog = Extract<Awaited<ReturnType<typeof getTruckCatalog>>, { ok: true }>;
+type Pkg = Catalog["packages"][number];
+type Slot = Extract<Awaited<ReturnType<typeof getTruckSlots>>, { ok: true }>["slots"][number];
+
+const PKG_STEP = 0;
+/** Extra-time add-ons start from the 3-hour package (owner rule, Dec 14 2026). */
+const EXTRA_TIME_FROM_MINUTES = 180;
+const ADDRESS_STEP = 1;
+const DATE_STEP = 2;
+const TIME_STEP = 3;
+const ADDON_STEP = 4;
+const PARTNER_STEP = 5;
+const CONTACT_STEP = 6;
+const REVIEW_STEP = 7;
+/** Lengths offered for a product that has none of its own (hours). */
+const PRODUCT_HOURS = [2, 3, 4, 5, 6, 8];
+const network = { ok: false as const, error: "Network problem. Please try again." };
+const fmtDate = (d: string) => format(parseISO(d), "EEEE, MMMM d, yyyy");
+const hours = (m: number) =>
+  m % 60
+    ? `${Math.floor(m / 60) ? `${Math.floor(m / 60)} hr ` : ""}${m % 60} min`
+    : `${m / 60} ${m === 60 ? "hour" : "hours"}`;
+
+function TruckCheckout() {
+  const {
+    staff = false,
+    coupon: couponParam,
+    hours: hoursParam,
+    items,
+    product: productId,
+    date: dateParam,
+    city: cityParam,
+  } = Route.useSearch();
+  const navigate = useNavigate();
+  const [cat, setCat] = useState<Catalog | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [step, setStep] = useState(0);
+  const [err, setErr] = useState("");
+
+  const [contact, setContact] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    city: cityParam ?? "",
+    hp: "",
+  });
+  const [partnerItems, setPartnerItems] = useState<string[]>([]);
+  /** Quote-only items the customer is interested in: saved on the lead, never priced or booked. */
+  const [quoteItems, setQuoteItems] = useState<string[]>([]);
+  const [leadId, setLeadId] = useState<string>();
+  // The lead is saved on the step right before Review, so the next step change runs in the
+  // same render as setLeadId — read the id from a ref so that step is still recorded.
+  const leadRef = useRef<string | undefined>(undefined);
+  const [pkgId, setPkgId] = useState("");
+  const [date, setDate] = useState(dateParam ?? "");
+  const [time, setTime] = useState("");
+  const [addons, setAddons] = useState<string[]>([]);
+  const [upgrades, setUpgrades] = useState<string[]>([]);
+  const [removedNote, setRemovedNote] = useState("");
+  const [place, setPlace] = useState({ address: "", city: cityParam ?? "", notes: "" });
+  /** The live review hold, so "Back" can release it. */
+  const holdRef = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    getTruckCatalog({ data: { staff } })
+      .catch(() => network)
+      .then((r) => {
+        if (!r.ok) return setLoadError(r.error);
+        setCat(r);
+        // Only ids that are actually bookable right now; anything unknown is ignored.
+        const p = r.packages.find((p) => p.minutes === (hoursParam ?? 0) * 60);
+        if (p) setPkgId(p.id);
+        const ok = new Set((r.partnerListings ?? []).map((l) => l.id));
+        setPartnerItems((items ?? "").split(",").filter((id) => ok.has(id)));
+      });
+  }, [staff, hoursParam, items]);
+
+  // Product mode: the "packages" are the product's lengths; its listing id is what's booked.
+  const product = productId ? cat?.partnerListings?.find((l) => l.id === productId) : undefined;
+  const lengths: Pkg[] = product
+    ? (product.durations.length ? product.durations : PRODUCT_HOURS.map((h) => h * 60)).map(
+        (m) => ({
+          id: `len-${m}`,
+          name: product.name,
+          label: "",
+          blurb: "",
+          perks: [],
+          minutes: m,
+          price: 0,
+          minNoticeHours: product.minNoticeHours,
+        }),
+      )
+    : [];
+  const pkg = (product ? lengths : cat?.packages)?.find((p) => p.id === pkgId);
+  const bookedId = product ? product.id : pkg?.id;
+  const rules = cat?.settings.addons;
+  const prices = useMemo(
+    () => Object.fromEntries((cat?.addons ?? []).map((a) => [a.id, a.price])),
+    [cat],
+  );
+  const isUpgradePkg = !!pkg && !!rules && pkg.minutes / 60 === rules.upgradeHours;
+  const preview = useMemo(() => {
+    if (!pkg || !rules) return null;
+    try {
+      return addonCharges(pkg.minutes / 60, { addons, upgrades }, prices, rules);
+    } catch {
+      return null;
+    }
+  }, [pkg, rules, addons, upgrades, prices]);
+  const extraMinutes = addons.reduce(
+    (s, id) => s + (cat?.addons.find((a) => a.id === id)?.extraMinutes ?? 0),
+    0,
+  );
+
+  // Changing package keeps the add-ons that still fit and says which were dropped.
+  const pickPackage = (p: Pkg) => {
+    if (!rules) return;
+    setPkgId(p.id);
+    const toUpgrades = p.minutes / 60 === rules.upgradeHours;
+    const all = [...upgrades, ...addons];
+    const upKeys = all.filter((k) => rules.upgradeKeys.includes(k));
+    const others = all.filter((k) => !rules.upgradeKeys.includes(k));
+    if (toUpgrades) {
+      const kept = upKeys.slice(0, rules.upgradePrices.length);
+      const dropped = upKeys.slice(rules.upgradePrices.length);
+      setUpgrades(kept);
+      setAddons(others);
+      setRemovedNote(
+        dropped.length ? `Removed (only ${kept.length} upgrades fit): ${names(dropped)}` : "",
+      );
+    } else {
+      setUpgrades([]);
+      setAddons([...others, ...upKeys]);
+      setRemovedNote("");
+    }
+  };
+  const names = (ids: string[]) =>
+    ids.map((id) => cat?.addons.find((a) => a.id === id)?.name ?? id).join(", ");
+
+  const track = (s: string, id = leadRef.current ?? leadId) => {
+    if (id)
+      void updateTruckLead({
+        data: {
+          id,
+          step: s,
+          data: {
+            pkgId,
+            date,
+            time,
+            addons,
+            upgrades,
+            quoteItems: quoteItems.map(
+              (id) => cat?.quoteListings?.find((q) => q.id === id)?.name ?? id,
+            ),
+            city: place.city || contact.city,
+            address: place.address,
+            notes: place.notes,
+          },
+        },
+      }).catch(() => undefined);
+  };
+
+  const opts = cat?.settings.checkout ?? CHECKOUT_DEFAULTS;
+  const phone = opts.phone;
+  const hidden = [...(product ? [ADDON_STEP] : []), ...(opts.partnerStep ? [] : [PARTNER_STEP])];
+  const go = (n: number) => {
+    while (hidden.includes(n)) n += step < n ? 1 : -1;
+    setErr("");
+    setStep(n);
+    track(STEPS[n]!.toLowerCase());
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const next = async () => {
+    setErr("");
+    if (step === CONTACT_STEP) {
+      if (!contact.name.trim()) return setErr("First name is required.");
+      if (!staff && contact.phone.replace(/\D/g, "").length < 10)
+        return setErr("Please enter a 10-digit phone number.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim()))
+        return setErr("Please enter a valid email address.");
+      if (!contact.city.trim()) return setErr("City is required.");
+      if (!staff && !leadId) {
+        const r = await saveTruckLead({ data: contact }).catch(() => network);
+        // Carry the event and items already picked onto the new lead.
+        if (r.ok) {
+          leadRef.current = r.id;
+          setLeadId(r.id);
+        }
+        // A lead that fails to save never stops the booking.
+      }
+    }
+    if (step === PKG_STEP && !pkg)
+      return setErr(product ? "Please choose a length." : "Please choose a package.");
+    if (step === ADDRESS_STEP) {
+      if (!place.address.trim()) return setErr("Party address is required.");
+      if (!place.city.trim()) return setErr("City is required.");
+      if (!contact.city) setContact((c) => ({ ...c, city: place.city.trim() }));
+    }
+    if (step === DATE_STEP && !date) return setErr("Please pick a date on the calendar.");
+    if (step === DATE_STEP && !staff) {
+      const closed = dateClosed(opts, date, torontoParts(new Date()).date);
+      if (closed) return setErr(`${closed}. Please pick another date.`);
+    }
+    if (step === TIME_STEP && !time) return setErr("Please pick a start time.");
+    if (step === ADDON_STEP && !preview) return setErr("Please check your add-ons.");
+    // More Rentals has no required fields — skipping it is fine.
+    if (step < REVIEW_STEP) go(step + 1);
+  };
+
+  if (loadError)
+    return (
+      <Shell>
+        <div className="gzb-panel" style={{ textAlign: "center" }}>
+          <p className="font-semibold">{loadError}</p>
+          <p className="mt-2 text-muted-foreground">
+            You can always book by phone at {phone}.
+            {staff && (
+              <>
+                {" "}
+                <Link to="/admin" className="text-primary underline">
+                  Sign in to admin
+                </Link>
+              </>
+            )}
+          </p>
+        </div>
+      </Shell>
+    );
+  if (!cat || !rules)
+    return (
+      <Shell>
+        <p className="py-20 text-center text-muted-foreground">Loading…</p>
+      </Shell>
+    );
+  if (productId && !product)
+    return (
+      <Shell>
+        <div className="gzb-panel" style={{ textAlign: "center" }}>
+          <p className="font-semibold">That product can&apos;t be booked online right now.</p>
+          <p className="mt-2 text-muted-foreground">Call us at {phone} and we&apos;ll help.</p>
+        </div>
+      </Shell>
+    );
+
+  const review = step === REVIEW_STEP;
+  return (
+    <Shell staff={staff}>
+      <Progress
+        step={step}
+        hide={hidden}
+        labels={product ? { [PKG_STEP]: "Length", [PARTNER_STEP]: "Add more" } : {}}
+        go={(i) => i < step && (review ? leaveReview(i) : go(i))}
+      />
+      <div className="cartlayout">
+        <div className="min-w-0">
+          {step === CONTACT_STEP && (
+            <ContactStep contact={contact} set={setContact} staff={staff} />
+          )}
+          {step === PKG_STEP && (
+            <PackageStep
+              packages={product ? lengths : cat.packages}
+              picked={pkgId}
+              pick={product ? (p) => setPkgId(p.id) : pickPackage}
+              rules={rules}
+              note={opts.priceHiddenNote}
+              {...(product && { title: `How long do you need the ${product.name}?` })}
+            />
+          )}
+          {step === DATE_STEP && pkg && (
+            <section className="gzb-panel">
+              <h1 className="text-2xl font-bold">When is your party?</h1>
+              <div className="mt-4 max-w-xs">
+                <DateField
+                  value={date}
+                  onChange={(d) => {
+                    setDate(d);
+                    setTime("");
+                  }}
+                  min={
+                    torontoParts(
+                      new Date(Date.now() + (staff ? 0 : pkg.minNoticeHours) * 3_600_000),
+                    ).date
+                  }
+                  {...(!staff && {
+                    isClosed: (d: string) => !!dateClosed(opts, d, torontoParts(new Date()).date),
+                  })}
+                  aria-label="Party date"
+                />
+              </div>
+              {date && <p className="mt-3 text-sm text-muted-foreground">{fmtDate(date)}</p>}
+              <p className="mt-4 text-sm text-muted-foreground">
+                Online booking needs {pkg.minNoticeHours} hours' notice. Sooner than that? Call us
+                at {phone} and we'll check.
+              </p>
+            </section>
+          )}
+          {step === TIME_STEP && pkg && (
+            <TimeStep
+              pkg={pkg}
+              listingId={bookedId!}
+              {...(product && { minutes: pkg.minutes })}
+              date={date}
+              staff={staff}
+              time={time}
+              setTime={setTime}
+              popular={product ? null : cat.settings.popularSlot}
+              phone={phone}
+              address={`${place.address}, ${place.city}`}
+            />
+          )}
+          {step === ADDON_STEP && pkg && (
+            <AddonStep
+              catalog={cat}
+              rules={rules}
+              upgradeMode={isUpgradePkg}
+              date={date}
+              time={time}
+              minutes={pkg.minutes + extraMinutes}
+              addons={addons}
+              setAddons={setAddons}
+              upgrades={upgrades}
+              setUpgrades={setUpgrades}
+              preview={preview}
+              removedNote={removedNote}
+              skip={() => {
+                setAddons([]);
+                setUpgrades([]);
+                go(PARTNER_STEP);
+              }}
+            />
+          )}
+          {step === PARTNER_STEP && (
+            <PartnerStep
+              listings={(cat.partnerListings ?? []).filter((l) => l.id !== product?.id)}
+              intro={opts.partnerIntro}
+              picked={partnerItems}
+              toggle={(id) =>
+                setPartnerItems((prev) =>
+                  prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+                )
+              }
+              quotes={(cat.quoteListings ?? []).filter((l) => l.id !== product?.id)}
+              quotesPicked={quoteItems}
+              toggleQuote={(id) =>
+                setQuoteItems((prev) =>
+                  prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+                )
+              }
+            />
+          )}
+          {step === ADDRESS_STEP && (
+            <section className="gzb-panel formgrid">
+              <h1 className="text-2xl font-bold sm:col-span-2">Where's the party?</h1>
+              <Field label="Party address" wide>
+                <AddressInput
+                  value={place.address}
+                  onChange={(e) =>
+                    setPlace((p) => ({ ...p, address: e.address, ...(e.city && { city: e.city }) }))
+                  }
+                />
+              </Field>
+              <Field label="City">
+                <input
+                  className="field"
+                  value={place.city}
+                  onChange={(e) => setPlace((p) => ({ ...p, city: e.target.value }))}
+                />
+              </Field>
+              <Field label="Any timing or parking details we should know? (optional)">
+                <input
+                  className="field"
+                  placeholder="Fixed venue end time, restricted parking, difficult access…"
+                  value={place.notes}
+                  onChange={(e) => setPlace((p) => ({ ...p, notes: e.target.value }))}
+                />
+              </Field>
+              <p className="text-sm text-muted-foreground sm:col-span-2">
+                Your travel fee is worked out from this address on the next step, before you book.
+              </p>
+            </section>
+          )}
+          {review && pkg && (
+            <ReviewStep
+              key={`${pkgId}|${date}|${time}|${addons.join()}|${upgrades.join()}|${partnerItems.join()}|${place.address}`}
+              catalog={cat}
+              opts={opts}
+              staff={staff}
+              deposit={
+                product
+                  ? (product.deposit ?? 0) +
+                    partnerItems.reduce(
+                      (s, id) => s + (cat.partnerListings?.find((l) => l.id === id)?.deposit ?? 0),
+                      0,
+                    )
+                  : opts.depositEnabled
+                    ? cat.settings.deposit
+                    : 0
+              }
+              // Products: `deposit` above is a flat dollar amount. Trailers: it's a fraction of
+              // the total (e.g. 0.5 = 50%), per the client's Dec 14 instruction.
+              depositIsPercent={!product}
+              request={{
+                customer: {
+                  name: contact.name.trim(),
+                  email: contact.email.trim(),
+                  ...(contact.phone.trim() && { phone: contact.phone.trim() }),
+                },
+                start: torontoTime(date, time).toISOString(),
+                end: new Date(
+                  torontoTime(date, time).getTime() + (pkg.minutes + extraMinutes) * 60_000,
+                ).toISOString(),
+                address: place.address.trim(),
+                city: place.city.trim(),
+                ...(place.notes.trim() && { accessNotes: place.notes.trim() }),
+                // Every product is confirmed automatically now, so one booking holds them all.
+                lines: [...[bookedId!, ...addons], ...partnerItems].map((listingId) => ({
+                  listingId,
+                  qty: 1,
+                })),
+                upgrades,
+              }}
+              initialCoupon={couponParam ?? ""}
+              holdRef={holdRef}
+              onBooked={(h) => {
+                sessionStorage.setItem(
+                  "gze-last-booking",
+                  JSON.stringify({
+                    bookings: [
+                      {
+                        id: h.id,
+                        status: h.status,
+                        subtotal: h.subtotal,
+                        delivery: h.delivery,
+                        tax: h.tax,
+                        total: h.total,
+                        holdExpiresAt: h.holdExpiresAt,
+                        items: h.lines.map((l) => ({
+                          listingId: l.listingId,
+                          approval: l.approval,
+                        })),
+                      },
+                    ],
+                    lines: h.lines.map((l) => ({
+                      id: l.listingId,
+                      name: nameOf(cat, l.listingId),
+                      own: true,
+                    })),
+                    mode: "together",
+                    event: { date, startTime: slotLabel(time), city: place.city },
+                    name: contact.name,
+                    email: contact.email,
+                    payPending: !!h.payUrl,
+                  }),
+                );
+                // Master p11/p16: pay at the end of the booking. Saved first, so a cancelled
+                // Checkout still leaves the customer a confirmation to come back to.
+                if (h.payUrl) window.location.href = h.payUrl;
+                else void navigate({ to: "/confirmation" });
+              }}
+              leadId={leadId}
+            />
+          )}
+
+          {err && (
+            <p role="alert" className="mt-4 text-sm font-medium text-destructive">
+              {err}
+            </p>
+          )}
+          {!review && (
+            <div className="gzb-actions" style={{ marginTop: 24 }}>
+              <button onClick={() => go(step - 1)} disabled={step === 0} className="btn btn-ghost">
+                Back
+              </button>
+              <button onClick={next} className="btn btn-lime">
+                {step === CONTACT_STEP ? "Continue to review" : "Next"}
+              </button>
+            </div>
+          )}
+          {review && (
+            <button
+              onClick={() => leaveReview(CONTACT_STEP)}
+              className="btn btn-ghost gzb-actions"
+              style={{ marginTop: 24 }}
+            >
+              Back
+            </button>
+          )}
+        </div>
+        <aside>
+          <Summary
+            pkg={pkg}
+            what={product?.name ?? "gaming trailer"}
+            date={date}
+            time={time}
+            catalog={cat}
+            addons={addons}
+            upgrades={upgrades}
+            city={place.city || contact.city}
+          />
+        </aside>
+      </div>
+      {/* Mobile: sticky bar with the running price and the next action. */}
+      <div className="gzb-mobilebar">
+        {step > 0 && (
+          <button
+            onClick={() => (review ? leaveReview(CONTACT_STEP) : go(step - 1))}
+            className="btn btn-ghost"
+          >
+            Back
+          </button>
+        )}
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <p className="meta" style={{ margin: 0 }}>
+            Step {step + 1 - hidden.filter((h) => h < step).length} of{" "}
+            {STEPS.length - hidden.length}
+          </p>
+          <b>{pkg ? `${hours(pkg.minutes)} ${product ? product.name : "package"}` : STEPS[step]}</b>
+        </div>
+        {!review && (
+          <button onClick={next} className="btn btn-lime btn-sm">
+            Next
+          </button>
+        )}
+      </div>
+    </Shell>
+  );
+
+  /** Leaving review frees the held trailer at once instead of in 10 minutes. */
+  function leaveReview(to: number) {
+    const id = holdRef.current;
+    holdRef.current = undefined;
+    if (id) void cancelTruckHold({ data: { bookingId: id } }).catch(() => undefined);
+    go(to);
+  }
+}
+
+const nameOf = (cat: Catalog, id: string) =>
+  cat.packages.find((p) => p.id === id)?.name ??
+  cat.addons.find((a) => a.id === id)?.name ??
+  cat.partnerListings?.find((l) => l.id === id)?.name ??
+  id;
+
+function Shell({ children, staff }: { children: React.ReactNode; staff?: boolean }) {
+  return (
+    <section className="sec" style={{ paddingBottom: 140 }}>
+      <div className="wrap">
+        {staff && (
+          <p className="woocommerce-info">
+            Staff booking: all packages, any start time, no minimum notice. Availability is still
+            checked.
+          </p>
+        )}
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function Progress({
+  step,
+  hide,
+  labels,
+  go,
+}: {
+  step: number;
+  hide: number[];
+  labels: Record<number, string>;
+  go: (i: number) => void;
+}) {
+  const shown = STEPS.map((s, i) => [labels[i] ?? s, i] as const).filter(
+    ([, i]) => !hide.includes(i),
+  );
+  return (
+    <ol className="wizsteps" aria-label="Booking steps" style={{ listStyle: "none", padding: 0 }}>
+      {shown.map(([s, i], n) => (
+        <li key={s} aria-current={i === step ? "step" : undefined} style={{ display: "contents" }}>
+          <span
+            className={i < step ? "done" : i === step ? "on" : undefined}
+            onClick={() => i < step && go(i)}
+            role={i < step ? "button" : undefined}
+            tabIndex={i < step ? 0 : undefined}
+            onKeyDown={(e) => i < step && e.key === "Enter" && go(i)}
+            style={i < step ? { cursor: "pointer" } : undefined}
+          >
+            {n + 1}. {s}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Field({
+  label,
+  wide,
+  children,
+}: {
+  label: string;
+  wide?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className={`gzfield${wide ? " full" : ""}`}>
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function ContactStep({
+  contact,
+  set,
+  staff,
+}: {
+  contact: { name: string; phone: string; email: string; city: string; hp: string };
+  set: (c: typeof contact) => void;
+  staff: boolean;
+}) {
+  const f = (k: keyof typeof contact) => ({
+    value: contact[k],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => set({ ...contact, [k]: e.target.value }),
+  });
+  return (
+    <section className="gzb-panel formgrid">
+      <div className="sm:col-span-2">
+        <h1 className="text-2xl font-bold">Who should we contact?</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          The adult booking the party. We use these details only for this booking: your receipt,
+          confirmation and event-day contact. No account needed.
+        </p>
+      </div>
+      <Field label="First name *">
+        <input
+          className="field"
+          autoComplete="given-name"
+          placeholder="Your first name"
+          {...f("name")}
+        />
+      </Field>
+      <Field label={staff ? "Phone number" : "Phone number *"}>
+        <input
+          className="field"
+          type="tel"
+          autoComplete="tel"
+          placeholder="Your phone number"
+          {...f("phone")}
+        />
+      </Field>
+      <Field label="Email address *">
+        <input
+          className="field"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          {...f("email")}
+        />
+      </Field>
+      {/* Honeypot: hidden from people and screen readers; bots fill it. */}
+      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label>
+          Leave this blank
+          <input tabIndex={-1} autoComplete="off" {...f("hp")} />
+        </label>
+      </div>
+      <p className="inline-flex items-center gap-1 text-xs text-muted-foreground sm:col-span-2">
+        <Lock className="h-3.5 w-3.5" /> We don't add you to marketing emails.
+      </p>
+    </section>
+  );
+}
+
+function PackageStep({
+  packages,
+  picked,
+  pick,
+  rules,
+  note,
+  title,
+}: {
+  packages: Pkg[];
+  picked: string;
+  pick: (p: Pkg) => void;
+  rules: AddonRules;
+  note: string;
+  /** Set for a product's lengths: no trailer package wording or upgrades. */
+  title?: string;
+}) {
+  return (
+    <section>
+      <h1 className="text-2xl font-bold">{title ?? "Choose your package"}</h1>
+      {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
+      <div className="pkgs" style={{ marginTop: 20 }} role="radiogroup" aria-label="Packages">
+        {packages.map((p) => {
+          const on = p.id === picked;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => pick(p)}
+              className={`pkg${on ? " pop" : ""}`}
+              style={{ textAlign: "left", cursor: "pointer" }}
+            >
+              {/* Dec 14 design §05: only the supported "recommended" label on trailer packages. */}
+              {(title ? p.label : p.minutes === 120 ? "Recommended for birthdays" : null) && (
+                <span className="popflag">{title ? p.label : "Recommended for birthdays"}</span>
+              )}
+              {on && (
+                <Check
+                  className="h-5 w-5"
+                  aria-hidden
+                  style={{ position: "absolute", right: 16, top: 16, color: "var(--lime)" }}
+                />
+              )}
+              <p className="amt">{hours(p.minutes)}</p>
+              {!title && (
+                <p className="beforetax" style={{ margin: "4px 0 8px" }}>
+                  <b style={{ color: "var(--lime)", fontSize: "1.25rem" }}>{money(p.price)}</b>{" "}
+                  before travel &amp; HST
+                </p>
+              )}
+              <p className="tag">{p.blurb}</p>
+              {p.perks.length > 0 && (
+                <ul>
+                  {p.perks.map((perk) => (
+                    <li key={perk}>{perk}</li>
+                  ))}
+                </ul>
+              )}
+              {!title && p.minutes / 60 === rules.upgradeHours && (
+                <p className="beforetax" style={{ marginTop: "auto" }}>
+                  <Gift className="inline h-4 w-4" aria-hidden /> Includes 1 free party upgrade
+                </p>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function TimeStep({
+  pkg,
+  listingId,
+  minutes,
+  date,
+  staff,
+  time,
+  setTime,
+  popular,
+  phone,
+  address,
+}: {
+  pkg: Pkg;
+  /** What's booked: the package, or the product in product mode. */
+  listingId: string;
+  /** Product mode: the length picked (packages have their own). */
+  minutes?: number;
+  date: string;
+  staff: boolean;
+  time: string;
+  setTime: (t: string) => void;
+  popular: string | null;
+  phone: string;
+  /** Asked before this step, so a start no trailer can drive to is shown as unavailable. */
+  address: string;
+}) {
+  const [slots, setSlots] = useState<Slot[] | null>(null);
+  const [error, setError] = useState("");
+  const [custom, setCustom] = useState("");
+  useEffect(() => {
+    let live = true;
+    setSlots(null);
+    getTruckSlots({ data: { date, listingId, staff, address, ...(minutes && { minutes }) } })
+      .catch(() => network)
+      .then((r) => {
+        if (!live) return;
+        if (!r.ok) return setError(r.error);
+        setSlots(r.slots);
+        // Keep a still-free pick; otherwise pre-select the first free slot (live-site behaviour).
+        const free = r.slots.filter((s) => s.free).map((s) => s.time);
+        if (!(time && (free.includes(time) || (staff && !r.slots.some((s) => s.time === time)))))
+          setTime(free[0] ?? "");
+      });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch only when the question changes
+  }, [date, listingId, minutes, staff, address]);
+
+  const allNotice = slots?.length && slots.every((s) => !s.free && s.reason !== "taken");
+  return (
+    <section className="gzb-panel">
+      <h1 className="text-2xl font-bold">Pick a start time</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {fmtDate(date)} · {hours(pkg.minutes)}
+      </p>
+      {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
+      {!slots && !error && <p className="mt-6 text-muted-foreground">Checking availability…</p>}
+      {slots && slots.length === 0 && (
+        <p className="mt-6">No start times are open on this date. Please pick another day.</p>
+      )}
+      {slots && slots.length > 0 && (
+        <div
+          className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4"
+          role="radiogroup"
+          aria-label="Start times"
+        >
+          {slots.map((s) => {
+            const on = s.time === time;
+            return (
+              <button
+                key={s.time}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                disabled={!s.free}
+                onClick={() => setTime(s.time)}
+                className={`relative rounded-lg border p-3 text-center transition disabled:cursor-not-allowed disabled:opacity-40 ${on ? "border-primary bg-primary/10 font-bold" : "border-border hover:border-primary/60"}`}
+              >
+                {s.time === popular && s.free && (
+                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-brand px-2 text-[10px] font-bold uppercase text-primary-foreground">
+                    Most popular
+                  </span>
+                )}
+                <span className="block">{slotLabel(s.time)}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {s.free
+                    ? `to ${slotLabel(s.end)}`
+                    : s.reason === "taken"
+                      ? "Booked"
+                      : s.reason === "route"
+                        ? "Too far from our last event"
+                        : "Too soon"}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {allNotice ? (
+        <p className="mt-5 flex items-center gap-2 text-sm">
+          <Phone className="h-4 w-4 text-primary" /> Less than {pkg.minNoticeHours} hours away? Call
+          us at {phone} and we'll do our best.
+        </p>
+      ) : (
+        slots &&
+        slots.length > 0 &&
+        !slots.some((s) => s.free) && (
+          <p className="mt-5 text-sm">This day is fully booked. Please try another date.</p>
+        )
+      )}
+      {staff && (
+        <div className="mt-6 max-w-xs">
+          <Field label="Staff: custom start time">
+            <input
+              type="time"
+              className="field"
+              value={custom}
+              onChange={(e) => {
+                setCustom(e.target.value);
+                if (e.target.value) setTime(e.target.value);
+              }}
+            />
+          </Field>
+        </div>
+      )}
+      <p className="mt-5 flex items-center gap-2 text-xs text-muted-foreground">
+        <Clock className="h-3.5 w-3.5" /> Times are Ontario time. We arrive early to set up.
+      </p>
+    </section>
+  );
+}
+
+function AddonStep(p: {
+  catalog: Catalog;
+  rules: AddonRules;
+  upgradeMode: boolean;
+  date: string;
+  time: string;
+  minutes: number;
+  addons: string[];
+  setAddons: (a: string[]) => void;
+  upgrades: string[];
+  setUpgrades: (u: string[]) => void;
+  preview: { savings: number; label: string | null } | null;
+  removedNote: string;
+  skip: () => void;
+}) {
+  const { catalog, rules, addons, upgrades } = p;
+  const [taken, setTaken] = useState<string[]>([]);
+  useEffect(() => {
+    getAddonsTaken({ data: { date: p.date, time: p.time, minutes: p.minutes } })
+      .catch(() => null)
+      .then((r) => r?.ok && setTaken(r.taken));
+  }, [p.date, p.time, p.minutes]);
+
+  const byId = (id: string) => catalog.addons.find((a) => a.id === id);
+  const picked = new Set([...addons, ...upgrades]);
+  const blocked = (id: string) => taken.includes(id) && !picked.has(id);
+  const needs = (id: string) => {
+    const need = rules.requires[id];
+    return need && !picked.has(need) ? need : null;
+  };
+  // Removing an add-on also removes what depends on it (extra VR headset without VR).
+  const prune = (a: string[], u: string[]) => {
+    const all = new Set([...a, ...u]);
+    const ok = (k: string) => !rules.requires[k] || all.has(rules.requires[k]!);
+    p.setAddons(a.filter(ok));
+    p.setUpgrades(u.filter(ok));
+  };
+  const toggle = (id: string) =>
+    addons.includes(id)
+      ? prune(
+          addons.filter((x) => x !== id),
+          upgrades,
+        )
+      : p.setAddons([...addons, id]);
+
+  const row = (id: string) => {
+    const a = byId(id);
+    if (!a) return null;
+    const need = needs(id);
+    const out = blocked(id);
+    const on = addons.includes(id);
+    return (
+      <label
+        key={id}
+        className={`flex items-center gap-3 rounded-lg border p-3 text-sm ${on ? "border-primary bg-primary/5" : "border-border"} ${need || out ? "opacity-50" : "cursor-pointer"}`}
+      >
+        <input
+          type="checkbox"
+          className="h-4 w-4 accent-primary"
+          checked={on}
+          disabled={!on && (!!need || out)}
+          onChange={() => toggle(id)}
+        />
+        <span className="flex-1">
+          {a.name}
+          {need && (
+            <em className="ml-1 text-xs text-muted-foreground">(needs {byId(need)?.name})</em>
+          )}
+          {out && (
+            <em className="ml-1 text-xs text-muted-foreground">(already booked at this time)</em>
+          )}
+        </span>
+        <b className="whitespace-nowrap">+{money(priceOf(id))}</b>
+      </label>
+    );
+  };
+
+  // Owner rule (Dec 14): extra gaming hours only after the 3-hour package; the server enforces it.
+  const allowed = catalog.addons.filter(
+    (a) => !a.extraMinutes || p.minutes >= EXTRA_TIME_FROM_MINUTES,
+  );
+  const extras = allowed.filter((a) => !rules.upgradeKeys.includes(a.id)).map((a) => a.id);
+  /** The add-on's price at this package length (some cost more on longer packages). */
+  const priceOf = (id: string) =>
+    (rules.lengthPrices?.[id] ?? [])
+      .filter((t) => p.minutes / 60 >= t.hours)
+      .reduce((best, t) => (t.hours >= best.hours ? t : best), {
+        hours: 0,
+        price: byId(id)!.price,
+      }).price;
+  const setUpgrade = (i: number, k: string) => {
+    const head = upgrades.slice(0, i);
+    prune(addons, [
+      ...head,
+      k,
+      ...upgrades.slice(i + 1).filter((x) => x !== k && !head.includes(x)),
+    ]);
+  };
+
+  return (
+    <section className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">Customize your party</h1>
+        {p.removedNote && <p className="mt-2 text-sm text-warning-foreground">{p.removedNote}</p>}
+      </div>
+
+      {p.upgradeMode && (
+        <div className="gzb-panel" style={{ display: "grid", gap: 16, borderColor: "var(--lime)" }}>
+          <p className="flex items-center gap-2 font-bold">
+            <Gift className="h-5 w-5 text-primary" /> Your party upgrades
+          </p>
+          {rules.upgradePrices.map((_, i) => {
+            if (i > upgrades.length) return null;
+            const choices = rules.upgradeKeys.filter((k) => !upgrades.slice(0, i).includes(k));
+            return (
+              <fieldset key={i}>
+                <legend className="text-sm font-semibold">
+                  {i === 0 ? "1st upgrade: FREE" : `${i === 1 ? "2nd" : "3rd"} upgrade (optional)`}
+                  {i > 0 && upgrades[i] && (
+                    <button
+                      type="button"
+                      onClick={() => prune(addons, upgrades.slice(0, i))}
+                      className="ml-3 text-xs font-normal text-primary underline"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {choices.map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-pressed={upgrades[i] === k}
+                      disabled={blocked(k)}
+                      onClick={() => setUpgrade(i, k)}
+                      className={`rounded-full border px-3 py-1.5 text-sm disabled:opacity-40 ${upgrades[i] === k ? "border-primary bg-primary/10 font-semibold" : "border-border hover:border-primary/60"}`}
+                    >
+                      {byId(k)?.name ?? k}
+                      {blocked(k) && " (booked)"}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            );
+          })}
+        </div>
+      )}
+
+      {!p.upgradeMode && rules.bundles.length > 0 && (
+        <div>
+          <p className="flex items-center gap-2 font-bold">
+            <Sparkles className="h-5 w-5 text-primary" /> Best value bundles
+            <span className="text-sm font-normal text-muted-foreground">
+              : mix and save automatically
+            </span>
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {rules.bundles.map((b) => {
+              const on = b.items.every((k) => addons.includes(k));
+              const applied = on && p.preview?.label === b.label;
+              const out = b.items.some(blocked);
+              return (
+                <button
+                  key={b.label}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={out && !on}
+                  onClick={() =>
+                    on
+                      ? prune(
+                          addons.filter((k) => !b.items.includes(k)),
+                          upgrades,
+                        )
+                      : p.setAddons([...new Set([...addons, ...b.items])])
+                  }
+                  className={`gzb-panel${applied || on ? " sel" : ""}`}
+                  style={{ padding: 18, textAlign: "left" }}
+                >
+                  <p className="font-bold">{b.label}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {b.items.map((k) => byId(k)?.name).join(" + ")}
+                  </p>
+                  {out && !on && <p className="text-xs">Part of it is booked at this time</p>}
+                </button>
+              );
+            })}
+          </div>
+          {p.preview?.label && p.preview.savings > 0 && (
+            <p className="mt-3 rounded-lg bg-primary/10 p-3 text-sm font-medium">
+              🎉 {p.preview.label} applied: your saving shows on the review step
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-2">
+        <p className="font-bold">{p.upgradeMode ? "More add-ons" : "Add-ons"}</p>
+        {(p.upgradeMode ? extras : allowed.map((a) => a.id)).map(row)}
+      </div>
+
+      <div className="flex justify-end">
+        <button type="button" onClick={p.skip} className="text-sm text-primary underline">
+          No thanks, skip add-ons
+        </button>
+      </div>
+    </section>
+  );
+}
+
+type PartnerListing = {
+  id: string;
+  name: string;
+  categoryId: string;
+  price: number;
+  unit: string;
+  description: string;
+  category: string;
+  /** Partner's opening hours, e.g. "9:00 AM–6:00 PM"; null = not set. */
+  hours: string | null;
+};
+
+function PartnerStep({
+  listings,
+  intro,
+  picked,
+  toggle,
+  quotes,
+  quotesPicked,
+  toggleQuote,
+}: {
+  listings: PartnerListing[];
+  intro: string;
+  picked: string[];
+  toggle: (id: string) => void;
+  /** Quote-only extras: no price, not added to the order — the team quotes them after. */
+  quotes: { id: string; name: string; category: string }[];
+  quotesPicked: string[];
+  toggleQuote: (id: string) => void;
+}) {
+  // Category names come from Admin → Categories & partners (already in display order).
+  const byCat = listings.reduce<Record<string, PartnerListing[]>>((acc, l) => {
+    (acc[l.category] ??= []).push(l);
+    return acc;
+  }, {});
+  const cats = Object.keys(byCat);
+  const [cat, setCat] = useState(cats[0] ?? "");
+  const [q, setQ] = useState("");
+  const needle = q.trim().toLowerCase();
+  // Searching spans every category; otherwise show only the chosen tab.
+  const shown: [string, PartnerListing[]][] = needle
+    ? Object.entries(byCat)
+        .map(
+          ([c, items]) =>
+            [c, items.filter((i) => i.name.toLowerCase().includes(needle))] as [
+              string,
+              PartnerListing[],
+            ],
+        )
+        .filter(([, items]) => items.length > 0)
+    : byCat[cat]
+      ? [[cat, byCat[cat]]]
+      : [];
+
+  return (
+    <section className="gzb-panel">
+      <h1 className="text-2xl font-bold">
+        {listings.length === 0 ? "Anything else for the party?" : "Add more rentals"}
+      </h1>
+      {/* The bookable intro promises same-booking pricing, which is wrong when only quotes exist. */}
+      {intro && listings.length > 0 && (
+        <p className="mt-2 text-sm text-muted-foreground">{intro}</p>
+      )}
+      {listings.length === 0 && quotes.length === 0 && (
+        <p className="mt-6 text-sm text-muted-foreground">
+          More rentals are being set up — check back soon, or call us to add extras.
+        </p>
+      )}
+      {listings.length > 0 && (
+        <>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Each item is checked against its own calendar for your date and time before you book.
+          </p>
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search rentals…"
+            aria-label="Search rentals"
+            className="mt-4 w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          />
+          {!needle && (
+            <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="Categories">
+              {cats.map((c) => {
+                const n = (byCat[c] ?? []).filter((i) => picked.includes(i.id)).length;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    role="tab"
+                    aria-selected={c === cat}
+                    onClick={() => setCat(c)}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                      c === cat
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card hover:border-primary/40"
+                    }`}
+                  >
+                    {c} ({byCat[c]?.length ?? 0}){n > 0 && ` · ${n} ✓`}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {needle && shown.length === 0 && (
+            <p className="mt-6 text-sm text-muted-foreground">No rentals match “{q}”.</p>
+          )}
+        </>
+      )}
+      {shown.map(([c, items]) => (
+        <div key={c} className="mt-6">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            {c}
+          </h2>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {items.map((item) => {
+              const on = picked.includes(item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => toggle(item.id)}
+                  className={`flex items-start gap-3 rounded-lg border p-3 text-left transition-colors ${
+                    on
+                      ? "border-primary bg-primary/5"
+                      : "border-border bg-card hover:border-primary/40"
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${
+                      on
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-muted-foreground/40"
+                    }`}
+                  >
+                    {on && <Check className="h-3 w-3" />}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium leading-snug">{item.name}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                      from ${item.price.toLocaleString()}
+                    </span>
+                    {item.hours && (
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
+                        Available {item.hours}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+      {picked.length > 0 && (
+        <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+          {picked.length} item{picked.length > 1 ? "s" : ""} requested. Our team will confirm each
+          one before your event.
+        </p>
+      )}
+      {quotes.length > 0 && (
+        <div className={listings.length > 0 ? "mt-8 border-t border-border pt-6" : "mt-4"}>
+          {listings.length > 0 && (
+            <h2 className="text-sm font-semibold">Want anything else quoted?</h2>
+          )}
+          <p className="mt-1 text-sm text-muted-foreground">
+            Tick anything you'd like. These aren't added to today's total — we'll price and confirm
+            them with you after you book.
+          </p>
+          <div className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {quotes.map((item) => (
+              <label key={item.id} className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={quotesPicked.includes(item.id)}
+                  onChange={() => toggleQuote(item.id)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--primary)]"
+                />
+                <span className="min-w-0">
+                  <span className="block leading-snug">{item.name}</span>
+                  <span className="block text-xs text-muted-foreground">{item.category}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ReviewStep({
+  catalog,
+  opts,
+  staff,
+  deposit,
+  depositIsPercent = false,
+  request,
+  initialCoupon,
+  holdRef: ref,
+  onBooked,
+  leadId,
+}: {
+  catalog: Catalog;
+  opts: CheckoutOptions;
+  staff: boolean;
+  /** Deposit before tax (0 = full payment only), or a 0–1 fraction when `depositIsPercent`. */
+  deposit: number;
+  depositIsPercent?: boolean;
+  request: Record<string, unknown>;
+  initialCoupon: string;
+  holdRef: { current: string | undefined };
+  onBooked: (h: TruckHold & { payUrl?: string | null }) => void;
+  leadId: string | undefined;
+}) {
+  const [hold, setHold] = useState<TruckHold | null>(null);
+  const [error, setError] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState(initialCoupon.toUpperCase());
+  const [agree, setAgree] = useState(false);
+  const [left, setLeft] = useState(0);
+  const deadline = useRef(0);
+  const plan = useRef<"full" | "deposit">("full");
+
+  const place = async () => {
+    setBusy(true);
+    setError("");
+    setNote("");
+    const r = await holdTruck({
+      data: { ...request, staff, plan: plan.current, ...(code && { coupon: code }) },
+    }).catch(() => network);
+    // A coupon that doesn't apply shouldn't stop the hold: retry without it and say why.
+    if (!r.ok && code && /coupon/i.test(r.error)) {
+      const again = await holdTruck({
+        data: { ...request, staff, plan: plan.current },
+      }).catch(() => network);
+      setBusy(false);
+      if (again.ok) {
+        setNote(r.error);
+        return show(again);
+      }
+      return setError(again.error);
+    }
+    setBusy(false);
+    if (!r.ok) return setError(r.error);
+    show(r);
+  };
+  const show = (h: TruckHold) => {
+    ref.current = h.id;
+    plan.current = h.paymentPlan as "full" | "deposit";
+    deadline.current = Date.now() + (Date.parse(h.holdExpiresAt ?? h.now) - Date.parse(h.now));
+    setHold(h);
+  };
+
+  useEffect(() => {
+    void place();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one hold per visit (key resets this step)
+  }, []);
+  useEffect(() => {
+    if (!hold) return;
+    const tick = () => setLeft(Math.max(0, deadline.current - Date.now()));
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, [hold]);
+
+  const reterms = async (next: { plan?: "full" | "deposit"; coupon?: string | null }) => {
+    if (!hold) return;
+    setBusy(true);
+    setError("");
+    setNote("");
+    const coupon =
+      next.coupon === undefined ? (hold.couponCode ?? undefined) : (next.coupon ?? undefined);
+    const r = await retermsTruckHold({
+      data: { bookingId: hold.id, plan: next.plan ?? plan.current, ...(coupon && { coupon }) },
+    }).catch(() => network);
+    setBusy(false);
+    if (!r.ok) return setNote(r.error);
+    plan.current = r.paymentPlan as "full" | "deposit";
+    setHold({ ...hold, ...r });
+  };
+
+  const book = async () => {
+    if (!hold) return;
+    if (!agree) return setError("Please accept the rental terms.");
+    setBusy(true);
+    const r = await confirmTruckHold({
+      data: { bookingId: hold.id, ...(leadId && { leadId }) },
+    }).catch(() => network);
+    setBusy(false);
+    if (!r.ok) return setError(r.error);
+    ref.current = undefined;
+    onBooked({ ...hold, ...r });
+  };
+
+  const expired = !!hold && left === 0;
+  if (!hold)
+    return (
+      <section className="gzb-panel">
+        <h1 className="text-2xl font-bold">Review & book</h1>
+        {busy && (
+          <p className="mt-4 text-muted-foreground">Holding your time and pricing your party…</p>
+        )}
+        {error && (
+          <div className="mt-4 space-y-3">
+            <p role="alert" className="font-medium text-destructive">
+              {error}
+            </p>
+            <button onClick={place} className="btn btn-ghost">
+              Try again
+            </button>
+            <p className="text-sm text-muted-foreground">Or call us at {opts.phone}.</p>
+          </div>
+        )}
+      </section>
+    );
+
+  const eventDay = Math.round((hold.total - hold.depositDue) * 100) / 100;
+  // A preview only, before the customer picks a plan — the server reprices the real deposit
+  // on selection (reterms) and at booking time either way.
+  // The early full-payment saving is full-payment only, so the deposit is a share of the total
+  // without it (tax re-added at the hold's own rate).
+  const taxRate = hold.tax / Math.max(0.01, hold.subtotal - hold.discount + hold.delivery);
+  const earlyOff = Math.round(hold.earlySaving * (1 + taxRate) * 100) / 100;
+  const depositPreview = depositIsPercent
+    ? Math.round((hold.total + earlyOff) * deposit * 100) / 100
+    : deposit;
+  const mm = Math.floor(left / 60_000);
+  const ss = String(Math.floor((left % 60_000) / 1000)).padStart(2, "0");
+  return (
+    <section className="gzb-panel" style={{ display: "grid", gap: 20 }}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Review & book</h1>
+        <p
+          className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${expired ? "bg-destructive/10 text-destructive" : "bg-primary/10"}`}
+          aria-live="polite"
+        >
+          <Clock className="h-4 w-4" />
+          {expired ? "Hold expired" : `Held for you: ${mm}:${ss}`}
+        </p>
+      </div>
+      {expired && (
+        <div className="rounded-lg border border-destructive/40 p-4 text-sm">
+          Your {opts.holdMinutes}-minute hold ran out, so the time may have been taken.{" "}
+          <button onClick={place} className="font-semibold text-primary underline">
+            Check again
+          </button>
+        </div>
+      )}
+
+      <p className="text-sm text-muted-foreground">
+        {new Date(hold.eventStart).toLocaleString("en-CA", {
+          timeZone: "America/Toronto",
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        })}{" "}
+        to{" "}
+        {new Date(hold.eventEnd).toLocaleTimeString("en-CA", {
+          timeZone: "America/Toronto",
+          hour: "numeric",
+          minute: "2-digit",
+        })}
+      </p>
+
+      <table className="w-full text-sm">
+        <tbody>
+          {hold.lines.map((l) => (
+            <tr key={l.listingId} className="border-b border-border/60">
+              <td className="py-2">{nameOf(catalog, l.listingId)}</td>
+              <td className="py-2 text-right">
+                {l.lineTotal < l.unitPrice && (
+                  <span className="mr-2 text-muted-foreground line-through">
+                    {money(l.unitPrice)}
+                  </span>
+                )}
+                {l.lineTotal === 0 ? "FREE" : money(l.lineTotal)}
+              </td>
+            </tr>
+          ))}
+          <Line label="Subtotal" value={hold.subtotal} />
+          {hold.discount - hold.couponDiscount > 0 && (
+            <Line
+              label={hold.bundleLabel ?? "Bundle saving"}
+              value={-(hold.discount - hold.couponDiscount)}
+            />
+          )}
+          {hold.couponDiscount > 0 && (
+            <Line label={`Coupon ${hold.couponCode}`} value={-hold.couponDiscount} />
+          )}
+          <Line label="Travel fee" value={hold.delivery} />
+          <Line
+            label={`${opts.taxLabel} (${Math.round(opts.taxRate * 10_000) / 100}%)`}
+            value={hold.tax}
+          />
+          <Line label="Total" value={hold.total} strong />
+        </tbody>
+      </table>
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-semibold">How would you like to pay?</legend>
+        {(
+          [
+            [
+              "full",
+              "Full payment",
+              earlyOff > 0
+                ? `${money(hold.total)} now · includes the ${money(earlyOff)} early full-payment saving`
+                : `${money(hold.total)} now`,
+            ],
+            [
+              "deposit",
+              depositIsPercent
+                ? `Deposit ${money(depositPreview)} now`
+                : `Deposit ${money(depositPreview)} + tax`,
+              "the balance on arrival, before gameplay",
+            ],
+          ] as const
+        )
+          .filter(([v]) => v === "full" || deposit > 0 || hold.paymentPlan === v)
+          .map(([v, label, sub]) => (
+            <label
+              key={v}
+              className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm ${hold.paymentPlan === v ? "border-primary bg-primary/5" : "border-border"}`}
+            >
+              <input
+                type="radio"
+                name="plan"
+                className="mt-0.5 accent-primary"
+                checked={hold.paymentPlan === v}
+                disabled={busy || expired}
+                onChange={() => void reterms({ plan: v })}
+              />
+              <span>
+                <strong>{label}</strong>
+                <span className="block text-muted-foreground">{sub}</span>
+              </span>
+            </label>
+          ))}
+      </fieldset>
+      {hold.paymentPlan === "deposit" && (
+        <div className="grid grid-cols-2 gap-3 rounded-lg bg-secondary p-4 text-sm">
+          <p>
+            Due now
+            <strong className="block text-lg">{money(hold.depositDue)}</strong>
+          </p>
+          <p>
+            Due on event day
+            <strong className="block text-lg">{money(eventDay)}</strong>
+          </p>
+        </div>
+      )}
+
+      <div>
+        <p className="text-sm font-semibold">Coupon code</p>
+        <div className="mt-1 flex gap-2">
+          <input
+            className="field uppercase"
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            placeholder="GZE50"
+            aria-label="Coupon code"
+          />
+          {hold.couponCode ? (
+            <button
+              className="btn btn-ghost"
+              disabled={busy || expired}
+              onClick={() => {
+                setCode("");
+                void reterms({ coupon: null });
+              }}
+            >
+              Remove
+            </button>
+          ) : (
+            <button
+              className="btn btn-ghost"
+              disabled={busy || expired || !code.trim()}
+              onClick={() => void reterms({ coupon: code.trim() })}
+            >
+              Apply
+            </button>
+          )}
+        </div>
+      </div>
+      {note && (
+        <p role="status" className="text-sm font-medium text-destructive">
+          {note}
+        </p>
+      )}
+
+      {opts.paymentNotice && (
+        <div className="whitespace-pre-line rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
+          {opts.paymentNotice}
+        </div>
+      )}
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="mt-1 accent-primary"
+          checked={agree}
+          onChange={(e) => setAgree(e.target.checked)}
+        />
+        <span>
+          I agree to the{" "}
+          <a
+            href={opts.termsUrl}
+            className="text-primary underline"
+            target="_blank"
+            rel="noreferrer"
+          >
+            rental terms
+          </a>
+          .
+        </span>
+      </label>
+      {error && (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {error}
+        </p>
+      )}
+      <button
+        onClick={book}
+        disabled={busy || expired}
+        className="btn btn-lime"
+        style={{ width: "100%" }}
+      >
+        {busy ? "Working…" : `Book now · ${money(hold.depositDue)} due`}
+      </button>
+    </section>
+  );
+}
+
+function Line({ label, value, strong }: { label: string; value: number; strong?: boolean }) {
+  return (
+    <tr className={strong ? "text-base font-bold" : ""}>
+      <td className="pt-2">{label}</td>
+      <td className="pt-2 text-right">{value < 0 ? `−${money(-value)}` : money(value)}</td>
+    </tr>
+  );
+}
+
+function Summary({
+  pkg,
+  what,
+  date,
+  time,
+  catalog,
+  addons,
+  upgrades,
+  city,
+}: {
+  pkg: Pkg | undefined;
+  what: string;
+  date: string;
+  time: string;
+  catalog: Catalog;
+  addons: string[];
+  upgrades: string[];
+  city: string;
+}) {
+  const picks = [...upgrades, ...addons];
+  return (
+    <div className="summary">
+      <h3>Your party</h3>
+      {!pkg && <p style={{ color: "var(--gzmuted)" }}>Pick a package to start.</p>}
+      {pkg && (
+        <>
+          <b>
+            {hours(pkg.minutes)} {what}
+          </b>
+          {date && (
+            <p className="meta">
+              {format(parseISO(date), "EEE, MMM d")}
+              {time && ` · ${slotLabel(time)}`}
+              {city && ` · ${city}`}
+            </p>
+          )}
+          {picks.length > 0 && (
+            <ul style={{ listStyle: "none", padding: 0, margin: "12px 0 0" }}>
+              {picks.map((id) => (
+                <li key={id} className="srow">
+                  + {nameOf(catalog, id)}
+                </li>
+              ))}
+            </ul>
+          )}
+          {catalog.settings.checkout.priceHiddenNote && (
+            <p
+              className="meta"
+              style={{ borderTop: "1px solid var(--line)", paddingTop: 14, marginTop: 14 }}
+            >
+              {catalog.settings.checkout.priceHiddenNote}
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

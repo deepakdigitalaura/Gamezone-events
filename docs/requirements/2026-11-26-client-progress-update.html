@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Zone Events — V1 Progress Update (26 Nov 2026)</title>
+<style>
+  :root{--ink:#17181c;--mute:#5b6069;--line:#e3e5ea;--accent:#c8102e;--bg:#fff;--soft:#f7f8fa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--soft);color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .page{max-width:820px;margin:0 auto;background:var(--bg);padding:56px 60px 72px}
+  h1{font-size:30px;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+  h2{font-size:20px;margin:40px 0 12px;padding-top:18px;border-top:1px solid var(--line);letter-spacing:-.01em}
+  h3{font-size:16px;margin:22px 0 4px}
+  .meta{color:var(--mute);font-size:14px;margin:0 0 4px}
+  .meta a{color:var(--accent)}
+  .lead{background:var(--soft);border-left:3px solid var(--accent);padding:14px 18px;margin:18px 0}
+  .blocker{background:#fff5f5;border:1px solid #f3cfd3;border-radius:6px;padding:16px 20px;margin:18px 0}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{background:var(--soft);font-weight:600}
+  td:first-child,th:first-child{width:36px;text-align:center;color:var(--mute)}
+  ol li{margin:6px 0}
+  .btn{position:fixed;top:18px;right:18px;background:var(--accent);color:#fff;border:0;
+    border-radius:6px;padding:11px 18px;font:600 14px/1 inherit;cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .btn:hover{filter:brightness(1.08)}
+  .foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+  @media print{
+    body{background:#fff}
+    .page{max-width:none;padding:0}
+    .btn{display:none}
+    h2{page-break-after:avoid}
+    table,.blocker,.lead{page-break-inside:avoid}
+    @page{margin:18mm}
+  }
+  @media (max-width:640px){.page{padding:28px 20px 48px}h1{font-size:24px}.btn{position:static;margin:16px 20px 0}}
+</style>
+</head>
+<body>
+<button class="btn" onclick="window.print()">Save as PDF</button>
+<div class="page">
+
+<h1>Game Zone Events — V1 Progress Update</h1>
+<p class="meta"><strong>Date:</strong> 26 November 2026</p>
+<p class="meta"><strong>Test site:</strong> <a href="https://gamezone-events-phi.vercel.app">gamezone-events-phi.vercel.app</a></p>
+<p class="meta"><strong>Governing document:</strong> <em>GameZone Website Updates v.1</em> (25 Nov 2026)</p>
+
+<h2>1. In short</h2>
+<div class="lead">
+<p>All five conflicts we raised against your V1 master are now resolved and live on the test site. Your full booking history from the old WordPress site has been imported and checked. Customers can now book a trailer and pay at the end of the booking, with staff approval before anything is confirmed.</p>
+<p style="margin-bottom:0"><strong>One thing still blocks launch: we have no email/SMS sender.</strong> Everything else is either done or waiting on information from you.</p>
+</div>
+
+<h2>2. Done and live on the test site</h2>
+
+<h3>Pricing — new rate ladder applied</h3>
+<p>90 min $499 · 2 h $575 · 3 h $699 (was $429 / $499 / $649). New bookings use the new rates; bookings already taken keep the price they were quoted, exactly as you asked. No 4-hour rate is published to customers — that package is staff-only and we confirmed it cannot be reached from anywhere on the public site.</p>
+
+<h3>Travel fee — $50 minimum enforced</h3>
+<p>Previously a nearby address could show $0 travel. It now never falls below $50, inside or outside the 25 km included radius. Beyond the radius it is $2.50 per one-way km, as your document specifies. Both figures are editable in the admin panel.</p>
+<p>Your two worked examples in the master now reproduce to the cent on the live site: $499 + $50 + HST = <strong>$620.37</strong>, and $575 + $50 + HST = <strong>$706.25</strong>.</p>
+
+<h3>Payment, then your approval, then confirmation</h3>
+<p>The customer pays at the end of the booking — $150 deposit, or pay in full and take $50 off (the GZE50 offer). Payment sends them a <strong>receipt</strong> only. The booking then waits in an approval queue in the admin panel; a staff member presses <em>Approve &amp; confirm</em>, and only then does the customer get the <strong>confirmation</strong>. Two separate messages, as your document requires.</p>
+
+<h3>Capacity figures corrected</h3>
+<p>Customer-facing copy now says 24 players (24 ft / 6 TVs) instead of the old “up to 28”. The XL figure of 30 goes in once we have the XL trailer’s specs — see section 4.</p>
+
+<h3>Booking gaps</h3>
+<p>We re-tested the scheduling engine against your “one shared 60-minute buffer” rule. The engine was already correct — one 60-minute gap, before and after each event. Only the wording on the site was wrong (it read as two hours blocked) and has been reworded.</p>
+
+<h3>Address is now asked before date and time</h3>
+<p>Previously a customer could pick a time slot that our trailer physically could not reach in time from its previous event, and only found out at the final step. The address is now collected earlier, so unreachable slots simply don’t appear as available.</p>
+
+<h3>Old site’s history imported</h3>
+<p>283 customers, 298 bookings, 1,874 enquiries, with every payment amount matching the old records. The admin dashboard reads 281 payments totalling $127,649.72 and 20 upcoming confirmed bookings. The December calendar was checked booking by booking — the back-to-back events on 12 December sit on alternating trailers, so nothing is double-booked. The calendar can be trusted as a day-to-day dispatch view.</p>
+<p>We also removed 14 leftover test bookings so your dashboard numbers are clean.</p>
+
+<h2>3. The one blocker: email and SMS</h2>
+<div class="blocker">
+<p>The site currently writes every message it needs to send into a queue, and nothing leaves the building — because no email or SMS provider has been chosen or paid for yet.</p>
+<p>That queue includes the payment receipt, the booking confirmation, and all the reminder and follow-up workflows in your document. <strong>Until a sender is connected, customers who book will not hear anything automatically.</strong> Staff can see and act on everything inside the admin panel in the meantime, but that is manual.</p>
+<p style="margin-bottom:0"><strong>What we need from you:</strong> approval to connect an email sender (and an SMS sender if you want text reminders). This is the single item standing between the current test site and a real launch.</p>
+</div>
+
+<h2>4. Waiting on information from you</h2>
+<table>
+<thead><tr><th>#</th><th>What we need</th><th>What it unblocks</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>XL trailer:</strong> photos, measured dimensions, access/clearance specs</td><td>The XL unit currently exists as a copy of Trailer 1. It cannot go live honestly until it has its own specs, photos and the 30-player figure.</td></tr>
+<tr><td>2</td><td><strong>Five paid bookings named “test test”</strong> (1 Dec 2025 $592.12, 9 Dec 2025 $225, 14 Dec 2025 $535.62, 16 May 2026 $1,038.47, 25 Jan 2030 $931.12)</td><td>These came in from the old site, fully paid. They may be real customers a staff member entered badly. We have left them alone. Tell us whether to keep, rename or remove them. The 2030 date is a typo either way.</td></tr>
+<tr><td>3</td><td><strong>Travel city table and billing origin</strong> — which address we measure from</td><td>Lets us pre-set flat city amounts instead of measuring every address.</td></tr>
+<tr><td>4</td><td><strong>Customer terms text</strong></td><td>Stripe is in sandbox (test) mode. Your own document ties going live to the terms being final. Once we have the text, we switch to real keys and the site can take real money.</td></tr>
+<tr><td>5</td><td><strong>$900 vs $1,000 threshold</strong> for the manual-review rule</td><td>Minor, one number.</td></tr>
+<tr><td>6</td><td><strong>Whether the holiday store (/shop) stays live</strong> at launch</td><td>Affects what the navigation shows on day one.</td></tr>
+</tbody>
+</table>
+
+<h2>5. Action for launch day — please note</h2>
+<div class="blocker">
+<p style="margin:0"><strong>The old site’s booking form must be switched off or redirected before the new site goes live.</strong> If both are accepting bookings at once, two customers can take the same trailer on the same day and neither system will know. We can help with the redirect, but somebody with access to the old WordPress site needs to action it.</p>
+</div>
+
+<h2>6. What happens next, in order</h2>
+<ol>
+<li>You approve an email/SMS sender → we connect it and test a real receipt and confirmation end to end.</li>
+<li>You send the customer terms text → we switch Stripe from test to live.</li>
+<li>You send the XL trailer photos and specs → the second trailer goes live with its own 30-player capacity.</li>
+<li>Final walkthrough of a real booking, start to finish, with you watching.</li>
+<li>Old booking form disabled, new site pointed at the live domain.</li>
+</ol>
+<p>Steps 1 and 2 are both waiting on you and are the only things that still need to happen before the site can take a real, paid, confirmed booking.</p>
+
+<p class="foot">Game Zone Events — V1 progress update, 26 November 2026. Use the “Save as PDF” button at the top right to print or save a copy.</p>
+</div>
+</body>
+</html>

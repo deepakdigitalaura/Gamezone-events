@@ -1,0 +1,646 @@
+<title>GameZone Launch Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap"
+/>
+<style>
+  :root {
+    --paper: #f6fafb;
+    --card: #ffffff;
+    --ink: #0f2a33;
+    --muted: #4d6670;
+    --line: #d5e3e7;
+    --accent: #0b7f8a;
+    --accent-soft: #e0f6f8;
+    --now: #9a3412;
+    --now-soft: #fdebdd;
+    --later: #5b3fc4;
+    --later-soft: #ece7fc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --paper: #0c1b21;
+      --card: #122830;
+      --ink: #e4f1f4;
+      --muted: #9ab4bd;
+      --line: #24414b;
+      --accent: #4fd5e0;
+      --accent-soft: #163a42;
+      --now: #fdba8c;
+      --now-soft: #3a2418;
+      --later: #b9a6ff;
+      --later-soft: #2a2350;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #0c1b21;
+    --card: #122830;
+    --ink: #e4f1f4;
+    --muted: #9ab4bd;
+    --line: #24414b;
+    --accent: #4fd5e0;
+    --accent-soft: #163a42;
+    --now: #fdba8c;
+    --now-soft: #3a2418;
+    --later: #b9a6ff;
+    --later-soft: #2a2350;
+  }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font:
+      16px/1.6 "IBM Plex Sans",
+      system-ui,
+      sans-serif;
+    padding-inline: 20px;
+  }
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding-block: 48px 72px;
+    display: grid;
+    gap: 48px;
+  }
+  h1,
+  h2 {
+    font-family: "Bricolage Grotesque", Georgia, serif;
+    text-wrap: balance;
+    margin: 0;
+    line-height: 1.15;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-weight: 800;
+  }
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  p {
+    margin: 0;
+    max-width: 65ch;
+  }
+  .lede {
+    display: grid;
+    gap: 14px;
+  }
+  .eyebrow {
+    font:
+      500 0.75rem/1 "IBM Plex Mono",
+      monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .meta b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  section {
+    display: grid;
+    gap: 16px;
+  }
+  .note {
+    background: var(--accent-soft);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 0.95rem;
+  }
+  ol.items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  ol.items li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .what {
+    font-weight: 600;
+  }
+  .why {
+    grid-column: 1/-1;
+    color: var(--muted);
+    font-size: 0.93rem;
+    max-width: 70ch;
+  }
+  .tag {
+    align-self: start;
+    font:
+      500 0.72rem/1 "IBM Plex Mono",
+      monospace;
+    padding: 5px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .now {
+    background: var(--now-soft);
+    color: var(--now);
+  }
+  .later {
+    background: var(--later-soft);
+    color: var(--later);
+  }
+  .wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 560px;
+    font-size: 0.93rem;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    font:
+      500 0.72rem/1.2 "IBM Plex Mono",
+      monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  tr:last-child td {
+    border-bottom: 0;
+  }
+  td.v {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.86rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  footer {
+    font-size: 0.88rem;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+</style>
+
+<main>
+  <header class="lede">
+    <span class="eyebrow">GameZone Events · Rental V1 &amp; Holiday Store</span>
+    <h1>What we need from GameZone and Steve to launch</h1>
+    <p class="muted">
+      Development has started on the parts that don't depend on you: the booking rules
+      (availability, buffers, truck and crew capacity, shared package stock, delivery fees,
+      commission) and the database with double-booking protection. Everything below is what we need
+      from you to connect real systems and replace the placeholder numbers.
+    </p>
+    <div class="meta">
+      <span><b>Zeeshan:</b> by Oct 30, 2026</span><span><b>Steve:</b> by Dec 4, 2026</span
+      ><span><b>Updated:</b> Oct 23, 2026</span>
+    </div>
+  </header>
+
+  <div class="note">
+    <b>How to share access:</b> please invite us as a team member with a developer or admin role on
+    each service. Please don't email passwords or API keys. The accounts stay in GameZone's name, so
+    you keep ownership of the repository, hosting, database, domain and Stripe.
+  </div>
+
+  <section>
+    <h2>1. Accounts and access</h2>
+    <p class="muted">
+      <span class="tag now">Needed now</span> blocks the rental launch.
+      <span class="tag later">Before launch</span> is needed before go-live but doesn't block
+      current work.
+    </p>
+    <ol class="items">
+      <li>
+        <span class="what">Stripe: invite us to your existing account (Developer role)</span
+        ><span class="tag now">Needed now</span>
+        <span class="why"
+          >For test-mode payments, deposits, balances, refunds and the payment confirmation webhook.
+          Please also confirm the account is Canadian and payouts go to the right bank
+          account.</span
+        >
+      </li>
+      <li>
+        <span class="what">Neon (database): create an account in GameZone's name and invite us</span
+        ><span class="tag now">Needed now</span>
+        <span class="why"
+          >This holds bookings, inventory, customers and orders. Free to start. We set up backups
+          and a separate test copy.</span
+        >
+      </li>
+      <li>
+        <span class="what"
+          >Google Cloud: a project with billing enabled, and us added as Editor</span
+        ><span class="tag now">Needed now</span>
+        <span class="why"
+          >For Google Maps travel distance and time (delivery fees, travel between bookings) and
+          address autocomplete at checkout.</span
+        >
+      </li>
+      <li>
+        <span class="what">Hosting: a Cloudflare or Vercel account in GameZone's name</span
+        ><span class="tag now">Needed now</span>
+        <span class="why"
+          >The preview currently runs on our account. Production should run on yours.</span
+        >
+      </li>
+      <li>
+        <span class="what">GitHub: an organization or repository owned by GameZone</span
+        ><span class="tag now">Needed now</span>
+        <span class="why">The code moves there so GameZone owns it.</span>
+      </li>
+      <li>
+        <span class="what"
+          >Current website admin (WordPress / WooCommerce) and Google Search Console</span
+        ><span class="tag now">Needed now</span>
+        <span class="why"
+          >To export the existing pages, location and blog URLs for redirects, and to assess keeping
+          WooCommerce for the store.</span
+        >
+      </li>
+      <li>
+        <span class="what"
+          >HighLevel: sub-account access, and confirmation of whether the marketing retainer
+          includes it</span
+        ><span class="tag now">Needed now</span>
+        <span class="why"
+          >For inquiries, opportunities per event and follow-up messages. We will assign each
+          message type to one system so customers don't get duplicates.</span
+        >
+      </li>
+      <li>
+        <span class="what">InflatableOffice: a trial or demo login</span
+        ><span class="tag now">Needed now</span>
+        <span class="why"
+          >For the time-limited custom-vs-IO comparison scheduled for Oct 26–28.</span
+        >
+      </li>
+      <li>
+        <span class="what"
+          >Domain and DNS for gamezoneevents.ca (registrar or Cloudflare DNS access)</span
+        ><span class="tag later">Before launch</span>
+        <span class="why"
+          >For going live, redirects from old URLs, and email sending records (SPF/DKIM) so
+          confirmations don't land in spam.</span
+        >
+      </li>
+      <li>
+        <span class="what">Email and SMS sender: which address and phone number to send from</span
+        ><span class="tag later">Before launch</span>
+        <span class="why"
+          >For booking confirmations, reminders and hold expiry notices. If HighLevel is approved,
+          SMS may go through it.</span
+        >
+      </li>
+      <li>
+        <span class="what">Steve: the name of his booking system and a technical contact</span
+        ><span class="tag later">Before launch</span>
+        <span class="why"
+          >To investigate an authorized connection later. At launch, partner items stay "Request
+          availability" with manual approval.</span
+        >
+      </li>
+      <li>
+        <span class="what">Make account, only if you want it for non-critical workflows</span
+        ><span class="tag later">Before launch</span>
+        <span class="why"
+          >This is optional. Critical steps such as payments and reservations go through direct
+          integrations.</span
+        >
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>2. Numbers we have assumed</h2>
+    <p class="muted">
+      These placeholder values are in the build now so the logic can be tested. Please confirm or
+      correct each one. All of them can be changed from admin later and none are hard-coded.
+    </p>
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rule</th>
+            <th>Placeholder now</th>
+            <th>Who confirms</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Trailer delivery (first two trailers, the "agreed standard rules")</td>
+            <td class="v">25 km free, $2.50/km after</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Flat delivery amounts per city, if you use a city list</td>
+            <td class="v">none</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Cambridge trailers: dispatch address, included km, per-km rate, minimum</td>
+            <td class="v">not set</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Grand River items: dispatch location, delivery and collection charges</td>
+            <td class="v">not set</td>
+            <td>Steve</td>
+          </tr>
+          <tr>
+            <td>Gap between bookings on the same trailer</td>
+            <td class="v">60 min</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Setup / teardown time, travel contingency</td>
+            <td class="v">30 / 30 min, +15%</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Tow vehicles, drivers and Game Coaches available, and operating hours</td>
+            <td class="v">1 each per trailer</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Checkout hold before the slot is released</td>
+            <td class="v">15 min</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>
+              How long a "Request availability" booking waits for partner approval, and then for
+              payment, before it is released
+            </td>
+            <td class="v">24 h each</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>
+              Delivery fee charged once per dispatch location (not once per item from the same
+              place)
+            </td>
+            <td class="v">once per location</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Minimum booking notice</td>
+            <td class="v">48 h</td>
+            <td>Zeeshan / Steve</td>
+          </tr>
+          <tr>
+            <td>Deposit amount and when the balance is due</td>
+            <td class="v">not set</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Cancellation, rescheduling and refund policy</td>
+            <td class="v">7-day free reschedule</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Tax</td>
+            <td class="v">13% HST</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Partner-item discount when a trailer is booked</td>
+            <td class="v">10%</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Commission or supplier payout per partner item</td>
+            <td class="v">15–20%</td>
+            <td>Zeeshan &amp; Steve</td>
+          </tr>
+          <tr>
+            <td>Store shipping charge (pickup and delivery with an event crew are free)</td>
+            <td class="v">$15 flat per order</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>How long a customer's booking/order link keeps working</td>
+            <td class="v">30 days after the event (store: after ordering)</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>How long a crew event-brief link keeps working</td>
+            <td class="v">1 day after the event</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Store processing time: calendar or working days</td>
+            <td class="v">calendar days</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Units in stock for each store product</td>
+            <td class="v">20 each (personalized: made to order)</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Game Zone yard address (delivery is measured from here)</td>
+            <td class="v">not set</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Party packages: any free trailer, team picks which one goes out</td>
+            <td class="v">yes</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Partner-approval reminder to the team, then escalation</td>
+            <td class="v">after 4 h, then 20 h</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Quote follow-up if the customer hasn't answered</td>
+            <td class="v">after 48 h</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Which system sends customer messages (website email or HighLevel)</td>
+            <td class="v">not decided</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Trailer hourly rate and packages (Quick Party, Party Pro, Ultimate Play)</td>
+            <td class="v">$325/h · $595 · $845 · $1,095</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Old URL /video-tournaments/ redirects to</td>
+            <td class="v">Schools, Corporate &amp; Groups page</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Old URL /refund-returns/ redirects to (refund policy must be in Terms)</td>
+            <td class="v">Terms page</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>
+              60 city pages and 21 blog posts keep their old URLs; their text is copied from the
+              current site
+            </td>
+            <td class="v">copy as-is</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>
+              Old pages and posts say packages are $429 / $499 / $649 and a $150 deposit (some say
+              $100). The new site's placeholder prices are $595 / $845 / $1,095. Which is right? The
+              copied text must match before launch
+            </td>
+            <td class="v">old text copied unchanged</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>
+              Per-city testimonials on the old city pages were not copied (they read as templated).
+              Send real reviews to use instead
+            </td>
+            <td class="v">left out</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>
+              Photos on the old pages and posts are still hosted on the WordPress site. They need
+              moving to new storage before it is switched off
+            </td>
+            <td class="v">not shown yet</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>Party themes customers can pick for add-on suggestions</td>
+            <td class="v">Gaming, Carnival, Sports &amp; games, Little ones, Elegant</td>
+            <td>Zeeshan</td>
+          </tr>
+          <tr>
+            <td>
+              Suitable ages and themes for each rental (used only to suggest add-ons; trailers suit
+              every age)
+            </td>
+            <td class="v">e.g. toddler bouncer 1–4, castle combo 3–12, giant Jenga 6+</td>
+            <td>Steve</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Content and documents</h2>
+    <ol class="items">
+      <li>
+        <span class="what">Steve's approved rental list with every field from §5 of your brief</span
+        ><span class="tag now">Needed now</span>
+        <span class="why"
+          >Product ID, photos, price, duration, footprint, power, accessories, attendants, weather
+          limits, booking mode. Placeholder partner listings stay on the site until this
+          arrives.</span
+        >
+      </li>
+      <li>
+        <span class="what"
+          >Party Packages: the approved bundles and exactly what each one contains</span
+        ><span class="tag now">Needed now</span>
+        <span class="why"
+          >Each package reserves its real components, so we need the item list, not only a name and
+          price.</span
+        >
+      </li>
+      <li>
+        <span class="what"
+          >Holiday store: 5–10 products with photos, prices, options, stock, processing time and
+          fulfilment method</span
+        ><span class="tag now">Needed now</span>
+        <span class="why"
+          >For personalized items, also the supplier, proof process and order cutoff dates.</span
+        >
+      </li>
+      <li>
+        <span class="what">Rental agreement, terms and privacy policy text</span
+        ><span class="tag now">Needed now</span>
+        <span class="why"
+          >Customers accept the agreement as part of booking. The current pages hold placeholder
+          text.</span
+        >
+      </li>
+      <li>
+        <span class="what"
+          >Brand files: logo (SVG), colours, fonts, and real photos for tents, yard games and the
+          toddler bouncer</span
+        ><span class="tag later">Before launch</span>
+        <span class="why"
+          >Stock photos are in place for now and are credited in our attribution file.</span
+        >
+      </li>
+      <li>
+        <span class="what">Real customer reviews (Google Business link or approved quotes)</span
+        ><span class="tag later">Before launch</span>
+        <span class="why"
+          >The testimonials on the preview are placeholders and won't go live as they are.</span
+        >
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>4. Decisions</h2>
+    <ol class="items">
+      <li>
+        <span class="what"
+          >Booking backend: our recommendation is custom, final after the IO comparison</span
+        ><span class="tag now">Oct 28</span
+        ><span class="why">Our recommendation is in the launch plan.</span>
+      </li>
+      <li>
+        <span class="what">CRM: use HighLevel or not</span><span class="tag now">Oct 30</span
+        ><span class="why">This depends on what the retainer includes.</span>
+      </li>
+      <li>
+        <span class="what"
+          >Store: keep WooCommerce as the interim linked store, or use the new site checkout</span
+        ><span class="tag now">Oct 30</span
+        ><span class="why">This decides whether the store can launch Nov 23.</span>
+      </li>
+      <li>
+        <span class="what"
+          >Mixed carts: confirm the trailer now and request partner extras separately, or request
+          the whole combination before payment</span
+        ><span class="tag later">Dec 4</span
+        ><span class="why"
+          >Both options are in your brief. We can support both, but we need a default.</span
+        >
+      </li>
+    </ol>
+  </section>
+
+  <footer>
+    Questions about any item: reply on the same thread. Once an item arrives, we connect it and test
+    it against the acceptance list in §18 of your brief.
+  </footer>
+</main>

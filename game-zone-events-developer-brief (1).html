@@ -1,0 +1,2062 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Game Zone Events — Developer Project Brief</title>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --ink: #1b1f2a;
+        --muted: #5b6475;
+        --line: #e3e7ee;
+        --soft: #f5f7fb;
+        --accent: #4f46e5;
+        --accent-soft: #eceafe;
+        --p1: #0f766e;
+        --p1-soft: #dcf5f1;
+        --p2: #b45309;
+        --p2-soft: #fdecd3;
+        --code: #0f172a;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1219;
+          --ink: #e8ebf2;
+          --muted: #9aa3b5;
+          --line: #262c3a;
+          --soft: #161b26;
+          --accent: #8b86ff;
+          --accent-soft: #201f4a;
+          --p1: #4fd1c0;
+          --p1-soft: #10312d;
+          --p2: #f4b25a;
+          --p2-soft: #3a2a10;
+          --code: #0b0e14;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.65 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 270px minmax(0, 1fr);
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+      nav.toc {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100vh;
+        overflow: auto;
+        padding: 28px 20px;
+        border-right: 1px solid var(--line);
+        font-size: 14px;
+      }
+      nav.toc .brand {
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        font-size: 12px;
+        color: var(--accent);
+        margin-bottom: 6px;
+      }
+      nav.toc h2 {
+        font-size: 15px;
+        margin: 0 0 14px;
+      }
+      nav.toc a {
+        display: block;
+        color: var(--muted);
+        text-decoration: none;
+        padding: 4px 0;
+      }
+      nav.toc a:hover {
+        color: var(--accent);
+      }
+      nav.toc .sub {
+        padding-left: 12px;
+        font-size: 13px;
+      }
+      main {
+        padding: 40px 48px 80px;
+        min-width: 0;
+      }
+      header.hero {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 28px;
+        margin-bottom: 12px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      h1 {
+        font-size: 2.3rem;
+        line-height: 1.15;
+        margin: 8px 0 10px;
+      }
+      .lead {
+        font-size: 1.1rem;
+        color: var(--muted);
+        max-width: 760px;
+      }
+      h2 {
+        font-size: 1.6rem;
+        margin: 56px 0 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      h3 {
+        font-size: 1.2rem;
+        margin: 32px 0 8px;
+      }
+      h4 {
+        font-size: 1rem;
+        margin: 22px 0 6px;
+      }
+      p {
+        margin: 10px 0;
+      }
+      ul,
+      ol {
+        padding-left: 22px;
+        margin: 8px 0;
+      }
+      li {
+        margin: 4px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 14px 0;
+        font-size: 14.5px;
+      }
+      th,
+      td {
+        border: 1px solid var(--line);
+        padding: 9px 11px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: var(--soft);
+        font-weight: 600;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.88em;
+        background: var(--soft);
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      pre {
+        background: var(--code);
+        color: #e6edf7;
+        padding: 14px 16px;
+        border-radius: 10px;
+        overflow: auto;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      pre code {
+        background: none;
+        padding: 0;
+        color: inherit;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+        margin: 20px 0;
+      }
+      .meta div {
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-transform: uppercase;
+        margin-bottom: 2px;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 2px 8px;
+        border-radius: 99px;
+        vertical-align: middle;
+        margin-left: 4px;
+        white-space: nowrap;
+      }
+      .tag.p1 {
+        background: var(--p1-soft);
+        color: var(--p1);
+      }
+      .tag.p2 {
+        background: var(--p2-soft);
+        color: var(--p2);
+      }
+      .tag.p3 {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .phase {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin: 18px 0;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 18px 20px;
+        background: var(--soft);
+      }
+      .card.p1 {
+        border-top: 4px solid var(--p1);
+      }
+      .card.p2 {
+        border-top: 4px solid var(--p2);
+      }
+      .card h3 {
+        margin-top: 0;
+      }
+      .callout {
+        border-left: 4px solid var(--accent);
+        background: var(--accent-soft);
+        padding: 12px 16px;
+        border-radius: 0 8px 8px 0;
+        margin: 16px 0;
+        font-size: 15px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .wire {
+        border: 2px dashed var(--line);
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin: 12px 0;
+        background: var(--bg);
+        font-size: 14px;
+      }
+      .wire .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      .wire .box {
+        flex: 1 1 140px;
+        border: 1px solid var(--line);
+        background: var(--soft);
+        border-radius: 8px;
+        padding: 8px 10px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .wire .box.strong {
+        color: var(--ink);
+        font-weight: 600;
+        border-color: var(--accent);
+      }
+      .wire .label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        text-transform: uppercase;
+      }
+      .swatches {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      .sw {
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        border: 1px solid var(--line);
+        background: var(--soft);
+      }
+      footer {
+        margin-top: 60px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 13px;
+      }
+      @media (max-width: 960px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        nav.toc {
+          position: static;
+          height: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        main {
+          padding: 24px 18px 60px;
+        }
+        .phase,
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+        h1 {
+          font-size: 1.8rem;
+        }
+        table {
+          display: block;
+          overflow-x: auto;
+        }
+      }
+      @media print {
+        nav.toc {
+          display: none;
+        }
+        .layout {
+          display: block;
+        }
+        main {
+          padding: 0;
+        }
+        h2 {
+          break-after: avoid;
+        }
+        table,
+        pre,
+        .card,
+        .wire {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <nav class="toc" aria-label="Contents">
+        <div class="brand">DIGITAL AURA</div>
+        <h2>Developer Brief</h2>
+        <a href="#overview">1. Project Overview</a>
+        <a href="#phases">2. Phase 1 &amp; Phase 2 at a Glance</a>
+        <a href="#inventory">3. Marketplace Model</a>
+        <a href="#booking">4. Booking, Cart &amp; Scheduling</a>
+        <a href="#surcharge">5. Surcharge Engine</a>
+        <a href="#commission">6. Commission &amp; Payments</a>
+        <a href="#stack">7. Tech Stack</a>
+        <a href="#backend">8. Backend Requirements</a>
+        <a class="sub" href="#be-data">8.1 Data model</a>
+        <a class="sub" href="#be-auth">8.2 Auth &amp; roles</a>
+        <a class="sub" href="#be-avail">8.3 Availability engine</a>
+        <a class="sub" href="#be-price">8.4 Pricing engine</a>
+        <a class="sub" href="#be-checkout">8.5 Checkout &amp; Stripe</a>
+        <a class="sub" href="#be-api">8.6 API endpoints</a>
+        <a class="sub" href="#be-admin">8.7 Admin dashboard</a>
+        <a class="sub" href="#be-vendor">8.8 Vendor portal</a>
+        <a class="sub" href="#be-notify">8.9 Notifications</a>
+        <a class="sub" href="#be-nfr">8.10 Non-functional</a>
+        <a href="#frontend">9. Frontend &amp; Design</a>
+        <a class="sub" href="#fe-principles">9.1 Design principles</a>
+        <a class="sub" href="#fe-sitemap">9.2 Sitemap</a>
+        <a class="sub" href="#fe-pages">9.3 Page layouts</a>
+        <a class="sub" href="#fe-components">9.4 Components</a>
+        <a class="sub" href="#fe-admin-ui">9.5 Admin &amp; vendor UI</a>
+        <a class="sub" href="#fe-quality">9.6 Responsive, a11y, perf</a>
+        <a href="#seo">10. SEO &amp; Content Migration</a>
+        <a href="#inputs">11. Inputs &amp; Dependencies</a>
+        <a href="#acceptance">12. Acceptance Criteria</a>
+      </nav>
+
+      <main>
+        <header class="hero">
+          <div class="eyebrow">DIGITAL AURA · DEVELOPER PROJECT BRIEF</div>
+          <h1>Game Zone Events — Multi-Vendor Event Booking Marketplace</h1>
+          <p class="lead">
+            Redevelopment of <b>gamezoneevents.ca</b> from a two-truck booking site into a
+            multi-vendor marketplace: one cart, one checkout, many vendors. This document explains
+            what is being built, what belongs to <span class="tag p1">PHASE 1</span> and what
+            belongs to <span class="tag p2">PHASE 2</span>, and exactly what the backend and
+            frontend must deliver.
+          </p>
+          <div class="meta">
+            <div><b>Client</b>Zeeshan — Founder, Game Zone Events (gamezoneevents.ca)</div>
+            <div><b>Agency</b>Digital Aura (thedigitalaura.com)</div>
+            <div><b>Project lead</b>Sambhav Shah</div>
+            <div><b>Primary stack</b>Next.js · Node.js · PostgreSQL (Supabase) · Stripe</div>
+          </div>
+        </header>
+
+        <!-- 1 -->
+        <section id="overview">
+          <h2>1. Project Overview</h2>
+          <p>
+            Game Zone Events currently runs a single-product booking site for two gaming trucks in
+            the GTA (Greater Toronto Area). The new platform lets a parent booking a birthday party,
+            or a corporate/school organizer, add a gaming truck, an inflatable, an ice cream cart or
+            other party services into <b>one booking and one payment</b>, instead of calling four
+            different vendors.
+          </p>
+          <ul>
+            <li>
+              <b>Game Zone's own two trucks</b> are the priority inventory: always shown first,
+              always 100% revenue to Game Zone.
+            </li>
+            <li>
+              <b>Partner vendors</b> (inflatables, concessions, photo booths, etc.) supply
+              everything else. Game Zone collects the customer's full payment and keeps a
+              configurable commission; the vendor receives the rest.
+            </li>
+            <li>
+              Vendors manage their own listings, pricing and availability through their own login
+              (Phase 2). In Phase 1 the Game Zone admin team enters vendor data on their behalf.
+            </li>
+          </ul>
+
+          <div class="callout">
+            <b>Build for scale from day one.</b> The client intends to expand across Ontario, then
+            Canada, the US and beyond. Nothing may be hardcoded to a fixed vendor count, a single
+            city, a single currency or a single unit of distance. Every resource, vendor, region,
+            currency and unit must be data-driven (configured in the database), not constants in
+            code.
+          </div>
+
+          <h3>Scalability requirements (design constraints, not deliverables)</h3>
+          <table>
+            <tr>
+              <th>Stage</th>
+              <th>Footprint</th>
+              <th>What the architecture must already support</th>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>GTA &amp; Golden Horseshoe</td>
+              <td>
+                Own inventory plus a founding vendor cohort; proves booking, commission and
+                surcharge logic.
+              </td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Ontario / Canada-wide</td>
+              <td>
+                Self-serve vendor onboarding with admin approval; new cities add data, not code.
+              </td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>United States</td>
+              <td>
+                Multi-currency, miles vs. km, region-specific tax and surcharge configuration.
+              </td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>Global</td>
+              <td>Same engine, new geographies; multi-language-ready content structure.</td>
+            </tr>
+          </table>
+          <p>
+            Only Phase 1 and Phase 2 are in the current build. Stages 3–4 are listed so that data
+            models and APIs are not designed in a way that blocks them.
+          </p>
+        </section>
+
+        <!-- 2 -->
+        <section id="phases">
+          <h2>2. Phase 1 &amp; Phase 2 at a Glance</h2>
+          <p>
+            Every feature in this document carries a <span class="tag p1">PHASE 1</span> or
+            <span class="tag p2">PHASE 2</span> tag. Items tagged
+            <span class="tag p3">FUTURE</span> are out of scope now but the schema should not
+            prevent them.
+          </p>
+
+          <div class="phase">
+            <div class="card p1">
+              <h3>Phase 1 — Core Platform</h3>
+              <p>
+                Goal: launch the marketplace with trucks-first booking, a working scheduling engine
+                and full SEO continuity.
+              </p>
+              <ul>
+                <li>Next.js public website, server-rendered and SEO-friendly</li>
+                <li>Cart and single-payment checkout (multi-item)</li>
+                <li>
+                  Admin dashboard (bookings, vendors, listings, commissions, payouts, surcharge
+                  config)
+                </li>
+                <li>
+                  Scheduling engine: per-resource calendars with 1-hour buffer before and after
+                  every booking
+                </li>
+                <li>
+                  Surcharge engine: distance-based, per category, region-agnostic; existing flat
+                  city table imported for trucks
+                </li>
+                <li>
+                  Event-type recommendation pages and pre-built combo packages (truck always first)
+                </li>
+                <li>Stripe integration, multi-currency ready</li>
+                <li>4–5 curated launch vendors, <b>entered and managed by the admin team</b></li>
+                <li>Vendor availability managed by admin (manual open/blocked dates)</li>
+                <li>Manual vendor payout tracking in admin</li>
+                <li>
+                  Full SEO and content migration: blogs, ~60 location pages, 301 redirects,
+                  metadata, historic customer/booking data
+                </li>
+              </ul>
+            </div>
+            <div class="card p2">
+              <h3>Phase 2 — Vendor Portal</h3>
+              <p>Goal: let vendors run their own listings, and open the cart fully.</p>
+              <ul>
+                <li>
+                  Vendor self-serve login and portal: listings, photos, pricing, availability
+                  calendar, bookings, payout status, commission owed
+                </li>
+                <li>Vendor performance view (views, bookings, conversion)</li>
+                <li>Onboarding of the rest of the founding GTA vendor cohort</li>
+                <li>
+                  Full open à-la-carte cart (customers can mix any items, not only pre-built combos)
+                </li>
+                <li>
+                  Foundation for self-serve vendor sign-up: application form, admin approval
+                  workflow, listing review
+                </li>
+                <li>Stripe Connect groundwork for automated multi-party payouts</li>
+                <li>
+                  Calendar sync with vendors' external booking systems —
+                  <b>scoped per vendor system</b> once tools are known (separate estimate)
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <h3>Phase boundary summary</h3>
+          <table>
+            <tr>
+              <th>Capability</th>
+              <th>Phase 1</th>
+              <th>Phase 2</th>
+            </tr>
+            <tr>
+              <td>Who enters vendor listings and pricing</td>
+              <td>Admin team</td>
+              <td>Vendors themselves (admin approves)</td>
+            </tr>
+            <tr>
+              <td>Vendor logins</td>
+              <td>Not required (schema and auth roles prepared)</td>
+              <td>Live</td>
+            </tr>
+            <tr>
+              <td>Cart type</td>
+              <td>Truck + pre-built combos + add-ons from curated vendors</td>
+              <td>Fully open à-la-carte</td>
+            </tr>
+            <tr>
+              <td>Availability</td>
+              <td>Admin toggles open/blocked dates per resource</td>
+              <td>Vendors manage; optional external sync per vendor</td>
+            </tr>
+            <tr>
+              <td>Vendor payouts</td>
+              <td>Manual, tracked in admin payout tracker</td>
+              <td>Tracker plus Stripe Connect groundwork</td>
+            </tr>
+            <tr>
+              <td>Vendor count at launch</td>
+              <td>4–5 curated vendors</td>
+              <td>Remaining founding GTA cohort, then open sign-up foundation</td>
+            </tr>
+            <tr>
+              <td>Scheduling, surcharge, SEO migration</td>
+              <td>Complete</td>
+              <td>Reused; no rework expected</td>
+            </tr>
+          </table>
+        </section>
+
+        <!-- 3 -->
+        <section id="inventory">
+          <h2>3. Marketplace Model</h2>
+          <h3>3.1 Three inventory layers</h3>
+          <table>
+            <tr>
+              <th>Layer</th>
+              <th>Owner</th>
+              <th>Revenue to Game Zone</th>
+            </tr>
+            <tr>
+              <td>Gaming Trucks (2 units)</td>
+              <td>Game Zone, owned inventory</td>
+              <td>
+                100%. Always listed first in every search, category, event-type page and
+                recommendation.
+              </td>
+            </tr>
+            <tr>
+              <td>Partner Inventory</td>
+              <td>Onboarded vendors</td>
+              <td>Commission only; % varies by vendor, category and location.</td>
+            </tr>
+            <tr>
+              <td>Combos / Bundles</td>
+              <td>Curated by Game Zone</td>
+              <td>Blended: 100% on the truck portion, commission on the rest.</td>
+            </tr>
+          </table>
+
+          <h3>3.2 Launch categories</h3>
+          <ul>
+            <li>Gaming Trucks / Trailers (owned inventory)</li>
+            <li>
+              Bounce Houses / Inflatables (dry): themed, toddler, obstacle course, combo units
+            </li>
+            <li>Water Inflatables: slides, slide + pool combos (seasonal)</li>
+            <li>
+              Interactive / Sports Inflatables: mechanical bull, jousting, sticky wall, obstacle
+              challenges
+            </li>
+            <li>Concessions: ice cream cart/truck, cotton candy, popcorn, snow cone machines</li>
+            <li>Tables, Chairs, Tents and party rental equipment</li>
+            <li>Add-on experiences: photo booth, DJ/entertainer, mascot visits, face painting</li>
+            <li>Yard games / low-cost add-ons: cornhole, giant Jenga, connect four</li>
+          </ul>
+          <p>
+            Categories must be data (a <code>categories</code> table), not an enum in code, so new
+            categories can be added from admin.
+          </p>
+
+          <h3>3.3 Event-type recommendations <span class="tag p1">PHASE 1</span></h3>
+          <p>
+            Each event type has a curated starter kit that always leads with the gaming truck. The
+            same logic re-localizes in any new market: owned inventory leads, partner add-ons swap
+            to whoever is live there.
+          </p>
+          <table>
+            <tr>
+              <th>Event type</th>
+              <th>Suggested combo (truck first)</th>
+            </tr>
+            <tr>
+              <td>Birthday Party</td>
+              <td>Gaming Truck + Bounce House + Ice Cream Cart</td>
+            </tr>
+            <tr>
+              <td>Corporate Event</td>
+              <td>Gaming Truck + Photo Booth + Tables/Chairs/Tent package</td>
+            </tr>
+            <tr>
+              <td>School Event</td>
+              <td>Gaming Truck + Obstacle Course Inflatable + Yard Games</td>
+            </tr>
+            <tr>
+              <td>Summer Camp</td>
+              <td>Gaming Truck + Water Slide + Snow Cone Cart</td>
+            </tr>
+            <tr>
+              <td>Graduation</td>
+              <td>Gaming Truck + DJ/Entertainer + Photo Booth</td>
+            </tr>
+            <tr>
+              <td>Church / Youth Group</td>
+              <td>Gaming Truck + Bounce House + Cornhole/Yard Games</td>
+            </tr>
+          </table>
+          <p>
+            These are starting suggestions. Final combos are set once vendor pricing and commission
+            rates are in. Build the combo definitions as editable admin data (event type → ordered
+            list of items/categories), not hardcoded.
+          </p>
+        </section>
+
+        <!-- 4 -->
+        <section id="booking">
+          <h2>4. Booking, Cart &amp; Scheduling Logic</h2>
+          <h3>4.1 Cart and checkout</h3>
+          <ul>
+            <li>
+              True multi-item cart: the gaming truck plus any number of partner items in one event
+              booking, one payment. <span class="tag p1">PHASE 1</span> supports truck + combos +
+              curated add-ons; <span class="tag p2">PHASE 2</span> opens full à-la-carte selection.
+            </li>
+            <li>
+              Pre-built combo packages with a small bundle incentive (value configurable in admin)
+              <span class="tag p1">PHASE 1</span>.
+            </li>
+            <li>
+              The gaming truck is always first and pre-selected on category, event-type and search
+              pages. Partner items appear underneath as "Complete your party" add-ons.
+            </li>
+          </ul>
+
+          <h3>
+            4.2 Scheduling engine: per-resource calendar with 1-hour buffer
+            <span class="tag p1">PHASE 1</span>
+          </h3>
+          <p>
+            Every bookable resource (Truck 1, Truck 2, and each partner unit in any city) has its
+            own calendar. The system blocks <b>1 hour before and 1 hour after</b> each confirmed
+            booking on that specific resource, for travel, setup and teardown. There is no single
+            shared business-wide buffer.
+          </p>
+          <ul>
+            <li>Truck 1 and Truck 2 may be booked at overlapping times for different events.</li>
+            <li>
+              The same truck cannot be booked again within one hour of its previous job ending (or
+              starting within an hour before the next one).
+            </li>
+            <li>
+              New cities and vendors only add more independent resource calendars; the logic does
+              not change.
+            </li>
+            <li>
+              The buffer length must be a configurable field (default 60 minutes), not a constant.
+            </li>
+          </ul>
+          <ul>
+            <li>
+              <span class="tag p1">PHASE 1</span> Availability is managed inside the platform: admin
+              toggles open/blocked dates per resource. No external sync.
+            </li>
+            <li>
+              <span class="tag p2">PHASE 2</span> Vendors manage their own calendars. Two-way sync
+              with vendors' external booking systems is built vendor by vendor (a booking made
+              elsewhere blocks the slot here and vice versa), scoped separately once each vendor's
+              system is known.
+            </li>
+          </ul>
+
+          <h3>4.3 Vendor portal <span class="tag p2">PHASE 2</span></h3>
+          <p>
+            Every partner vendor gets a login to a dashboard where they can add/edit listings,
+            photos, descriptions and category tags; set their own pricing (in local currency when
+            multi-currency is enabled); manage availability and blackout dates; see bookings, payout
+            status and commission owed; and view listing performance (views, bookings, conversion).
+            Details are in <a href="#be-vendor">8.8</a>.
+          </p>
+        </section>
+
+        <!-- 5 -->
+        <section id="surcharge">
+          <h2>5. Location-Based Surcharge Engine <span class="tag p1">PHASE 1</span></h2>
+          <p>
+            Surcharge moves from the current flat per-city table to a
+            <b>distance-based calculation from the customer's delivery address</b>, with different
+            logic per category (a gaming truck, a bounce house and a yard-game trailer have
+            different travel cost and load weight). The engine must be geography-agnostic.
+          </p>
+          <ul>
+            <li>
+              Each vendor/item is configured with a <b>home base address</b>, a
+              <b>free-delivery radius</b>, and a <b>per-km (or per-mile) rate</b> beyond that
+              radius.
+            </li>
+            <li>
+              Heavy or bulky categories (trucks, water inflatables) can have a different base fee
+              and steeper per-distance rate than light ones (yard games, small add-ons).
+              Configurable per category.
+            </li>
+            <li>
+              At checkout the delivery address is geocoded, distance from each selected item's base
+              is calculated, and the surcharge is <b>itemized per item before payment</b>. No
+              surprise fees.
+            </li>
+            <li>
+              The existing flat city table is
+              <b>imported as the starting configuration for the gaming trucks only</b> (proven
+              data). Distance-based logic applies to every other category and new market.
+            </li>
+            <li>Currency and unit (km vs. miles) are set per region.</li>
+            <li>
+              Vendors may prefer a flat-radius structure or straight per-distance; support both as a
+              per-vendor setting. This is collected during vendor onboarding.
+            </li>
+          </ul>
+          <p>Implementation detail is in <a href="#be-price">8.4 Pricing engine</a>.</p>
+        </section>
+
+        <!-- 6 -->
+        <section id="commission">
+          <h2>6. Commission &amp; Payment Model</h2>
+          <table>
+            <tr>
+              <th>Rule</th>
+              <th>Detail</th>
+            </tr>
+            <tr>
+              <td>Who collects payment</td>
+              <td>
+                Game Zone collects the full amount from the customer at checkout: single
+                transaction, single card charge, for every item in the cart including partner items.
+              </td>
+            </tr>
+            <tr>
+              <td>Vendor payout <span class="tag p1">P1</span></td>
+              <td>
+                Game Zone pays each vendor their share directly, manually to start, using the admin
+                payout tracker.
+              </td>
+            </tr>
+            <tr>
+              <td>Vendor payout <span class="tag p2">P2</span></td>
+              <td>Stripe Connect groundwork so payouts can be automated as vendor count grows.</td>
+            </tr>
+            <tr>
+              <td>Commission rate</td>
+              <td>
+                Configurable per vendor, per category and per location. Set at vendor onboarding,
+                editable anytime from admin. Not a single flat percentage.
+              </td>
+            </tr>
+            <tr>
+              <td>Gaming truck revenue</td>
+              <td>100% to Game Zone. No commission logic on owned inventory.</td>
+            </tr>
+            <tr>
+              <td>Payment gateway</td>
+              <td>
+                Stripe: multi-currency (135+), saved cards, deposits/partial payment, itemized
+                receipts.
+              </td>
+            </tr>
+          </table>
+        </section>
+
+        <!-- 7 -->
+        <section id="stack">
+          <h2>7. Recommended Tech Stack</h2>
+          <p>The client has confirmed the new platform should <b>not</b> stay on WordPress.</p>
+          <table>
+            <tr>
+              <th>Layer</th>
+              <th>Choice</th>
+              <th>Why</th>
+            </tr>
+            <tr>
+              <td>Frontend</td>
+              <td>Next.js (React), server-rendered</td>
+              <td>
+                Fast, SEO-friendly; server-rendered pages for every location, event-type and vendor
+                page.
+              </td>
+            </tr>
+            <tr>
+              <td>Backend / DB</td>
+              <td>Node.js API layer + PostgreSQL via Supabase</td>
+              <td>
+                Relational data (bookings, resources, vendors, commissions). Supabase provides auth
+                (vendor logins) and storage (listing photos).
+              </td>
+            </tr>
+            <tr>
+              <td>Scheduling</td>
+              <td>Custom availability engine on Postgres</td>
+              <td>
+                Off-the-shelf plugins do not support per-resource, per-category buffer rules at
+                scale.
+              </td>
+            </tr>
+            <tr>
+              <td>Payments</td>
+              <td>Stripe (Stripe Connect groundwork in Phase 2)</td>
+              <td>Multi-currency from day one.</td>
+            </tr>
+            <tr>
+              <td>Distance / surcharge</td>
+              <td>Google Maps Geocoding + Distance Matrix APIs</td>
+              <td>Global coverage; no rebuild for new countries.</td>
+            </tr>
+            <tr>
+              <td>Hosting</td>
+              <td>Vercel (frontend) + Supabase (managed Postgres)</td>
+              <td>
+                Low DevOps overhead. Final hosting/infrastructure decisions are deferred and handled
+                separately.
+              </td>
+            </tr>
+            <tr>
+              <td>Admin dashboard</td>
+              <td>Custom, in the same Next.js app</td>
+              <td>Filterable by region as markets go live.</td>
+            </tr>
+          </table>
+        </section>
+
+        <!-- 8 BACKEND -->
+        <section id="backend">
+          <h2>8. Backend Requirements (Detailed)</h2>
+          <p>
+            The backend is a Node.js API layer over PostgreSQL (Supabase). Business rules
+            (availability, pricing, commission) live in server code and database constraints, never
+            in the browser. All money is stored as integer minor units (cents) with an explicit
+            currency code.
+          </p>
+
+          <h3 id="be-data">8.1 Data model</h3>
+          <p>
+            Suggested core tables. Names are guidance; keep the relationships and the data-driven
+            design. Every table has <code>id</code> (UUID), <code>created_at</code>,
+            <code>updated_at</code>.
+          </p>
+          <table>
+            <tr>
+              <th>Table</th>
+              <th>Key fields</th>
+              <th>Notes</th>
+            </tr>
+            <tr>
+              <td><code>regions</code></td>
+              <td>name, country, currency, distance_unit (km|mi), tax_config (JSON), timezone</td>
+              <td>Drives currency, units, tax and local content. Ontario/GTA is the first row.</td>
+            </tr>
+            <tr>
+              <td><code>users</code></td>
+              <td>auth id, email, phone, name, role (customer|vendor|admin|super_admin)</td>
+              <td>Linked to Supabase Auth. Customers may check out as guests.</td>
+            </tr>
+            <tr>
+              <td><code>vendors</code></td>
+              <td>
+                business_name, owner_user_id, status (draft|pending|active|suspended),
+                is_owned_inventory (bool), home_address, lat, lng, region_id, payout_details_ref,
+                contact info
+              </td>
+              <td>
+                Game Zone itself is a vendor row with <code>is_owned_inventory = true</code> so the
+                same code paths apply.
+              </td>
+            </tr>
+            <tr>
+              <td><code>categories</code></td>
+              <td>name, slug, parent_id, surcharge_profile_id, sort_order, icon/image</td>
+              <td>Hierarchical; add via admin.</td>
+            </tr>
+            <tr>
+              <td><code>listings</code></td>
+              <td>
+                vendor_id, category_id, title, slug, description, base_price, price_unit
+                (per_event|per_hour), min_duration, max_duration, setup_requirements, capacity/specs
+                (JSON), status, is_featured, priority_rank
+              </td>
+              <td>
+                The item a customer sees. Owned trucks get the highest priority_rank so they sort
+                first.
+              </td>
+            </tr>
+            <tr>
+              <td><code>listing_media</code></td>
+              <td>listing_id, url, alt_text, sort_order</td>
+              <td>Images in Supabase Storage; alt text required.</td>
+            </tr>
+            <tr>
+              <td><code>resources</code></td>
+              <td>
+                listing_id, label (e.g. "Truck 1"), buffer_before_min (default 60), buffer_after_min
+                (default 60), active
+              </td>
+              <td>
+                The unit that owns a calendar. A listing may have one or many resources (e.g. 3
+                identical bounce houses).
+              </td>
+            </tr>
+            <tr>
+              <td><code>availability_rules</code></td>
+              <td>
+                resource_id, type (open|blocked), start_at, end_at, recurrence (nullable), reason
+              </td>
+              <td>Manual open/blocked dates (admin in P1, vendors in P2).</td>
+            </tr>
+            <tr>
+              <td><code>bookings</code></td>
+              <td>
+                customer_id, event_type_id, event_date, event_start, event_end, event_address (+
+                lat/lng), status, subtotal, surcharge_total, discount_total, tax_total, grand_total,
+                currency, stripe_payment_intent_id, notes
+              </td>
+              <td>One customer-facing booking containing many items.</td>
+            </tr>
+            <tr>
+              <td><code>booking_items</code></td>
+              <td>
+                booking_id, listing_id, resource_id, vendor_id, start_at, end_at, blocked_start_at,
+                blocked_end_at, unit_price, surcharge_amount, commission_rate, commission_amount,
+                vendor_payout_amount, status
+              </td>
+              <td>
+                Snapshot of price, surcharge and commission at the time of booking. Never recompute
+                historic rows from live rates.
+              </td>
+            </tr>
+            <tr>
+              <td><code>commission_rules</code></td>
+              <td>
+                vendor_id (nullable), category_id (nullable), region_id (nullable), rate_percent,
+                priority, effective_from
+              </td>
+              <td>
+                Most specific match wins (vendor+category+region &gt; vendor+category &gt; vendor
+                &gt; category+region &gt; category &gt; default).
+              </td>
+            </tr>
+            <tr>
+              <td><code>surcharge_profiles</code></td>
+              <td>
+                name, base_fee, free_radius, per_distance_rate, max_distance, mode
+                (flat_radius|per_distance|city_table)
+              </td>
+              <td>Assigned per category and overridable per listing/vendor.</td>
+            </tr>
+            <tr>
+              <td><code>city_surcharges</code></td>
+              <td>region_id, city_name, amount, applies_to_category_id</td>
+              <td>Imported flat table for the gaming trucks.</td>
+            </tr>
+            <tr>
+              <td><code>combos</code></td>
+              <td>name, event_type_id, discount_type, discount_value, active</td>
+              <td>
+                Plus <code>combo_items</code> (combo_id, listing_id or category_id, sort_order,
+                is_required).
+              </td>
+            </tr>
+            <tr>
+              <td><code>event_types</code></td>
+              <td>name, slug, landing_content, default_combo_id</td>
+              <td>
+                Birthday, Corporate, School, Summer Camp, Graduation, Church/Youth Group;
+                extensible.
+              </td>
+            </tr>
+            <tr>
+              <td><code>payouts</code></td>
+              <td>
+                vendor_id, booking_item_ids, amount, currency, status (pending|paid), paid_at,
+                reference, notes
+              </td>
+              <td>Powers the admin payout tracker.</td>
+            </tr>
+            <tr>
+              <td><code>locations</code> (SEO)</td>
+              <td>region_id, city, slug, content, meta_title, meta_description, schema_json</td>
+              <td>The ~60 migrated city/area pages.</td>
+            </tr>
+            <tr>
+              <td><code>posts</code> (blog)</td>
+              <td>slug, title, body, meta, published_at, legacy_url</td>
+              <td>Migrated blog posts.</td>
+            </tr>
+            <tr>
+              <td><code>redirects</code></td>
+              <td>from_path, to_path, status_code (301)</td>
+              <td>Loaded into Next.js redirect handling.</td>
+            </tr>
+            <tr>
+              <td><code>audit_log</code></td>
+              <td>actor_id, action, entity, entity_id, before/after (JSON)</td>
+              <td>Required for commission, price and payout changes.</td>
+            </tr>
+            <tr>
+              <td><code>vendor_applications</code> <span class="tag p2">P2</span></td>
+              <td>business info, categories, docs, status, reviewed_by</td>
+              <td>For self-serve sign-up and approval.</td>
+            </tr>
+          </table>
+          <p>
+            <b>Constraints to enforce in the database:</b> no overlapping confirmed
+            <code>booking_items</code> for the same resource once buffers are applied (use a
+            Postgres exclusion constraint on the blocked time range), foreign keys everywhere, and
+            non-negative money fields.
+          </p>
+
+          <h3 id="be-auth">8.2 Authentication, roles and security</h3>
+          <ul>
+            <li>
+              Supabase Auth with email/password and magic link. Guest checkout allowed for
+              customers; account created from the booking email.
+            </li>
+            <li>
+              Roles: <code>customer</code>, <code>vendor</code> (<span class="tag p2">P2</span>),
+              <code>admin</code>, <code>super_admin</code>. Vendors see only their own listings,
+              bookings and payouts.
+            </li>
+            <li>
+              Postgres Row Level Security on all vendor-scoped and customer-scoped tables. Admin
+              actions go through server routes using the service role; the service key never reaches
+              the browser.
+            </li>
+            <li>
+              Input validation on every endpoint (e.g. Zod), rate limiting on checkout, availability
+              and login routes, CAPTCHA on public forms.
+            </li>
+            <li>Stripe webhook signature verification; idempotency keys on payment creation.</li>
+            <li>
+              Personal data (names, addresses, phone) handled per Canadian privacy law (PIPEDA);
+              data export/delete tooling in admin. Design for GDPR-style requests for later markets.
+            </li>
+          </ul>
+
+          <h3 id="be-avail">8.3 Availability engine <span class="tag p1">PHASE 1</span></h3>
+          <p>
+            Input: resource(s), requested start/end. Output: available or not, plus the next
+            available slots.
+          </p>
+          <ol>
+            <li>
+              Compute the <b>blocked window</b> =
+              <code>[start − buffer_before, end + buffer_after]</code> for that resource (default 60
+              min each side).
+            </li>
+            <li>
+              Reject if the blocked window overlaps any existing confirmed or held booking item's
+              blocked window on the <b>same resource</b>.
+            </li>
+            <li>
+              Reject if it falls inside an <code>availability_rules</code> blocked range, or outside
+              an open range if the resource uses whitelisted hours.
+            </li>
+            <li>Different resources never affect each other (Truck 1 and Truck 2 can overlap).</li>
+            <li>
+              For listings with multiple identical resources, auto-assign the first free resource.
+            </li>
+          </ol>
+          <ul>
+            <li>
+              <b>Holds:</b> when a customer enters checkout, create a temporary hold (e.g. 10–15
+              minutes, configurable) so two customers cannot pay for the same slot. Release on
+              payment failure, abandonment or expiry (scheduled cleanup job).
+            </li>
+            <li>
+              <b>Race safety:</b> the exclusion constraint is the final guard. Handle the conflict
+              error gracefully and show "Sorry, that slot was just taken" with alternatives.
+            </li>
+            <li>
+              Return availability by day for the month calendar view (fast, cached query) and exact
+              slot checks for the cart.
+            </li>
+            <li>Timezone: store UTC, display in the region's timezone.</li>
+            <li>
+              <span class="tag p2">PHASE 2</span> Provide an adapter interface
+              (<code>ExternalCalendarProvider</code>: <code>pullBusyTimes</code>,
+              <code>pushBooking</code>) so each vendor's external system can be added as a separate
+              integration without touching the core engine. Do not build specific integrations now;
+              only the interface and a webhook/inbound-block endpoint.
+            </li>
+          </ul>
+
+          <h3 id="be-price">
+            8.4 Pricing, surcharge and commission engine <span class="tag p1">PHASE 1</span>
+          </h3>
+          <p>
+            A single server-side function <code>priceCart(cart, address, region)</code> is the only
+            source of totals. The frontend only displays what it returns.
+          </p>
+          <ol>
+            <li><b>Line price:</b> listing base price × duration/quantity rules.</li>
+            <li>
+              <b>Surcharge per item:</b>
+              <ul>
+                <li>Geocode the delivery address (cache results).</li>
+                <li>
+                  If the item is a gaming truck with a matching <code>city_surcharges</code> row,
+                  use the flat city amount.
+                </li>
+                <li>
+                  Otherwise compute the distance from the item's vendor home base (Distance Matrix,
+                  driving). If distance ≤ free radius → 0; else
+                  <code>base_fee + (distance − free_radius) × per_distance_rate</code>, capped by
+                  max distance (beyond which the item is "not available at this address").
+                </li>
+                <li>Use the region's unit (km or miles) and currency.</li>
+              </ul>
+            </li>
+            <li>
+              <b>Combo discount:</b> apply the combo's bundle incentive when the cart matches a
+              combo.
+            </li>
+            <li>
+              <b>Tax:</b> per region configuration (e.g. Ontario HST); line-level tax rules from
+              <code>tax_config</code>.
+            </li>
+            <li>
+              <b>Commission:</b> resolve the most specific <code>commission_rules</code> match per
+              partner item. Owned inventory = 0% commission (100% retained). Store
+              <code>commission_rate</code>, <code>commission_amount</code> and
+              <code>vendor_payout_amount</code> on each <code>booking_item</code>.
+            </li>
+            <li>
+              Return an itemized breakdown: items, per-item surcharge, discount, tax, grand total,
+              currency.
+            </li>
+          </ol>
+          <div class="callout">
+            Surcharge applies to the delivery distance. Decide with the client whether the
+            commission is calculated on the item price only or item price plus surcharge (default
+            assumption: item price only, surcharge passes to the vendor). Make this a single
+            configuration flag.
+          </div>
+
+          <h3 id="be-checkout">8.5 Checkout and Stripe <span class="tag p1">PHASE 1</span></h3>
+          <ol>
+            <li>
+              Customer submits cart + event details + address. Server re-validates availability and
+              recomputes the price.
+            </li>
+            <li>
+              Server creates holds and a <code>bookings</code> row in <code>pending</code> status,
+              then a Stripe PaymentIntent for the grand total in the region's currency.
+            </li>
+            <li>
+              Customer pays (card, Apple Pay/Google Pay via Stripe Payment Element). Optional
+              deposit/partial payment setting per booking value (configurable).
+            </li>
+            <li>
+              Stripe webhook <code>payment_intent.succeeded</code> → mark booking
+              <code>confirmed</code>, convert holds to confirmed blocks, create payout records in
+              <code>pending</code>, send notifications.
+            </li>
+            <li>
+              <code>payment_intent.payment_failed</code> or hold expiry → release holds, keep the
+              booking as <code>abandoned</code>.
+            </li>
+            <li>
+              Refunds and cancellations from admin: full/partial refund via Stripe, release the
+              resource's calendar, adjust the payout record. Cancellation policy text and rules are
+              configurable.
+            </li>
+            <li>Invoices/receipts: itemized, showing each item, surcharge, tax and total.</li>
+          </ol>
+          <ul>
+            <li>All webhook handlers must be idempotent.</li>
+            <li>
+              <span class="tag p2">PHASE 2</span> Add Stripe Connect groundwork: vendor
+              connected-account onboarding fields and transfer logic behind a feature flag, so
+              automated payouts can be switched on later without schema changes.
+            </li>
+          </ul>
+
+          <h3 id="be-api">8.6 API endpoints (suggested)</h3>
+          <table>
+            <tr>
+              <th>Area</th>
+              <th>Endpoints</th>
+              <th>Phase</th>
+            </tr>
+            <tr>
+              <td>Catalog</td>
+              <td>
+                <code>GET /api/categories</code>,
+                <code>GET /api/listings?category&amp;event_type&amp;region&amp;date</code>,
+                <code>GET /api/listings/:slug</code>, <code>GET /api/event-types/:slug/combo</code>
+              </td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td>Availability</td>
+              <td>
+                <code>GET /api/availability?listing&amp;month</code>,
+                <code>POST /api/availability/check</code>
+              </td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td>Pricing</td>
+              <td><code>POST /api/cart/price</code> (returns itemized totals)</td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td>Checkout</td>
+              <td>
+                <code>POST /api/checkout/hold</code>,
+                <code>POST /api/checkout/payment-intent</code>,
+                <code>POST /api/webhooks/stripe</code>
+              </td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td>Bookings (customer)</td>
+              <td>
+                <code>GET /api/bookings/:id</code> (secure link),
+                <code>POST /api/bookings/:id/cancel-request</code>
+              </td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td>Admin</td>
+              <td>
+                CRUD for vendors, listings, resources, availability rules, commission rules,
+                surcharge profiles, combos, event types, bookings, payouts, redirects, locations,
+                blog; reports and CSV export
+              </td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td>Vendor portal</td>
+              <td>
+                <code>/api/vendor/listings</code>, <code>/vendor/availability</code>,
+                <code>/vendor/bookings</code>, <code>/vendor/payouts</code>,
+                <code>/vendor/analytics</code>
+              </td>
+              <td><span class="tag p2">P2</span></td>
+            </tr>
+            <tr>
+              <td>Vendor onboarding</td>
+              <td><code>POST /api/vendor/apply</code>, admin review/approve endpoints</td>
+              <td><span class="tag p2">P2</span></td>
+            </tr>
+            <tr>
+              <td>External sync</td>
+              <td>Inbound block webhook and provider adapter interface</td>
+              <td><span class="tag p2">P2</span></td>
+            </tr>
+          </table>
+
+          <h3 id="be-admin">8.7 Admin dashboard <span class="tag p1">PHASE 1</span></h3>
+          <p>
+            Used by the Game Zone team. In Phase 1 it is also how all vendor data gets entered. Must
+            include:
+          </p>
+          <ul>
+            <li>
+              <b>Bookings:</b> list, filters (date, status, vendor, region, event type), detail view
+              with per-item breakdown, manual booking creation (phone orders), cancel/refund, resend
+              confirmation, internal notes.
+            </li>
+            <li>
+              <b>Calendar view:</b> all resources on a timeline/day view showing booked blocks,
+              buffers and blackouts; drag-free simple toggles for open/blocked dates.
+            </li>
+            <li>
+              <b>Vendors:</b> create/edit vendor, status, home base address, delivery-fee structure,
+              commission rates, contact and payout details.
+            </li>
+            <li>
+              <b>Listings and resources:</b> create/edit listings, upload photos, set prices, assign
+              categories, create resources (units), set buffer minutes.
+            </li>
+            <li>
+              <b>Commission configuration:</b> per vendor, category and location, with effective
+              dates and history.
+            </li>
+            <li>
+              <b>Surcharge configuration:</b> profiles per category, per-vendor overrides, city
+              table import (CSV), test calculator ("enter an address, see the surcharge").
+            </li>
+            <li>
+              <b>Combos and event types:</b> edit the starter kits, bundle incentives, ordering
+              (truck always first).
+            </li>
+            <li>
+              <b>Payout tracker:</b> amounts owed per vendor, mark paid with reference and date,
+              export CSV.
+            </li>
+            <li><b>Content:</b> location pages, blog posts, redirects, meta fields.</li>
+            <li>
+              <b>Reports:</b> bookings and revenue by period, region, vendor and category;
+              commission earned; truck vs. partner revenue split.
+            </li>
+            <li><b>Region filter</b> on every list so multi-market operation works later.</li>
+            <li><b>Audit log</b> viewer for price/commission/payout changes.</li>
+          </ul>
+
+          <h3 id="be-vendor">8.8 Vendor portal <span class="tag p2">PHASE 2</span></h3>
+          <ul>
+            <li>
+              Vendor login (invite-only first, then self-serve application with admin approval).
+            </li>
+            <li>
+              Listings: add/edit title, description, photos, category tags, specs, pricing (in local
+              currency). New or materially changed listings go to <b>pending review</b> until an
+              admin approves.
+            </li>
+            <li>
+              Availability: calendar with open/blocked dates and blackout ranges; per-resource.
+            </li>
+            <li>
+              Bookings: upcoming and past bookings with customer name, event details, address, item
+              and payout amount. Contact details are revealed according to a configurable rule (e.g.
+              after confirmation).
+            </li>
+            <li>Payouts: payout status, commission deducted, history, downloadable statement.</li>
+            <li>Performance: listing views, bookings, conversion.</li>
+            <li>
+              Delivery settings: home base, free radius, per-distance rate or flat structure
+              (subject to admin-set limits).
+            </li>
+            <li>Notifications: new booking, cancellation, payout paid.</li>
+          </ul>
+
+          <h3 id="be-notify">8.9 Notifications</h3>
+          <ul>
+            <li>
+              Transactional email (e.g. Resend/Postmark/SendGrid): booking confirmation to customer,
+              new booking alert to admin <span class="tag p1">P1</span>; booking details to vendor
+              <span class="tag p1">P1 (admin forwards or auto-email to vendor contact)</span>;
+              vendor-portal notifications <span class="tag p2">P2</span>.
+            </li>
+            <li>
+              Optional SMS/WhatsApp reminders (24 hours before the event) behind a feature flag.
+            </li>
+            <li>
+              Email templates editable from admin or in version-controlled files with brand styling.
+            </li>
+          </ul>
+
+          <h3 id="be-nfr">8.10 Non-functional requirements</h3>
+          <table>
+            <tr>
+              <th>Area</th>
+              <th>Requirement</th>
+            </tr>
+            <tr>
+              <td>Performance</td>
+              <td>
+                Public pages server-rendered/ISR; API p95 under 500 ms for catalog and price calls
+                (excluding external Maps calls, which are cached).
+              </td>
+            </tr>
+            <tr>
+              <td>Reliability</td>
+              <td>
+                No double-booking under concurrent checkout; idempotent webhooks; retry with backoff
+                for email and Maps calls.
+              </td>
+            </tr>
+            <tr>
+              <td>Observability</td>
+              <td>
+                Error tracking (e.g. Sentry), structured logs, alert on failed webhooks and failed
+                payments.
+              </td>
+            </tr>
+            <tr>
+              <td>Backups</td>
+              <td>Daily Supabase backups with tested restore procedure.</td>
+            </tr>
+            <tr>
+              <td>Environments</td>
+              <td>
+                Local, staging and production; Stripe test/live separation; seed script with sample
+                vendors and listings.
+              </td>
+            </tr>
+            <tr>
+              <td>Testing</td>
+              <td>
+                Unit tests for availability, pricing, commission; integration tests for checkout +
+                webhook; a scripted concurrency test for double-booking.
+              </td>
+            </tr>
+            <tr>
+              <td>Config</td>
+              <td>
+                Secrets in environment variables; no keys in the repo; Maps API key restricted by
+                referrer/IP.
+              </td>
+            </tr>
+            <tr>
+              <td>Localization-readiness</td>
+              <td>
+                Currency, units, timezone, tax and copy keyed by region; avoid hardcoded "CAD", "km"
+                or "Ontario".
+              </td>
+            </tr>
+          </table>
+        </section>
+
+        <!-- 9 FRONTEND -->
+        <section id="frontend">
+          <h2>9. Frontend &amp; Design Requirements (Detailed)</h2>
+
+          <h3 id="fe-principles">9.1 Design principles</h3>
+          <ul>
+            <li>
+              <b>Fun, trustworthy, family-friendly.</b> The audience is parents booking a child's
+              party and corporate/school organizers. The look should feel energetic and playful
+              without becoming childish or cluttered; corporate visitors must still feel confident.
+            </li>
+            <li>
+              <b>Gaming-truck-first.</b> The truck is the hero everywhere: hero sections, listing
+              grids and combo pages show it first, with strong photography of the trucks in action.
+            </li>
+            <li>
+              <b>Marketplace clarity.</b> Make it obvious that one booking covers many services. Use
+              the phrase pattern "Complete your party" for add-ons.
+            </li>
+            <li>
+              <b>Mobile-first.</b> Most parents will book from a phone. Design the mobile layout
+              first and scale up.
+            </li>
+            <li>
+              <b>Low friction.</b> Few steps, sticky price summary, no surprise fees (surcharge
+              shown before payment).
+            </li>
+            <li>
+              <b>Use the existing brand.</b> Logo, brand colors, fonts and truck photography are
+              already supplied by the client. Apply them as design tokens (CSS variables / Tailwind
+              theme). Do not invent a new palette without approval.
+            </li>
+          </ul>
+
+          <h4>Suggested design tokens (placeholders until brand assets are applied)</h4>
+          <div class="swatches">
+            <span class="sw">--brand-primary (from logo)</span>
+            <span class="sw">--brand-secondary (from logo)</span>
+            <span class="sw">--accent / CTA (high contrast, one color for all "Book" buttons)</span>
+            <span class="sw">--surface / --surface-alt</span>
+            <span class="sw">--text / --text-muted</span>
+            <span class="sw">--success / --warning / --error</span>
+          </div>
+          <ul>
+            <li>
+              Typography: brand fonts for headings; a highly legible sans-serif for body (16px
+              minimum on mobile). Clear scale (H1 36–44px desktop / 28–32px mobile).
+            </li>
+            <li>
+              Rounded corners (12–16px), generous spacing, large touch targets (44px minimum), bold
+              "Book now" buttons.
+            </li>
+            <li>
+              Imagery: real truck and event photos, consistent aspect ratios (16:9 hero, 4:3 cards),
+              optimized via <code>next/image</code>.
+            </li>
+          </ul>
+
+          <h3 id="fe-sitemap">9.2 Sitemap</h3>
+          <table>
+            <tr>
+              <th>Route</th>
+              <th>Purpose</th>
+              <th>Phase</th>
+            </tr>
+            <tr>
+              <td><code>/</code></td>
+              <td>Home / marketplace landing</td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td><code>/book</code> (stepper)</td>
+              <td>Date, address, build party, checkout</td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td><code>/gaming-trucks</code>, <code>/gaming-trucks/[slug]</code></td>
+              <td>
+                Owned inventory pages (the three pricing tiers: Quick Party, Party Pro, Ultimate
+                Play)
+              </td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td>
+                <code>/rentals</code>, <code>/rentals/[category]</code>,
+                <code>/rentals/[category]/[slug]</code>
+              </td>
+              <td>Marketplace browse, category and listing detail</td>
+              <td>
+                <span class="tag p1">P1</span> (curated) / <span class="tag p2">P2</span> (full
+                catalog)
+              </td>
+            </tr>
+            <tr>
+              <td><code>/events/[type]</code></td>
+              <td>
+                Event-type landing pages with starter kit (Birthday, Corporate, School, Summer Camp,
+                Graduation, Church/Youth Group)
+              </td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td><code>/locations/[city]</code> (~60)</td>
+              <td>City/area SEO pages; keep existing URLs where possible</td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td><code>/blog</code>, <code>/blog/[slug]</code></td>
+              <td>Migrated content</td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td>
+                <code>/cart</code>, <code>/checkout</code>, <code>/booking/[id]/confirmed</code>
+              </td>
+              <td>Cart, payment, confirmation</td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td><code>/about</code>, <code>/contact</code>, <code>/faq</code>, legal pages</td>
+              <td>Trust and policy pages</td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+            <tr>
+              <td><code>/become-a-vendor</code></td>
+              <td>Vendor information and application</td>
+              <td><span class="tag p2">P2</span></td>
+            </tr>
+            <tr>
+              <td><code>/vendor/*</code></td>
+              <td>Vendor portal</td>
+              <td><span class="tag p2">P2</span></td>
+            </tr>
+            <tr>
+              <td><code>/admin/*</code></td>
+              <td>Admin dashboard (auth-protected, <code>noindex</code>)</td>
+              <td><span class="tag p1">P1</span></td>
+            </tr>
+          </table>
+          <p>
+            Preserve existing URL patterns for location and event pages; any change must be covered
+            by a 301 in the redirect map (see <a href="#seo">section 10</a>).
+          </p>
+
+          <h3 id="fe-pages">9.3 Page layouts</h3>
+
+          <h4>Home page <span class="tag p1">PHASE 1</span></h4>
+          <div class="wire">
+            <div class="label">Top to bottom</div>
+            <div class="row">
+              <div class="box strong">
+                Header: logo · Gaming Trucks · Rentals · Events ▾ · Locations ▾ · Contact · cart
+                icon · "Book Now" button (sticky)
+              </div>
+            </div>
+            <div class="row">
+              <div class="box strong">
+                Hero: large truck photo/video, headline ("One booking. Everything for your party."),
+                quick search bar: event date · event type · address/postal code → "Check
+                availability"
+              </div>
+            </div>
+            <div class="row">
+              <div class="box">
+                Trust strip: reviews/rating, events hosted, "Serving GTA &amp; Golden Horseshoe"
+              </div>
+            </div>
+            <div class="row">
+              <div class="box strong">
+                Featured: Gaming Truck tiers (Quick Party / Party Pro / Ultimate Play) as 3 cards
+                with price, duration, capacity, "Book" button
+              </div>
+            </div>
+            <div class="row">
+              <div class="box">
+                "Complete your party" category tiles: Inflatables · Water Slides · Concessions ·
+                Photo Booth · Rentals · Yard Games
+              </div>
+            </div>
+            <div class="row">
+              <div class="box">Event types grid (6 cards → /events/[type])</div>
+              <div class="box">
+                How it works: 1 Pick date &amp; address → 2 Build your party → 3 Pay once
+              </div>
+            </div>
+            <div class="row">
+              <div class="box">Testimonials / photo gallery</div>
+              <div class="box">Popular locations links (SEO internal links)</div>
+            </div>
+            <div class="row">
+              <div class="box">
+                FAQ accordion · final CTA band · footer (locations, events, legal)
+              </div>
+            </div>
+          </div>
+
+          <h4>Event-type landing page <span class="tag p1">PHASE 1</span></h4>
+          <ul>
+            <li>
+              Hero specific to the event (e.g. "Birthday Party Game Truck &amp; Party Rentals in the
+              GTA"), with the date/address search bar.
+            </li>
+            <li>
+              "Recommended party kit": the combo card with truck first, then partner add-ons,
+              combined price, and one-click "Add this kit to cart".
+            </li>
+            <li>Swap/remove controls per item; a "Customize" link into the builder.</li>
+            <li>SEO copy, FAQs and related locations below the fold.</li>
+          </ul>
+
+          <h4>
+            Listing / product detail page <span class="tag p1">PHASE 1</span> (partner listings full
+            catalog <span class="tag p2">PHASE 2</span>)
+          </h4>
+          <div class="wire">
+            <div class="row">
+              <div class="box strong">
+                Left (60%): image gallery (swipeable on mobile) · description · specs (size,
+                capacity, power needs, space required) · what's included · setup requirements ·
+                vendor name (for partner items)
+              </div>
+              <div class="box strong">
+                Right (40%, sticky card): price · date picker with live availability · delivery
+                address field · surcharge preview · "Add to party" button · short trust bullets
+              </div>
+            </div>
+            <div class="row">
+              <div class="box">
+                "Goes well with" recommendations (truck always appears first when viewing a partner
+                item)
+              </div>
+              <div class="box">Reviews · FAQ · related items</div>
+            </div>
+          </div>
+          <p>
+            On mobile the booking card collapses into a sticky bottom bar (price + "Add to party").
+          </p>
+
+          <h4>Booking flow / cart / checkout <span class="tag p1">PHASE 1</span></h4>
+          <ol>
+            <li>
+              <b>Step 1 — Event details:</b> date, start time, duration, event type, delivery
+              address (autocomplete, with Google Places). Immediate message if the address is out of
+              service range.
+            </li>
+            <li>
+              <b>Step 2 — Build your party:</b> gaming truck pre-selected at the top (choose tier).
+              Below it, "Complete your party" add-ons and the recommended combo. In
+              <span class="tag p1">P1</span> the add-on pool is curated/combos; in
+              <span class="tag p2">P2</span> any item can be added. Items unavailable at the chosen
+              time are shown greyed with "Next available" suggestions.
+            </li>
+            <li>
+              <b>Step 3 — Review &amp; pay:</b> itemized summary (each item, its surcharge, bundle
+              discount, tax, total), contact details, special notes, cancellation policy, Stripe
+              Payment Element, terms checkbox, "Pay &amp; confirm" button.
+            </li>
+            <li>
+              <b>Confirmation page:</b> booking reference, what happens next, add-to-calendar
+              button, receipt download, contact info.
+            </li>
+          </ol>
+          <ul>
+            <li>
+              Persistent order summary: right-hand column on desktop, collapsible bar at the bottom
+              on mobile.
+            </li>
+            <li>
+              Cart persisted (local storage + server for logged-in users); hold timer visible during
+              checkout ("We're holding your slot for 12:00").
+            </li>
+            <li>
+              Inline validation, clear error messages, loading and empty states, double-click
+              protection on pay.
+            </li>
+          </ul>
+
+          <h4>Location page <span class="tag p1">PHASE 1</span></h4>
+          <ul>
+            <li>
+              Migrate existing content and URLs. Include city-specific hero, service description,
+              event types served, surcharge/travel info if applicable, booking widget prefilled with
+              the city, local FAQs, nearby locations, <code>LocalBusiness</code>/<code
+                >Service</code
+              >
+              schema markup.
+            </li>
+          </ul>
+
+          <h3 id="fe-components">9.4 Reusable components</h3>
+          <table>
+            <tr>
+              <th>Component</th>
+              <th>Behavior</th>
+            </tr>
+            <tr>
+              <td>AvailabilityDatePicker</td>
+              <td>
+                Month calendar fed by <code>/api/availability</code>; unavailable days disabled;
+                time slot selection respecting buffers.
+              </td>
+            </tr>
+            <tr>
+              <td>AddressAutocomplete</td>
+              <td>Google Places; returns lat/lng; shows service-area feedback.</td>
+            </tr>
+            <tr>
+              <td>ListingCard</td>
+              <td>
+                Image, title, vendor badge (partner) or "Game Zone Truck" badge, from-price, key
+                specs, "Add" button. Trucks sort first.
+              </td>
+            </tr>
+            <tr>
+              <td>ComboCard</td>
+              <td>Shows included items with thumbnails, bundle savings, "Add kit".</td>
+            </tr>
+            <tr>
+              <td>CartDrawer / OrderSummary</td>
+              <td>Line items, per-item surcharge line, discount, tax, total; remove/swap item.</td>
+            </tr>
+            <tr>
+              <td>SurchargeNotice</td>
+              <td>"Delivery to Brampton: $X" with tooltip explaining the free radius.</td>
+            </tr>
+            <tr>
+              <td>HoldTimer</td>
+              <td>Countdown for the held slot.</td>
+            </tr>
+            <tr>
+              <td>EventTypeTile, CategoryTile, TestimonialCarousel, FAQAccordion, TrustBadges</td>
+              <td>Standard marketing blocks driven by CMS/DB content.</td>
+            </tr>
+            <tr>
+              <td>StepIndicator</td>
+              <td>3-step progress with back/forward navigation preserving state.</td>
+            </tr>
+            <tr>
+              <td>Toasts, modals, skeleton loaders</td>
+              <td>Consistent feedback patterns.</td>
+            </tr>
+          </table>
+
+          <h3 id="fe-admin-ui">9.5 Admin and vendor UI</h3>
+          <ul>
+            <li>
+              <b>Admin <span class="tag p1">PHASE 1</span>:</b> clean, data-dense layout: left
+              sidebar (Dashboard, Bookings, Calendar, Vendors, Listings, Commissions, Surcharges,
+              Combos &amp; Events, Payouts, Content, Reports, Settings), top bar with region
+              switcher and search. Tables with filters, sorting, pagination and CSV export;
+              side-panel or modal forms; calendar timeline for resources; confirmation dialogs for
+              destructive actions. Desktop-first but usable on tablet.
+            </li>
+            <li>
+              <b>Vendor portal <span class="tag p2">PHASE 2</span>:</b> simpler version of the admin
+              shell: Dashboard (upcoming bookings, earnings, alerts), Listings, Calendar, Bookings,
+              Payouts, Performance, Profile/Delivery settings. Mobile-friendly because vendors often
+              check from a phone.
+            </li>
+            <li>
+              Reuse the same component library across public site, admin and vendor portal for
+              consistency (e.g. shadcn/ui or similar on top of Tailwind).
+            </li>
+          </ul>
+
+          <h3 id="fe-quality">9.6 Responsive, accessibility, performance and tracking</h3>
+          <ul>
+            <li>
+              <b>Breakpoints:</b> 360 / 768 / 1024 / 1280. Test on real iOS Safari and Android
+              Chrome.
+            </li>
+            <li>
+              <b>Accessibility:</b> WCAG 2.1 AA: color contrast, keyboard navigation, visible focus,
+              labels on all form fields, alt text on all images, ARIA for calendar and accordion
+              widgets.
+            </li>
+            <li>
+              <b>Performance:</b> target Core Web Vitals "good" (LCP under 2.5 s, CLS under 0.1, INP
+              under 200 ms). Use <code>next/image</code>, font preloading, route-level code
+              splitting, ISR for location/event/blog pages, minimal third-party scripts.
+            </li>
+            <li>
+              <b>SEO on every public page:</b> unique title and meta description, canonical URL,
+              Open Graph tags, structured data (<code>LocalBusiness</code>,
+              <code>Product/Service</code>, <code>FAQPage</code>, <code>BreadcrumbList</code>), XML
+              sitemap, <code>robots.txt</code> (block <code>/admin</code>, <code>/vendor</code>,
+              cart and checkout), clean internal linking.
+            </li>
+            <li>
+              <b>Analytics:</b> GA4 and Search Console retained; events for search, add to cart,
+              begin checkout, purchase (with value and currency). Meta Pixel optional,
+              consent-aware.
+            </li>
+            <li>
+              <b>Trust and compliance:</b> cookie consent banner, privacy policy, terms,
+              cancellation/refund policy pages.
+            </li>
+          </ul>
+        </section>
+
+        <!-- 10 -->
+        <section id="seo">
+          <h2>10. SEO &amp; Content Migration <span class="tag p1">PHASE 1</span></h2>
+          <p>
+            The existing site has real ranking, backlink and booking equity. The rebuild must
+            protect it. This is a parallel workstream and
+            <b>must be complete before the old site is switched off</b>.
+          </p>
+          <ul>
+            <li>
+              Crawl the existing site and build an inventory of every URL (blogs, ~60 location
+              pages, event pages, tiers, static pages).
+            </li>
+            <li>
+              Migrate all content with <b>identical URLs where possible</b>; otherwise a 1:1
+              <b>301 redirect map</b>. Load redirects into the <code>redirects</code> table /
+              Next.js config and test every one before launch.
+            </li>
+            <li>
+              Migrate metadata (titles, descriptions), schema markup, internal links and image alt
+              text, not just visible text.
+            </li>
+            <li>
+              Migrate historic customer and booking data into the new schema (customers, past
+              bookings, repeat history, any referral/loyalty tracking). Write an idempotent import
+              script with a dry-run mode and a reconciliation report.
+            </li>
+            <li>
+              Record baseline rankings, traffic and indexed pages before launch (GSC/Analytics
+              access is available). Track priority keywords and location pages pre- and post-launch
+              to catch dips early.
+            </li>
+            <li>
+              Submit the new XML sitemap in Search Console at launch; monitor crawl errors and 404s
+              daily for the first weeks.
+            </li>
+          </ul>
+        </section>
+
+        <!-- 11 -->
+        <section id="inputs">
+          <h2>11. Inputs &amp; Dependencies</h2>
+          <h3>11.1 Already available from the client</h3>
+          <ul>
+            <li>
+              Existing blog post and location page counts; Google Search Console and Analytics
+              access.
+            </li>
+            <li>
+              Domain and DNS access (or confirmation that Digital Aura manages it).
+              Hosting/infrastructure decision is deferred and handled separately.
+            </li>
+            <li>Historic customer/booking data and its current format.</li>
+            <li>Brand assets: logo, truck photography, brand colors and fonts.</li>
+            <li>The current flat per-city surcharge sheet (for the gaming trucks).</li>
+          </ul>
+          <h3>11.2 Still needed before configuration screens can use real values</h3>
+          <ol>
+            <li>
+              <b>Final commission rates</b>, even a first draft per category, so configuration
+              screens are built against real numbers.
+            </li>
+            <li>
+              <b>Founding vendor cohort details:</b> business name, category, listing photos and
+              descriptions, pricing, service radius and home base address, and their preferred
+              delivery-fee structure (flat radius vs. per-distance).
+            </li>
+          </ol>
+          <h3>11.3 Third-party accounts / API keys needed</h3>
+          <table>
+            <tr>
+              <th>Service</th>
+              <th>Use</th>
+            </tr>
+            <tr>
+              <td>Stripe (test + live)</td>
+              <td>Payments, refunds, webhooks; Connect groundwork in Phase 2</td>
+            </tr>
+            <tr>
+              <td>Google Maps Platform</td>
+              <td>Places Autocomplete, Geocoding, Distance Matrix</td>
+            </tr>
+            <tr>
+              <td>Supabase</td>
+              <td>Postgres, Auth, Storage</td>
+            </tr>
+            <tr>
+              <td>Vercel</td>
+              <td>Frontend hosting and deployments</td>
+            </tr>
+            <tr>
+              <td>Transactional email provider</td>
+              <td>Booking and notification emails</td>
+            </tr>
+            <tr>
+              <td>Error tracking</td>
+              <td>Sentry or equivalent</td>
+            </tr>
+          </table>
+        </section>
+
+        <!-- 12 -->
+        <section id="acceptance">
+          <h2>12. Acceptance Criteria</h2>
+          <h3><span class="tag p1">PHASE 1</span> is complete when</h3>
+          <ul>
+            <li>
+              A customer can choose date, address and event type, build a party (truck +
+              combo/add-ons), see itemized surcharge, and pay once via Stripe; the booking is
+              confirmed by webhook and emails are sent.
+            </li>
+            <li>
+              Truck 1 and Truck 2 can be booked for overlapping times; the same resource cannot be
+              booked within 1 hour before or after another booking. A concurrency test confirms no
+              double-booking.
+            </li>
+            <li>
+              Gaming trucks always appear first on every category, event-type and search page.
+            </li>
+            <li>
+              Distance-based surcharge works for the 4–5 curated vendors; the flat city table works
+              for trucks; the surcharge test calculator in admin returns correct values.
+            </li>
+            <li>
+              Admin can create vendors, listings, resources, availability rules, commission rules,
+              combos; view and refund bookings; track and mark payouts.
+            </li>
+            <li>
+              All blogs, ~60 location pages and event pages are live with preserved URLs or tested
+              301s; metadata and schema are migrated; historic customer/booking data is imported
+              with a reconciliation report.
+            </li>
+            <li>
+              Site passes mobile usability review, WCAG 2.1 AA checks on core flows, and meets Core
+              Web Vitals targets on key templates.
+            </li>
+          </ul>
+          <h3><span class="tag p2">PHASE 2</span> is complete when</h3>
+          <ul>
+            <li>
+              Vendors can log in, manage listings (subject to admin approval), pricing, availability
+              and delivery settings, and see bookings and payout status.
+            </li>
+            <li>
+              The remaining founding GTA vendors are onboarded; the open à-la-carte cart works with
+              live availability and itemized surcharge for any combination of items.
+            </li>
+            <li>Vendor application and admin approval workflow works end-to-end.</li>
+            <li>
+              Stripe Connect groundwork and the external-calendar adapter interface are in place
+              behind feature flags; vendor-specific calendar syncs are scoped separately.
+            </li>
+          </ul>
+
+          <footer>
+            Prepared by Digital Aura — thedigitalaura.com · Developer project brief for Game Zone
+            Events marketplace · Internal handoff document
+          </footer>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: *
+Allow: /
+
+User-agent: *
+Disallow: /admin
+Disallow: /vendor
+Disallow: /account
+Disallow: /b/
+Disallow: /crew/
+Disallow: /cart
+Disallow: /book
+Disallow: /confirmation
+Sitemap: https://gamezoneevents.ca/sitemap.xml

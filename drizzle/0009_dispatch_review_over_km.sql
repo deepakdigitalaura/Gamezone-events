@@ -1,0 +1,1 @@
+ALTER TABLE "dispatch_profiles" ADD COLUMN "review_over_km" numeric;
