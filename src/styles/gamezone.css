@@ -2698,24 +2698,21 @@ body.gz .sec-alt {
   }
 }
 
-/* Header: the utility bar folds away once the page scrolls. */
+/* Header: the utility bar scrolls away with the page while the nav row stays pinned —
+   the header is sticky at minus the bar's height, so nothing resizes on scroll (no flicker). */
+body.gz header {
+  top: -34px;
+}
 body.gz .topbar {
-  max-height: 40px;
+  height: 34px;
   overflow: hidden;
-  transition: max-height 0.25s ease;
 }
-body.gz header.scrolled .topbar {
-  max-height: 0;
-  border-bottom-width: 0;
-}
-body.gz .nav {
-  transition: padding 0.25s ease;
-}
-body.gz header.scrolled .nav {
-  padding: 6px 0;
-}
-body.gz header.scrolled .nav .logo img {
-  height: 52px;
+body.gz .topbar .wrap {
+  height: 100%;
+  align-items: center;
+  flex-wrap: nowrap;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 body.gz .burger svg {
   width: 26px;
@@ -2733,8 +2730,10 @@ body.gz .menu-ctas {
     gap: 10px;
     padding: 6px 0;
   }
-  body.gz .nav .logo img,
-  body.gz header.scrolled .nav .logo img {
+  body.gz header {
+    top: 0;
+  }
+  body.gz .nav .logo img {
     height: 48px;
   }
   body.gz .nav .btn.nav-book {

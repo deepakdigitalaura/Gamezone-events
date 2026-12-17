@@ -23,14 +23,6 @@ const navAfter = [
 export function Header() {
   const { count } = useCart();
   const [open, setOpen] = useState(false);
-  // The utility bar folds away once the page scrolls, so the sticky header stays slim.
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
   // Lets CSS hide the floating contact buttons while the mobile menu is open.
   useEffect(() => {
     document.body.classList.toggle("menu-open", open);
@@ -48,7 +40,7 @@ export function Header() {
     </Link>
   );
   return (
-    <header className={scrolled ? "scrolled" : undefined}>
+    <header>
       <div className="topbar">
         <div className="wrap">
           <span>Ontario's mobile gaming truck — we bring the party to you</span>
