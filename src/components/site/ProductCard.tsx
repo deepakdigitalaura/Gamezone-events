@@ -32,7 +32,7 @@ export function ProductCard({ l, addon }: { l: Listing; addon?: boolean }) {
             {l.name}
           </Link>
         </h3>
-        <div className="meta">GameZone Events · {category}</div>
+        <div className="meta">{category}</div>
         <div className="price">
           {money(l.price)} <small>/ {l.unit}</small>
         </div>
@@ -92,7 +92,7 @@ export function TrailerCard() {
         <h3>
           <Link to="/booking-gaming-trailer">Gaming Trailer Party</Link>
         </h3>
-        <div className="meta">GameZone Events · Gaming Trucks</div>
+        <div className="meta">Gaming trailer · Game Coach included</div>
         {from !== null && (
           <div className="price">
             From {money(from)} <small>before travel &amp; HST</small>

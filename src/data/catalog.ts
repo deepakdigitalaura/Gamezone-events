@@ -10,7 +10,15 @@ import trailerBWide from "@/assets/gz/trailer-b-wide.jpg";
 import trailerBLounge from "@/assets/gz/trailer-b-lounge.jpg";
 import trailerBScreens from "@/assets/gz/trailer-b-screens.jpg";
 import trailerBSeating from "@/assets/gz/trailer-b-seating.jpg";
+import event1 from "@/assets/gz/event-1.jpg";
+import event2 from "@/assets/gz/event-2.jpg";
+import event3 from "@/assets/gz/event-3.jpg";
 import event4 from "@/assets/gz/event-4.jpg";
+import event5 from "@/assets/gz/event-5.jpg";
+import event6 from "@/assets/gz/event-6.jpg";
+import event7 from "@/assets/gz/event-7.jpg";
+import interiorTeal from "@/assets/gz/interior-teal.jpg";
+import vrKids from "@/assets/gz/vr-kids.jpg";
 // Partner categories: CC0 stock / branded placeholders until partners supply real photos.
 import banquetTable from "@/assets/stock/banquet-table.jpg";
 import tentsTile from "@/assets/stock/tents.jpg";
@@ -853,7 +861,7 @@ export interface EventType {
 export const eventTypes: EventType[] = [
   {
     slug: "birthdays",
-    image: bounceCastle,
+    image: event1,
     name: "Birthdays",
     headline: "Birthday parties they'll talk about all year",
     intro: "A gaming truck in the driveway, a bouncer on the lawn — all in one booking.",
@@ -861,7 +869,7 @@ export const eventTypes: EventType[] = [
   },
   {
     slug: "corporate",
-    image: banquetTable,
+    image: event3,
     name: "Corporate Events",
     headline: "Team events with real energy",
     intro: "Tournaments, family days and client appreciation events, fully managed.",
@@ -869,7 +877,7 @@ export const eventTypes: EventType[] = [
   },
   {
     slug: "schools",
-    image: cottonCandy,
+    image: event4,
     name: "Schools",
     headline: "Reward days and school fun fairs",
     intro: "Safe, supervised fun for whole grades, with insurance on file.",
@@ -877,7 +885,7 @@ export const eventTypes: EventType[] = [
   },
   {
     slug: "summer-camps",
-    image: yardGamesTile,
+    image: event5,
     name: "Summer Camps",
     headline: "Make camp week legendary",
     intro: "Rotate groups through the truck while others hit the yard games.",
@@ -885,7 +893,7 @@ export const eventTypes: EventType[] = [
   },
   {
     slug: "graduations",
-    image: photobooth,
+    image: event6,
     name: "Graduations",
     headline: "Celebrate the grads in style",
     intro: "Gaming tournaments, rock climbing, and axe throwing for an unforgettable grad party.",
@@ -893,7 +901,7 @@ export const eventTypes: EventType[] = [
   },
   {
     slug: "youth-groups",
-    image: tentsTile,
+    image: vrKids,
     name: "Youth Groups",
     headline: "Big fun for youth groups",
     intro: "Church, community and sports groups love our tournament format.",
@@ -901,14 +909,34 @@ export const eventTypes: EventType[] = [
   },
 ];
 
-/** Real event photos for the home-page gallery. */
+/** Real Game Zone trailer photos for the home-page gallery (no partner/stock images here). */
 export const gallery = [
-  { src: trailerAWide, alt: "Kids gaming on the wall of screens inside the Game Zone truck" },
-  { src: bounceCastle, alt: "Bounce castle set up in a backyard" },
-  { src: cottonCandy, alt: "Cotton candy machine at a party" },
-  { src: photobooth, alt: "Guests using a photo booth" },
-  { src: trailerBWide, alt: "Players on the lounge bench inside the second Game Zone truck" },
-  { src: tentsTile, alt: "Event tent set up for a party" },
+  {
+    src: trailerAWide,
+    caption: "The wall of screens",
+    alt: "Kids gaming on the wall of screens inside the Game Zone truck",
+  },
+  {
+    src: event2,
+    caption: "Head-to-head",
+    alt: "Two kids playing a match on a big screen in the trailer",
+  },
+  {
+    src: trailerBWide,
+    caption: "The lounge trailer",
+    alt: "Players on the lounge bench inside the second Game Zone truck",
+  },
+  {
+    src: event7,
+    caption: "Party in progress",
+    alt: "A guest playing a boxing game inside the trailer",
+  },
+  {
+    src: interiorTeal,
+    caption: "Neon gaming bay",
+    alt: "Kids at gaming stations under neon lights",
+  },
+  { src: vrKids, caption: "VR add-on", alt: "Kids trying virtual reality inside the trailer" },
 ];
 
 /** Owner-approved FAQ copy (Dec 16, 2026 final inputs, pp. 3–4). `home` = homepage shortlist. */

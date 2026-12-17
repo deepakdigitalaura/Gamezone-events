@@ -21,6 +21,19 @@ export function Footer() {
                 @gamezoneevents
               </a>
             </p>
+            <div className="fquick">
+              <a className="btn btn-lime btn-sm" href="tel:+14377756910">
+                Call
+              </a>
+              <a
+                className="btn btn-ghost btn-sm"
+                href="https://wa.me/14377756910"
+                target="_blank"
+                rel="noopener"
+              >
+                WhatsApp
+              </a>
+            </div>
           </div>
           <div>
             <h4>Book</h4>
@@ -43,16 +56,29 @@ export function Footer() {
             <h4>Events</h4>
             <ul>
               <li>
-                <Link to="/booking-gaming-trailer">Birthdays</Link>
+                <Link to="/events/$type" params={{ type: "birthdays" }}>
+                  Birthdays
+                </Link>
               </li>
               <li>
-                <Link to="/groups">Corporate Events</Link>
+                <Link to="/events/$type" params={{ type: "corporate" }}>
+                  Corporate Events
+                </Link>
               </li>
               <li>
-                <Link to="/groups">Schools &amp; Camps</Link>
+                <Link to="/events/$type" params={{ type: "schools" }}>
+                  Schools
+                </Link>
               </li>
               <li>
-                <Link to="/groups">Graduations</Link>
+                <Link to="/events/$type" params={{ type: "summer-camps" }}>
+                  Summer Camps
+                </Link>
+              </li>
+              <li>
+                <Link to="/events/$type" params={{ type: "graduations" }}>
+                  Graduations
+                </Link>
               </li>
             </ul>
           </div>
@@ -73,6 +99,12 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/terms">Refund &amp; Cancellation</Link>
+              </li>
+              <li>
+                <Link to="/privacy">Privacy Policy</Link>
+              </li>
+              <li>
+                <Link to="/locations">Service Areas</Link>
               </li>
               <li>
                 <a href="mailto:info@gamezoneevents.ca">info@gamezoneevents.ca</a>

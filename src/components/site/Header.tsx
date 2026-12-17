@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Menu, Phone, X } from "lucide-react";
 import logo from "@/assets/game-zone-logo.webp";
 import cities from "@/data/cities.json";
 import { useCart } from "@/lib/cart";
@@ -22,6 +23,19 @@ const navAfter = [
 export function Header() {
   const { count } = useCart();
   const [open, setOpen] = useState(false);
+  // The utility bar folds away once the page scrolls, so the sticky header stays slim.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  // Lets CSS hide the floating contact buttons while the mobile menu is open.
+  useEffect(() => {
+    document.body.classList.toggle("menu-open", open);
+    return () => document.body.classList.remove("menu-open");
+  }, [open]);
   const item = (n: { to: string; label: string; exact?: true }) => (
     <Link
       key={n.label}
@@ -34,7 +48,7 @@ export function Header() {
     </Link>
   );
   return (
-    <header>
+    <header className={scrolled ? "scrolled" : undefined}>
       <div className="topbar">
         <div className="wrap">
           <span>Ontario's mobile gaming truck — we bring the party to you</span>
@@ -50,12 +64,12 @@ export function Header() {
         </Link>
         <button
           className="burger"
-          aria-label="Menu"
+          aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="mainnav"
           onClick={() => setOpen(!open)}
         >
-          ☰
+          {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
         <nav id="mainnav" aria-label="Main" className={open ? "open" : undefined}>
           {nav.map(item)}
@@ -83,11 +97,25 @@ export function Header() {
             </div>
           </div>
           {navAfter.map(item)}
+          {/* Mobile menu ends with the booking action and tap-to-call (hidden on desktop,
+              where the header's Book Now button is always visible). */}
+          <div className="menu-ctas">
+            <Link
+              className="btn btn-lime"
+              to="/booking-gaming-trailer"
+              onClick={() => setOpen(false)}
+            >
+              Book a Trailer
+            </Link>
+            <a className="btn btn-ghost" href="tel:+14377756910">
+              <Phone aria-hidden="true" /> (437) 775-6910
+            </a>
+          </div>
         </nav>
         <Link className="cartbtn" to="/cart" aria-label="Cart">
           🛒<span className="badge">{count}</span>
         </Link>
-        <Link className="btn btn-lime btn-sm" to="/booking-gaming-trailer">
+        <Link className="btn btn-lime btn-sm nav-book" to="/booking-gaming-trailer">
           Book Now
         </Link>
       </div>
