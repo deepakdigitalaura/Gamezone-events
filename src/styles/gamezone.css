@@ -3330,3 +3330,10 @@ body.gz .fquick .btn-ghost {
     grid-column: 1 / -1;
   }
 }
+body.gz .hero-proof .hero-rating svg {
+  color: #f4be28;
+  fill: #f4be28;
+}
+body.gz .hero-proof strong {
+  color: #fff;
+}

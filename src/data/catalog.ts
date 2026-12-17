@@ -205,7 +205,7 @@ export const listings: Listing[] = [
     unit: "event",
     minHours: 4,
     capacity: "8 kids",
-    images: [griImg("2023/01/54984d16672c56a9345946e85c7de268.jpg")],
+    images: ["/rentals/pink-princess-castle.jpg"],
     short: "Princess-themed bounce-and-slide combo.",
     description: "A classic pink castle combo with a slide, perfect for younger guests.",
     specs: [
@@ -255,7 +255,7 @@ export const listings: Listing[] = [
     unit: "event",
     minHours: 4,
     capacity: "10 kids",
-    images: [griImg("2023/01/54984d16672c56a9345946e85c7de268.jpg")],
+    images: ["/rentals/c4-fun-combo.jpg"],
     short: "4-in-1 combo: bounce, climb, slide & hoop.",
     description: "The ultimate combo unit with four activity zones for non-stop fun.",
     specs: [
@@ -377,7 +377,7 @@ export const listings: Listing[] = [
     unit: "event",
     minHours: 4,
     capacity: "All ages",
-    images: [griImg("2023/06/corn20hole_451522823_big.jpeg")],
+    images: ["/rentals/corn-hole-toss.jpg"],
     short: "Classic cornhole boards and bags.",
     description: "Regulation-size cornhole boards — the ultimate tailgate game for any event.",
     specs: [["Sets", "1 × 2 boards + 8 bags"]],

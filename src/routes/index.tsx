@@ -9,6 +9,7 @@ import {
   Phone,
   Plug,
   Snowflake,
+  Star,
   Sparkles,
   Target,
   Tent,
@@ -236,9 +237,16 @@ function Index() {
               {fromPrice !== null && <>From {dollars(fromPrice)} · </>}up to {capacity} players at
               once · we bring our own power and a Game Coach.
             </p>
-            {/* Proof strip: owner-confirmed facts only. A star rating / review count goes here
-                once the client supplies the real Google numbers — never placeholder figures. */}
+            {/* Proof strip. "4.9/5 rating" and "500+ events hosted" are the client's own published
+                figures (old gamezoneevents.ca booking page, Dec 2026) — not labelled "Google"
+                because that page doesn't say so. Update both here if the client gives new numbers. */}
             <ul className="hero-proof">
+              <li className="hero-rating">
+                <Star aria-hidden="true" /> <strong>4.9/5</strong> rating
+              </li>
+              <li>
+                <PartyPopper aria-hidden="true" /> <strong>500+</strong> events hosted
+              </li>
               <li>
                 <Truck aria-hidden="true" /> 24 ft &amp; 40 ft trailers
               </li>
