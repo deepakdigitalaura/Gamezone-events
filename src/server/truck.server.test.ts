@@ -301,7 +301,7 @@ describe("truck holds", () => {
     ).rejects.toThrow(/full payment only/);
   });
 
-  it("Dec 2 brief: no pair discount, no free 3 h upgrade, VR priced by length", async () => {
+  it("Dec 23 (Ismail rules): no pair discount; 3 h includes one of VR/Soccer/Basketball; bundles", async () => {
     const both = ["addon-soccer-dart", "addon-basketball"];
     const [a] = await hold("truck-pkg-2h", "13:30", {
       lines: [
@@ -311,18 +311,21 @@ describe("truck holds", () => {
     });
     expect(a.booking).toMatchObject({ subtotal: 575 + 298, discount: 0 });
 
-    const vr = { lines: [{ listingId: "addon-vr", qty: 1 }] };
+    // 3 h: first pick free, a second eligible pick at $149.
     const [b] = await hold("truck-pkg-3h", "16:30", {
-      lines: [{ listingId: "truck-pkg-3h", qty: 1 }, ...vr.lines],
+      upgrades: ["addon-vr", "addon-soccer-dart"],
     });
-    expect(b.items.find((i) => i.listingId === "addon-vr")).toMatchObject({ lineTotal: 200 });
-    const [c] = await hold("truck-pkg-1-5h", "13:30", {
-      lines: [{ listingId: "truck-pkg-1-5h", qty: 1 }, ...vr.lines],
+    expect(b.booking).toMatchObject({ subtotal: 699 + 149 });
+
+    // Yard Games bundle: 3 x $49 -> $99.
+    const yard = ["addon-cornhole", "addon-connect4", "addon-axe"];
+    const [c] = await hold("truck-pkg-1-5h", "10:30", {
+      lines: [
+        { listingId: "truck-pkg-1-5h", qty: 1 },
+        ...yard.map((listingId) => ({ listingId, qty: 1 })),
+      ],
     });
-    expect(c.items.find((i) => i.listingId === "addon-vr")).toMatchObject({ lineTotal: 150 });
-    await expect(hold("truck-pkg-3h", "10:30", { upgrades: ["addon-vr"] })).rejects.toThrow(
-      "Party upgrades aren't offered",
-    );
+    expect(c.booking.subtotal - c.booking.discount).toBe(499 + 99);
   });
 
   it("an inflatable already out at that time can't be booked twice", async () => {

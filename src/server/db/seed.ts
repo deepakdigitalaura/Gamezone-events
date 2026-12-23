@@ -60,57 +60,76 @@ export const TRUCK_PACKAGES = [
   },
 ];
 /** `resource` = what it reserves (null = nothing to run out of); `extraMinutes` lengthens the event. */
+// Dec 23 2026 (user-approved): Ismail v2.8.1 extras (lib/defaults.js addons), verbatim.
+// The extra gaming hour stays as an add-on at his +$175/h rate.
 export const TRUCK_ADDONS = [
   {
     id: "addon-players",
     name: "Additional Gaming Hour",
     desc: "One more hour of gaming on the same booking.",
-    price: 150,
+    price: 175,
     resource: null,
     extraMinutes: 60,
   },
   {
-    id: "addon-vr",
-    desc: "Meta Quest VR station run by your Game Coach.",
-    name: "VR Experience (1 Headset)",
-    price: 150,
-    resource: "vr-headsets",
-  },
-  {
-    id: "addon-vr-extra",
-    desc: "Requires the VR Experience.",
-    name: "Additional VR Headset",
-    price: 75,
-    resource: "vr-headsets",
-  },
-  {
     id: "addon-soccer-dart",
-    desc: "Giant inflatable soccer dartboard.",
-    name: "Soccer Dart Inflatable",
+    name: "Soccer Dart",
     price: 149,
     resource: "soccer-dart",
+    desc: "An active soccer target challenge. Needs a flat, open outdoor area.",
   },
   {
     id: "addon-basketball",
-    desc: "Inflatable hoops shoot-out.",
-    name: "Basketball Inflatable",
+    name: "Basketball inflatable",
     price: 149,
     resource: "basketball",
+    desc: "An inflatable basketball shoot-out. Needs a flat, open outdoor area.",
   },
   {
-    id: "addon-driveway",
-    desc: "Outdoor games for kids waiting their turn.",
-    name: "Driveway Games",
-    price: 79,
-    resource: "driveway-games",
+    id: "addon-vr",
+    name: "VR headset",
+    price: 149,
+    resource: "vr-headsets",
+    desc: "A VR session with one headset. Suitability and supervision apply.",
+  },
+  {
+    id: "addon-karaoke",
+    name: "Karaoke",
+    price: 99,
+    resource: "karaoke",
+    desc: "A karaoke system with microphones.",
+  },
+  {
+    id: "addon-cornhole",
+    name: "Cornhole",
+    price: 49,
+    resource: "cornhole",
+    desc: "A cornhole set for guests between games.",
+  },
+  {
+    id: "addon-connect4",
+    name: "Giant Connect 4",
+    price: 49,
+    resource: "connect4",
+    desc: "An oversized Connect 4 for all ages.",
+  },
+  {
+    id: "addon-axe",
+    name: "Foam axe throwing",
+    price: 49,
+    resource: "foam-axe",
+    desc: "A foam axe-throwing target.",
   },
 ];
-// PLACEHOLDER quantities until the client confirms how many of each they own.
-const ADDON_RESOURCES = [
-  { id: "vr-headsets", name: "VR headsets", quantity: 2 },
+// His stock: one of each.
+export const ADDON_RESOURCES = [
+  { id: "vr-headsets", name: "VR headsets", quantity: 1 },
   { id: "soccer-dart", name: "Soccer Dart inflatable", quantity: 1 },
   { id: "basketball", name: "Basketball inflatable", quantity: 1 },
-  { id: "driveway-games", name: "Driveway games kit", quantity: 1 },
+  { id: "karaoke", name: "Karaoke system", quantity: 1 },
+  { id: "cornhole", name: "Cornhole set", quantity: 1 },
+  { id: "connect4", name: "Giant Connect 4", quantity: 1 },
+  { id: "foam-axe", name: "Foam axe throwing target", quantity: 1 },
 ];
 export const TRUCK_SETTINGS: TruckSettings = {
   startSlots: ["10:30", "11:00", "13:30", "14:00", "16:30", "17:00", "19:30", "20:00"],
@@ -121,15 +140,26 @@ export const TRUCK_SETTINGS: TruckSettings = {
   deposit: 0.5,
   // Dec 14 2026 client instruction: both trucks, up to the seating upgrade is assessed.
   playerCapacity: 24,
-  // Dec 2 2026 brief §2: no free 3 h upgrade, no automatic bundles (both inflatables = $298),
-  // VR $150 up to 2 h and $200 for 3 h.
+  // Dec 23 2026: his rules — 3 h includes one of VR / Soccer Dart / Basketball, two bundles.
   addons: {
-    upgradeHours: 0,
-    upgradeKeys: [],
-    upgradePrices: [],
-    requires: { "addon-vr-extra": "addon-vr" },
-    bundles: [],
-    lengthPrices: { "addon-vr": [{ hours: 3, price: 200 }] },
+    upgradeHours: 3,
+    upgradeKeys: ["addon-vr", "addon-soccer-dart", "addon-basketball"],
+    upgradePrices: [0, 149, 149],
+    requires: {},
+    bundles: [
+      { label: "Yard Games", items: ["addon-cornhole", "addon-connect4", "addon-axe"], price: 99 },
+      {
+        label: "Complete",
+        items: [
+          "addon-soccer-dart",
+          "addon-basketball",
+          "addon-cornhole",
+          "addon-connect4",
+          "addon-axe",
+        ],
+        price: 348,
+      },
+    ],
   },
 };
 
