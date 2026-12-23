@@ -640,3 +640,5 @@ body.gz button.field{display:flex;flex-direction:row;justify-content:flex-start;
 body.gz button.field>svg:last-child:not(:first-child){margin-left:auto}
 body.gz button.field:hover{border-color:rgba(255,255,255,.3)}
 body.gz button.field:focus-visible{outline:0;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(27,120,251,.25)}
+/* his sticky header is z-index 60; Radix popovers/selects (inline z-index 50) must open above it */
+body.gz [data-radix-popper-content-wrapper]{z-index:70!important}
