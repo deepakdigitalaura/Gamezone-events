@@ -10,6 +10,7 @@ import { format, parseISO } from "date-fns";
 import { Check, Clock, Gift, Lock, Phone, Sparkles, Star } from "lucide-react";
 import { AddressInput } from "@/components/site/AddressInput";
 import { DateField } from "@/components/site/DateField";
+import { dollars, PKG_COPY } from "@/components/site/iz";
 import { meta } from "@/components/site/PageHero";
 import { money } from "@/lib/pricing";
 import {
@@ -624,7 +625,7 @@ function Shell({
   title?: string;
 }) {
   return (
-    <div className="wrap bk">
+    <div className="wrap bk" style={{ paddingBottom: 120 }}>
       <h1 className="bk-title">{title}</h1>
       {staff && (
         <p className="woocommerce-info">
@@ -776,6 +777,7 @@ function PackageStep({
       <div className="pkgs" style={{ marginTop: 20 }} role="radiogroup" aria-label="Packages">
         {packages.map((p) => {
           const on = p.id === picked;
+          const c = PKG_COPY[p.minutes];
           return (
             <button
               key={p.id}
@@ -783,40 +785,35 @@ function PackageStep({
               role="radio"
               aria-checked={on}
               onClick={() => pick(p)}
-              className={`pkg${on ? " pop" : ""}`}
-              style={{ textAlign: "left", cursor: "pointer" }}
+              className={`pkg${c?.rec ? " rec" : ""}`}
+              style={{
+                textAlign: "left",
+                cursor: "pointer",
+                ...(on && { borderColor: "var(--lime)", boxShadow: "0 0 0 1px var(--lime)" }),
+              }}
             >
-              {/* Dec 14 design §05: only the supported "recommended" label on trailer packages. */}
-              {(title ? p.label : p.minutes === 120 ? "Recommended for birthdays" : null) && (
-                <span className="popflag">{title ? p.label : "Recommended for birthdays"}</span>
-              )}
-              {on && (
-                <Check
-                  className="h-5 w-5"
-                  aria-hidden
-                  style={{ position: "absolute", right: 16, top: 16, color: "var(--lime)" }}
-                />
-              )}
-              <p className="amt">{hours(p.minutes)}</p>
-              {!title && (
-                <p className="beforetax" style={{ margin: "4px 0 8px" }}>
-                  <b style={{ color: "var(--lime)", fontSize: "1.25rem" }}>{money(p.price)}</b>{" "}
-                  before travel &amp; HST
-                </p>
-              )}
-              <p className="tag">{p.blurb}</p>
-              {p.perks.length > 0 && (
-                <ul>
-                  {p.perks.map((perk) => (
-                    <li key={perk}>{perk}</li>
-                  ))}
-                </ul>
-              )}
-              {!title && p.minutes / 60 === rules.upgradeHours && (
-                <p className="beforetax" style={{ marginTop: "auto" }}>
-                  <Gift className="inline h-4 w-4" aria-hidden /> Includes 1 free party upgrade
-                </p>
-              )}
+              <div className="pkg-top">
+                <h3>{title ? hours(p.minutes) : `${p.minutes / 60} hours`}</h3>
+                {(title ? p.label : c?.rec) && (
+                  <span className="rec-flag">{title ? p.label : "Recommended"}</span>
+                )}
+              </div>
+              {!title && <p className="pkg-price">{dollars(p.price)}</p>}
+              <p className="pkg-tag">{(!title && c?.tag) || p.blurb}</p>
+              <ul className="ticks">
+                {((!title && c?.features) || p.perks).map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+              <span className={`btn ${on ? "btn-lime" : "btn-ghost"}`}>
+                {on ? (
+                  <>
+                    <Check className="h-4 w-4" aria-hidden /> Selected
+                  </>
+                ) : (
+                  "Choose Package"
+                )}
+              </span>
             </button>
           );
         })}
@@ -1134,8 +1131,12 @@ function AddonStep(p: {
                         )
                       : p.setAddons([...new Set([...addons, ...b.items])])
                   }
-                  className={`gzb-panel${applied || on ? " sel" : ""}`}
-                  style={{ padding: 18, textAlign: "left" }}
+                  className="bundle"
+                  style={{
+                    textAlign: "left",
+                    width: "100%",
+                    ...((applied || on) && { borderColor: "var(--lime)" }),
+                  }}
                 >
                   <p className="font-bold">{b.label}</p>
                   <p className="text-xs text-muted-foreground">

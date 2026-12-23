@@ -36,5 +36,8 @@ fs.appendFileSync(
 :where(body.gz) :where(.btn){border-radius:0}
 :where(body.gz) :where(.btn:hover){transform:none}
 :where(body.gz) :where(.field){width:auto;border:0;border-radius:0;background:none;padding:0;color:inherit;font-size:inherit}
+/* his glass-panel rule (position:relative) comes after .bk-summary's sticky/fixed and cancels it */
+body.gz .bk-summary{position:sticky}
+@media (max-width:980px){body.gz .bk-summary{position:fixed}}
 `,
 );

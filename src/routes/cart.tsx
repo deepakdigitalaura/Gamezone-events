@@ -8,7 +8,7 @@ import { OrderSummary } from "@/components/site/OrderSummary";
 import { ProductCard } from "@/components/site/ProductCard";
 import { meta } from "@/components/site/PageHero";
 
-// Layout, classes and copy follow the client's approved redesign (.cartlayout/.cartrow in
+// Layout, classes and copy follow the client's approved redesign (.bk-layout/.cartrow in
 // src/styles/gamezone.css). No design reference page exists for the cart — the client's
 // WooCommerce cart is still "coming soon" — so this is hand-built from the same system.
 
@@ -30,7 +30,7 @@ function Cart() {
           <p>One cart, one checkout — gaming trucks and rentals delivered together.</p>
         </div>
 
-        <div className="cartlayout">
+        <div className="bk-layout">
           <div>
             {lines.length === 0 && (
               <div className="empty">

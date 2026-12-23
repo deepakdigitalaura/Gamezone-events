@@ -28,8 +28,8 @@ interface Saved {
   payPending?: boolean;
 }
 
-// Classes follow the client's approved redesign (src/styles/gamezone.css): .gzb-thanks for the
-// confirmation banner, .summary/.srow for the totals.
+// Classes follow the client's approved redesign (src/styles/gamezone.css): .panel for the
+// confirmation banner, .panel/.srow for the totals.
 function Confirmation() {
   const [b, setB] = useState<Saved | null>(null);
   useEffect(() => {
@@ -57,7 +57,7 @@ function Confirmation() {
   return (
     <section className="sec">
       <div className="wrap" style={{ maxWidth: 760 }}>
-        <div className="gzb-thanks">
+        <div className="panel" style={{ textAlign: "center" }}>
           <PartyPopper size={44} style={{ color: "var(--lime)" }} aria-hidden />
           <h2>Request received, {b.name.split(" ")[0]}!</h2>
           <p>
@@ -74,7 +74,7 @@ function Confirmation() {
             .
           </p>
         </div>
-        <div className="gzb-panel">
+        <div className="panel">
           <p className="meta">
             {format(parseISO(b.event.date), "MMM d, yyyy")} · {b.event.startTime} · {b.event.city}
           </p>

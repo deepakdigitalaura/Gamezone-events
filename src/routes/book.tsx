@@ -186,25 +186,30 @@ function Book() {
   return (
     <section className="sec" style={{ paddingBottom: 140 }}>
       <div className="wrap">
-        <div className="wizsteps">
+        <ol
+          className="bk-steps"
+          aria-label="Booking progress"
+          style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}
+        >
           {steps.map((s, i) => (
-            <span
+            <li
               key={s}
-              className={i < step ? "done" : i === step ? "on" : undefined}
+              aria-current={i === step ? "step" : undefined}
+              className={i < step ? "done" : undefined}
               onClick={() => i < step && setStep(i)}
               role={i < step ? "button" : undefined}
               tabIndex={i < step ? 0 : undefined}
               onKeyDown={(e) => i < step && e.key === "Enter" && setStep(i)}
               style={i < step ? { cursor: "pointer" } : undefined}
             >
-              {i + 1}. {s}
-            </span>
+              <span>{i + 1}</span> {s}
+            </li>
           ))}
-        </div>
-        <div className="cartlayout">
-          <div>
+        </ol>
+        <div className="bk-layout">
+          <div className="bk-main">
             {step === 0 && (
-              <section className="gzb-panel">
+              <section className="panel">
                 <h1 style={{ fontSize: "clamp(1.5rem,3vw,2rem)", marginBottom: 20 }}>
                   Tell us about your event
                 </h1>
@@ -356,7 +361,7 @@ function Book() {
               </section>
             )}
             {step === 2 && (
-              <section className="gzb-panel">
+              <section className="panel">
                 <h1 style={{ fontSize: "clamp(1.5rem,3vw,2rem)", marginBottom: 20 }}>
                   Review &amp; pay
                 </h1>
@@ -441,7 +446,7 @@ function Book() {
                 </div>
               </section>
             )}
-            <div className="gzb-actions" style={{ marginTop: 24 }}>
+            <div className="bk-nav">
               <button
                 onClick={() => setStep(Math.max(0, step - 1))}
                 disabled={step === 0}
@@ -478,23 +483,6 @@ function Book() {
           <OrderSummary />
         </div>
       </div>
-      {/* Mobile keeps the sticky total bar the booking flow already used. */}
-      <div className="gzb-mobilebar">
-        {step > 0 && (
-          <button onClick={() => setStep(step - 1)} className="btn btn-ghost btn-sm">
-            Back
-          </button>
-        )}
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <p className="meta" style={{ margin: 0 }}>
-            {lines.length} items
-          </p>
-          <b>{money(totals.total)}</b>
-        </div>
-        <button onClick={next} disabled={sending} className="btn btn-lime btn-sm">
-          {step === 2 ? (sending ? "Sending…" : "Request") : "Continue"}
-        </button>
-      </div>
     </section>
   );
 }
@@ -517,7 +505,7 @@ function Alternatives({
       minute: "2-digit",
     });
   return (
-    <div className="gzb-panel" style={{ marginTop: 18 }}>
+    <div className="panel" style={{ marginTop: 18 }}>
       {offers.length > 0 && (
         <>
           <b>These would work:</b>

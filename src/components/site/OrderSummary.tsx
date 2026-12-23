@@ -11,7 +11,7 @@ export function OrderSummary({ cta }: { cta?: React.ReactNode }) {
   const { lines, totals, remove, event, add, deliveryQuoted } = useCart();
   const suggestions = useSuggestions(2);
   return (
-    <aside className="summary">
+    <aside className="panel">
       <h3>Order summary</h3>
       {event.date && (
         <p className="meta" style={{ marginTop: "-10px", marginBottom: "16px" }}>

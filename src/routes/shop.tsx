@@ -76,7 +76,7 @@ function Shop() {
       />
       <section className="sec" style={{ paddingTop: 20 }}>
         <div className="wrap">
-          <div className="cartlayout">
+          <div className="bk-layout">
             <div>
               <p className="woocommerce-info" style={{ marginBottom: 20 }}>
                 Sample products and prices. Looking for rentals?{" "}
@@ -163,7 +163,7 @@ function Shop() {
 
             <aside>
               {result?.ok ? (
-                <div className="summary" role="status">
+                <div className="panel" role="status">
                   {result.orders.map((o) =>
                     o.status === "quote_requested" ? (
                       <div key={o.id}>
@@ -197,7 +197,7 @@ function Shop() {
                   )}
                 </div>
               ) : (
-                <form className="summary" onSubmit={submit}>
+                <form className="panel" onSubmit={submit}>
                   <h3>Your order</h3>
                   {chosen.length === 0 ? (
                     <p className="meta">Add a product to start.</p>

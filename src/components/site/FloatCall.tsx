@@ -17,6 +17,8 @@ export function FloatCall() {
         : rentals
           ? { to: "/inquiry", label: "Get a Quote" }
           : { to: "/booking-gaming-trailer", label: "Book a Gaming Trailer" };
+  // His booking layout has no quick-contact bar; ours would cover the .bk-summary bottom bar.
+  if (/^\/(booking-gaming-trailer|book)(\/|$)/.test(path)) return null;
   return (
     <>
       <nav className="mbar" aria-label="Quick actions">
@@ -26,7 +28,13 @@ export function FloatCall() {
         <a className="mbar-ic" href="tel:+14377756910" aria-label="Call (437) 775-6910">
           <CallIcon />
         </a>
-        <a className="mbar-ic wa" href={WA_URL} target="_blank" rel="noopener" aria-label="WhatsApp us">
+        <a
+          className="mbar-ic wa"
+          href={WA_URL}
+          target="_blank"
+          rel="noopener"
+          aria-label="WhatsApp us"
+        >
           <WaIcon />
         </a>
       </nav>

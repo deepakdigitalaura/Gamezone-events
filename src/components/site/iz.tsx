@@ -42,7 +42,7 @@ export function Crumbs({ list }: { list: [string, string][] }) {
 export type Pkg = { id: string; name: string; minutes: number; price: number; perks: string[] };
 
 /** His card copy per duration; the price and name always come from our live package rows. */
-const PKG_COPY: Record<number, { tag: string; features: string[]; rec?: true }> = {
+export const PKG_COPY: Record<number, { tag: string; features: string[]; rec?: true }> = {
   90: {
     tag: "A shorter gaming celebration.",
     features: [

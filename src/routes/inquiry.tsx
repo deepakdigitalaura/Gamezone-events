@@ -80,7 +80,7 @@ function Inquiry() {
       <section className="sec" style={{ paddingTop: 10 }}>
         <div className="wrap">
           {sent ? (
-            <div className="gzb-thanks">
+            <div className="panel" style={{ textAlign: "center" }}>
               <h2>Thanks, {f.name}!</h2>
               <p>
                 Thanks for reaching out! We&apos;ve received your enquiry for {subjectName} and will
@@ -94,7 +94,7 @@ function Inquiry() {
             </div>
           ) : (
             <form
-              className="gzb-panel"
+              className="panel"
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (!f.name || !/^\S+@\S+\.\S+$/.test(f.email)) {
