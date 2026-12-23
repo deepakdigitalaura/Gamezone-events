@@ -3,6 +3,7 @@
 // `staff: true` is never trusted: it runs through asStaff, which checks the session server-side.
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { asStaff, NotStaff } from "@/server/auth.server";
 import {
@@ -20,7 +21,7 @@ import { dispatchDue } from "@/server/outbox.server";
 import { withDb } from "@/server/db/client.server";
 import { siteOrigin } from "@/server/origin.server";
 import { checkoutForBooking, stripeEnabled } from "@/server/stripe.server";
-import { resources } from "@/server/db/schema";
+import { dispatchProfiles, resources } from "@/server/db/schema";
 import { holdDeps, holdError } from "@/server/hold-deps.server";
 import {
   addonRulesInput,
@@ -196,6 +197,21 @@ export const saveAvailabilityQuote = createServerFn({ method: "POST" })
       return fail(e);
     }
   });
+
+/** /locations: the yard's fixed city travel fees + the rule for unlisted addresses (display only;
+ * checkout recomputes the fee for the real address). */
+export const getTravelZones = createServerFn({ method: "GET" }).handler(() =>
+  withDb(async (db) => {
+    const [p] = await db.select().from(dispatchProfiles).where(eq(dispatchProfiles.id, "gze-yard"));
+    return {
+      flatByCity: p?.flatByCity ?? {},
+      perKm: p?.perKm ?? 2.5,
+      minimumFee: p?.minimumFee ?? 75,
+      longTripFee: p?.longTripFee ?? 250,
+      longTripMinHours: p?.longTripMinHours ?? 2,
+    };
+  }),
+);
 
 /** The /contact form; shows up in Admin → Leads as "contact message". */
 export const saveContactMessage = createServerFn({ method: "POST" })

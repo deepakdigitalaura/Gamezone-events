@@ -38,5 +38,7 @@ export const REDIRECTS: Record<string, string> = {
 const strip = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
 
 export function redirectFor(pathname: string): string | undefined {
-  return REDIRECTS[strip(pathname.toLowerCase())];
+  const p = strip(pathname.toLowerCase());
+  // Ismail's /service-areas/:city -> our root-level city page.
+  return REDIRECTS[p] ?? (p.startsWith("/service-areas/") ? p.slice(14) : undefined);
 }

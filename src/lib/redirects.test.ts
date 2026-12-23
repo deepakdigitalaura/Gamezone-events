@@ -27,6 +27,7 @@ describe("old-site redirects", () => {
   it("normalizes trailing slash and case", () => {
     expect(redirectFor("/Terms-Conditions/")).toBe("/terms");
     expect(redirectFor("/terms")).toBeUndefined();
+    expect(redirectFor("/service-areas/oakville/")).toBe("/oakville");
   });
 
   it("every redirect lands on a real page", () => {
