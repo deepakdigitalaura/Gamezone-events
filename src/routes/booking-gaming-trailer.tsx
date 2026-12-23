@@ -47,6 +47,7 @@ type Search = {
   product?: string;
   date?: string;
   city?: string;
+  occasion?: string;
 };
 
 export const Route = createFileRoute("/booking-gaming-trailer")({
@@ -61,6 +62,9 @@ export const Route = createFileRoute("/booking-gaming-trailer")({
       : {}),
     ...(typeof s["city"] === "string" && s["city"].trim()
       ? { city: s["city"].trim().slice(0, 80) }
+      : {}),
+    ...(typeof s["occasion"] === "string" && s["occasion"]
+      ? { occasion: s["occasion"].slice(0, 40) }
       : {}),
   }),
   head: () =>
@@ -115,6 +119,7 @@ function TruckCheckout() {
     product: productId,
     date: dateParam,
     city: cityParam,
+    occasion: occasionParam,
   } = Route.useSearch();
   const navigate = useNavigate();
   const [cat, setCat] = useState<Catalog | null>(null);
@@ -144,7 +149,12 @@ function TruckCheckout() {
   const [upgrades, setUpgrades] = useState<string[]>([]);
   const [removedNote, setRemovedNote] = useState("");
   const [place, setPlace] = useState({ address: "", city: cityParam ?? "", notes: "" });
-  const [event, setEvent] = useState({ type: "Birthday", attendees: "", players: "", ages: "" });
+  const [event, setEvent] = useState({
+    type: EVENT_TYPES.some(([v]) => v === occasionParam) ? occasionParam! : "Birthday",
+    attendees: "",
+    players: "",
+    ages: "",
+  });
   const [venue, setVenue] = useState({
     postal: "",
     unit: "",

@@ -2,8 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import izRentals from "@/data/iz-rentals.json";
 import { useCatalog } from "@/lib/use-catalog";
-import { useCart } from "@/lib/cart";
-import { AvailabilityModal } from "@/components/site/AvailabilityModal";
 import { getTruckCatalog } from "@/lib/truck.functions";
 import {
   Bento,
@@ -42,9 +40,9 @@ export const Route = createFileRoute("/")({
 
 // His availability-card event types, mapped to our lead/event values.
 const OCCASIONS = [
-  { label: "Private Party", value: "birthday-party" },
-  { label: "Corporate", value: "corporate" },
-  { label: "Schools & Camps", value: "school-fundraiser" },
+  { label: "Private Party", value: "Birthday" },
+  { label: "Corporate", value: "Corporate event" },
+  { label: "Schools & Camps", value: "School event" },
 ];
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -93,20 +91,7 @@ function Index() {
     return [pick(1), pick(2)];
   }, [listings]);
 
-  const { setEvent } = useCart();
-  const [open, setOpen] = useState(false);
   const today = new Date().toISOString().slice(0, 10);
-
-  function check(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    setEvent({
-      date: String(f.get("date") ?? ""),
-      address: String(f.get("city") ?? ""),
-      eventType: String(f.get("occasion") ?? ""),
-    });
-    setOpen(true);
-  }
 
   return (
     <>
@@ -134,7 +119,13 @@ function Index() {
             </div>
             <p className="hero-price">From {dollars(fromPrice)} before travel and HST</p>
           </div>
-          <form className="avail" onSubmit={check} aria-labelledby="avail-h">
+          {/* His flow: plain GET to the booking page (?occasion&date&hours&city), no popup. */}
+          <form
+            className="avail"
+            action="/booking-gaming-trailer"
+            method="get"
+            aria-labelledby="avail-h"
+          >
             <h2 id="avail-h">Find your gaming party</h2>
             <div className="avail-grid">
               <div className="field full">
@@ -179,7 +170,6 @@ function Index() {
             <p className="fine">Travel and your complete total are shown before payment.</p>
           </form>
         </div>
-        <AvailabilityModal open={open} onOpenChange={setOpen} />
       </section>
 
       <section className="benefits fx-edge" aria-label="What every booking includes">
