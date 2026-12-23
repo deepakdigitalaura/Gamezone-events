@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { contentHead } from "@/components/site/ContentPage";
-import { PageHero } from "@/components/site/PageHero";
+import { Crumbs } from "@/components/site/iz";
 import { getContent, listContent } from "@/lib/content.functions";
 
 export const Route = createFileRoute("/blog/")({
@@ -12,50 +12,65 @@ export const Route = createFileRoute("/blog/")({
   component: Blog,
 });
 
+// Ismail v2.8.1 blogIndex(), filled with our migrated posts (their URLs keep their SEO).
 function Blog() {
-  const { page, posts } = Route.useLoaderData();
+  const { posts } = Route.useLoaderData();
   return (
     <>
-      <PageHero eyebrow="Blog" title={page?.h1 ?? "Blog"} intro={page?.description} />
-      <section className="sec" style={{ paddingTop: 10 }}>
+      <section className="page-hero">
         <div className="wrap">
-          <div className="gzgrid">
-            {posts.map((p) => (
-              // Same .card shell as the product cards, with the whole card clickable.
-              <article key={p.path} className="card" style={{ position: "relative" }}>
-                {p.image && (
-                  <div className="cimg">
-                    <img src={p.image.src} alt={p.image.alt} loading="lazy" />
-                  </div>
-                )}
-                <div className="b">
-                  {p.eyebrow && <p className="eyebrow">{p.eyebrow}</p>}
-                  <h3>
-                    {/* stretched link: the whole card is clickable, one tab stop */}
-                    <Link to="/blog/$slug" params={{ slug: p.path.slice(6) }} className="is-link">
-                      {p.h1}
-                      <span style={{ position: "absolute", inset: 0 }} aria-hidden="true" />
+          <Crumbs
+            list={[
+              ["/", "Home"],
+              ["", "Blog"],
+            ]}
+          />
+          <h1>Ideas for a better event</h1>
+        </div>
+      </section>
+      <section className="sec">
+        <div className="wrap">
+          {posts.length ? (
+            <div className="pgrid">
+              {posts.map((p) => {
+                const slug = p.path.slice(6);
+                return (
+                  <article key={p.path} className="pcard">
+                    <Link className="pcard-img fit-cover" to="/blog/$slug" params={{ slug }}>
+                      <img
+                        src={p.image?.src ?? "/iz/photo-group-sm.webp"}
+                        alt=""
+                        loading="lazy"
+                        width={480}
+                        height={320}
+                      />
                     </Link>
-                  </h3>
-                  <div className="meta">{p.description}</div>
-                  <div className="meta" style={{ marginTop: 10 }}>
-                    {p.date && <time dateTime={p.date}>{monthYear(p.date)}</time>}
-                    {p.date && p.readMin && " · "}
-                    {p.readMin && `${p.readMin} min read`}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                    <div className="pcard-b">
+                      {p.date && <p className="pcard-cat">{longDate(p.date)}</p>}
+                      <h3>
+                        <Link to="/blog/$slug" params={{ slug }}>
+                          {p.h1}
+                        </Link>
+                      </h3>
+                      <p className="muted">{p.description}</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="empty-state">No posts yet.</p>
+          )}
         </div>
       </section>
     </>
   );
 }
 
-const monthYear = (iso: string) =>
+const longDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-CA", {
     month: "long",
+    day: "numeric",
     year: "numeric",
     timeZone: "America/Toronto",
   });
