@@ -290,7 +290,8 @@ export async function slotAvailability(
     ? slotTimes(s, q.date, listing.id, minutes)
     : gridTimes({ ...(hoursOf(listing) ?? s.hours ?? DAY_HOURS), step: 30 }, minutes);
   if (!times.length) return [];
-  const len = minutes * MIN;
+  // Trailers with extra gaming hours: check the whole booking, not just the package.
+  const len = (trailer ? Math.max(minutes, q.minutes ?? 0) : minutes) * MIN;
   const starts = times.map((t) => torontoTime(q.date, t));
   const { comps, res, membersOf } = await resourcesOf(db, [listing.id]);
   const active = res.filter((r) => r.active);

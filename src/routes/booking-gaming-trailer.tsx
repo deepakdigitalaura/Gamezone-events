@@ -69,32 +69,32 @@ export const Route = createFileRoute("/booking-gaming-trailer")({
   component: TruckCheckout,
 });
 
-// Dec 14 handoff §3: prices and options first; contact details come just before review.
-const STEPS = [
-  "Package",
-  "Address",
-  "Date",
-  "Time",
-  "Add-ons",
-  "More Rentals",
-  "Contact",
-  "Review",
-];
+// Ismail's v2.8.1 order: contact + event + time first, then extras, venue, review.
+const STEPS = ["Event", "Add-ons", "More Rentals", "Venue", "Review"];
 
 type Catalog = Extract<Awaited<ReturnType<typeof getTruckCatalog>>, { ok: true }>;
 type Pkg = Catalog["packages"][number];
 type Slot = Extract<Awaited<ReturnType<typeof getTruckSlots>>, { ok: true }>["slots"][number];
 
-const PKG_STEP = 0;
+const EVENT_STEP = 0;
 /** Extra-time add-ons start from the 3-hour package (owner rule, Dec 14 2026). */
 const EXTRA_TIME_FROM_MINUTES = 180;
-const ADDRESS_STEP = 1;
-const DATE_STEP = 2;
-const TIME_STEP = 3;
-const ADDON_STEP = 4;
-const PARTNER_STEP = 5;
-const CONTACT_STEP = 6;
-const REVIEW_STEP = 7;
+const ADDON_STEP = 1;
+const PARTNER_STEP = 2;
+const VENUE_STEP = 3;
+const REVIEW_STEP = 4;
+/** "Need more time?": the 3-hour package plus up to this many extra hours (his max 8 h). */
+const MAX_EXTRA_HOURS = 5;
+/** His event types: value saved on the lead, label shown. */
+const EVENT_TYPES = [
+  ["Birthday", "Private party"],
+  ["Family celebration", "Family celebration"],
+  ["Graduation", "Graduation"],
+  ["Corporate event", "Corporate"],
+  ["School event", "School"],
+  ["Summer camp", "Camp"],
+] as const;
+const GROUP_TYPES: string[] = ["Corporate event", "School event", "Summer camp"];
 /** Lengths offered for a product that has none of its own (hours). */
 const PRODUCT_HOURS = [2, 3, 4, 5, 6, 8];
 const network = { ok: false as const, error: "Network problem. Please try again." };
@@ -142,6 +142,19 @@ function TruckCheckout() {
   const [upgrades, setUpgrades] = useState<string[]>([]);
   const [removedNote, setRemovedNote] = useState("");
   const [place, setPlace] = useState({ address: "", city: cityParam ?? "", notes: "" });
+  const [event, setEvent] = useState({ type: "Birthday", attendees: "", players: "", ages: "" });
+  const [venue, setVenue] = useState({
+    postal: "",
+    unit: "",
+    parking: "",
+    generator: "",
+    games: "",
+    onsite: "",
+  });
+  /** Extra gaming hours on the 3-hour package ("Need more time?"). */
+  const [extraHours, setExtraHours] = useState(0);
+  /** Step 1 shows start times once its contact/event part is saved. */
+  const [timesShown, setTimesShown] = useState(false);
   /** The live review hold, so "Back" can release it. */
   const holdRef = useRef<string | undefined>(undefined);
 
@@ -191,10 +204,10 @@ function TruckCheckout() {
       return null;
     }
   }, [pkg, rules, addons, upgrades, prices]);
-  const extraMinutes = addons.reduce(
-    (s, id) => s + (cat?.addons.find((a) => a.id === id)?.extraMinutes ?? 0),
-    0,
-  );
+  const hourAddon = cat?.addons.find((a) => a.extraMinutes > 0);
+  const extraMinutes =
+    addons.reduce((s, id) => s + (cat?.addons.find((a) => a.id === id)?.extraMinutes ?? 0), 0) +
+    extraHours * (hourAddon?.extraMinutes ?? 0);
 
   // Changing package keeps the add-ons that still fit and says which were dropped.
   const pickPackage = (p: Pkg) => {
@@ -239,6 +252,12 @@ function TruckCheckout() {
             city: place.city || contact.city,
             address: place.address,
             notes: place.notes,
+            eventType: event.type,
+            attendees: event.attendees,
+            players: event.players,
+            ages: event.ages,
+            extraHours,
+            ...venue,
           },
         },
       }).catch(() => undefined);
@@ -257,13 +276,19 @@ function TruckCheckout() {
 
   const next = async () => {
     setErr("");
-    if (step === CONTACT_STEP) {
-      if (!contact.name.trim()) return setErr("First name is required.");
+    if (step === EVENT_STEP) {
+      if (!contact.name.trim()) return setErr("Full name is required.");
       if (!staff && contact.phone.replace(/\D/g, "").length < 10)
         return setErr("Please enter a 10-digit phone number.");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim()))
         return setErr("Please enter a valid email address.");
-      if (!contact.city.trim()) return setErr("City is required.");
+      if (!date) return setErr("Please pick your event date.");
+      if (!staff) {
+        const closed = dateClosed(opts, date, torontoParts(new Date()).date);
+        if (closed) return setErr(`${closed}. Please pick another date.`);
+      }
+      if (!contact.city.trim()) return setErr("City or postal code is required.");
+      if (!pkg) return setErr("Please choose your gaming time.");
       if (!staff && !leadId) {
         const r = await saveTruckLead({ data: contact }).catch(() => network);
         // Carry the event and items already picked onto the new lead.
@@ -273,21 +298,20 @@ function TruckCheckout() {
         }
         // A lead that fails to save never stops the booking.
       }
+      if (!timesShown) {
+        setTimesShown(true);
+        track("event");
+        return;
+      }
+      if (!time) return setErr("Please pick a start time.");
+      if (!place.city) setPlace((p) => ({ ...p, city: contact.city.trim() }));
     }
-    if (step === PKG_STEP && !pkg)
-      return setErr(product ? "Please choose a length." : "Please choose a package.");
-    if (step === ADDRESS_STEP) {
-      if (!place.address.trim()) return setErr("Party address is required.");
-      if (!place.city.trim()) return setErr("City is required.");
-      if (!contact.city) setContact((c) => ({ ...c, city: place.city.trim() }));
-    }
-    if (step === DATE_STEP && !date) return setErr("Please pick a date on the calendar.");
-    if (step === DATE_STEP && !staff) {
-      const closed = dateClosed(opts, date, torontoParts(new Date()).date);
-      if (closed) return setErr(`${closed}. Please pick another date.`);
-    }
-    if (step === TIME_STEP && !time) return setErr("Please pick a start time.");
     if (step === ADDON_STEP && !preview) return setErr("Please check your add-ons.");
+    if (step === VENUE_STEP) {
+      if (!place.address.trim()) return setErr("Event address is required.");
+      if (!place.city.trim()) return setErr("City is required.");
+      if (!venue.postal.trim()) return setErr("Postal code is required.");
+    }
     // More Rentals has no required fields — skipping it is fine.
     if (step < REVIEW_STEP) go(step + 1);
   };
@@ -336,60 +360,57 @@ function TruckCheckout() {
         go={(i) => i < step && (review ? leaveReview(i) : go(i))}
       />
       <div className="bk-layout">
-        <div className="bk-main">
-          {step === CONTACT_STEP && (
-            <ContactStep contact={contact} set={setContact} staff={staff} />
-          )}
-          {step === PKG_STEP && (
-            <PackageStep
+        <div className={`bk-main${step === EVENT_STEP ? " bk-pane" : ""}`}>
+          {step === EVENT_STEP && (
+            <EventStep
+              contact={contact}
+              setContact={setContact}
+              event={event}
+              setEvent={setEvent}
+              date={date}
+              setDate={(d) => {
+                setDate(d);
+                setTime("");
+              }}
+              minDate={
+                torontoParts(
+                  new Date(
+                    Date.now() +
+                      (staff ? 0 : ((pkg ?? cat.packages[0])?.minNoticeHours ?? 0)) * 3_600_000,
+                  ),
+                ).date
+              }
+              isClosed={(d) => !staff && !!dateClosed(opts, d, torontoParts(new Date()).date)}
               packages={product ? lengths : cat.packages}
+              product={!!product}
               picked={pkgId}
-              pick={product ? (p) => setPkgId(p.id) : pickPackage}
-              rules={rules}
-              note={opts.priceHiddenNote}
-              {...(product && { title: `How long do you need the ${product.name}?` })}
+              pick={(p) => {
+                setExtraHours(0);
+                if (product) setPkgId(p.id);
+                else pickPackage(p);
+              }}
+              extraHours={extraHours}
+              setExtraHours={(n) => {
+                const three = cat.packages.find((p) => p.minutes === EXTRA_TIME_FROM_MINUTES);
+                if (n && three && three.id !== pkgId) pickPackage(three);
+                setExtraHours(n);
+              }}
+              threePrice={cat.packages.find((p) => p.minutes === EXTRA_TIME_FROM_MINUTES)?.price}
+              hourPrice={hourAddon?.price}
             />
           )}
-          {step === DATE_STEP && pkg && (
-            <section className="bk-pane">
-              <h2 className="text-2xl font-bold">When is your party?</h2>
-              <div className="mt-4 max-w-xs">
-                <DateField
-                  value={date}
-                  onChange={(d) => {
-                    setDate(d);
-                    setTime("");
-                  }}
-                  min={
-                    torontoParts(
-                      new Date(Date.now() + (staff ? 0 : pkg.minNoticeHours) * 3_600_000),
-                    ).date
-                  }
-                  {...(!staff && {
-                    isClosed: (d: string) => !!dateClosed(opts, d, torontoParts(new Date()).date),
-                  })}
-                  aria-label="Party date"
-                />
-              </div>
-              {date && <p className="mt-3 text-sm text-muted-foreground">{fmtDate(date)}</p>}
-              <p className="mt-4 text-sm text-muted-foreground">
-                Online booking needs {pkg.minNoticeHours} hours' notice. Sooner than that? Call us
-                at {phone} and we'll check.
-              </p>
-            </section>
-          )}
-          {step === TIME_STEP && pkg && (
+          {step === EVENT_STEP && timesShown && pkg && date && (
             <TimeStep
               pkg={pkg}
               listingId={bookedId!}
-              {...(product && { minutes: pkg.minutes })}
+              minutes={pkg.minutes + extraMinutes}
               date={date}
               staff={staff}
               time={time}
               setTime={setTime}
               popular={product ? null : cat.settings.popularSlot}
               phone={phone}
-              address={`${place.address}, ${place.city}`}
+              address={contact.city}
             />
           )}
           {step === ADDON_STEP && pkg && (
@@ -432,36 +453,8 @@ function TruckCheckout() {
               }
             />
           )}
-          {step === ADDRESS_STEP && (
-            <section className="bk-pane formgrid">
-              <h2 className="text-2xl font-bold sm:col-span-2">Where's the party?</h2>
-              <Field label="Party address" wide>
-                <AddressInput
-                  value={place.address}
-                  onChange={(e) =>
-                    setPlace((p) => ({ ...p, address: e.address, ...(e.city && { city: e.city }) }))
-                  }
-                />
-              </Field>
-              <Field label="City">
-                <input
-                  className="field"
-                  value={place.city}
-                  onChange={(e) => setPlace((p) => ({ ...p, city: e.target.value }))}
-                />
-              </Field>
-              <Field label="Any timing or parking details we should know? (optional)">
-                <input
-                  className="field"
-                  placeholder="Fixed venue end time, restricted parking, difficult access…"
-                  value={place.notes}
-                  onChange={(e) => setPlace((p) => ({ ...p, notes: e.target.value }))}
-                />
-              </Field>
-              <p className="text-sm text-muted-foreground sm:col-span-2">
-                Your travel fee is worked out from this address on the next step, before you book.
-              </p>
-            </section>
+          {step === VENUE_STEP && (
+            <VenueStep place={place} setPlace={setPlace} venue={venue} setVenue={setVenue} />
           )}
           {review && pkg && (
             <ReviewStep
@@ -495,12 +488,19 @@ function TruckCheckout() {
                 ).toISOString(),
                 address: place.address.trim(),
                 city: place.city.trim(),
-                ...(place.notes.trim() && { accessNotes: place.notes.trim() }),
+                ...(venueNotes(place.notes, venue, event) && {
+                  accessNotes: venueNotes(place.notes, venue, event),
+                }),
                 // Every product is confirmed automatically now, so one booking holds them all.
-                lines: [...[bookedId!, ...addons], ...partnerItems].map((listingId) => ({
-                  listingId,
-                  qty: 1,
-                })),
+                lines: [
+                  ...[bookedId!, ...addons, ...partnerItems].map((listingId) => ({
+                    listingId,
+                    qty: 1,
+                  })),
+                  ...(extraHours && hourAddon
+                    ? [{ listingId: hourAddon.id, qty: extraHours }]
+                    : []),
+                ],
                 upgrades,
               }}
               initialCoupon={couponParam ?? ""}
@@ -558,20 +558,34 @@ function TruckCheckout() {
                 </button>
               )}
               <button onClick={next} className="btn btn-lime">
-                {step === CONTACT_STEP ? "Continue to review" : "Next"}
+                {step === EVENT_STEP
+                  ? timesShown
+                    ? "Continue to Extras"
+                    : "See Available Times"
+                  : step === VENUE_STEP
+                    ? "Review Booking"
+                    : step === PARTNER_STEP || hidden.includes(PARTNER_STEP)
+                      ? "Continue to Venue Details"
+                      : "Next"}
               </button>
             </div>
           )}
+          {step === EVENT_STEP && !timesShown && (
+            <p className="fine">
+              This saves your contact and event details so we can help with your booking. Nothing is
+              charged.
+            </p>
+          )}
           {review && (
             <p className="bk-nav">
-              <button onClick={() => leaveReview(CONTACT_STEP)} className="btn btn-ghost">
+              <button onClick={() => leaveReview(VENUE_STEP)} className="btn btn-ghost">
                 Back
               </button>
             </p>
           )}
         </div>
         <aside className={`bk-summary${sumOpen ? " open" : ""}`} aria-label="Your party">
-          <h2 className="sum-title">Your party</h2>
+          <h2 className="sum-title">Estimated total</h2>
           <button
             type="button"
             className="sum-toggle"
@@ -579,14 +593,15 @@ function TruckCheckout() {
             onClick={() => setSumOpen((o) => !o)}
           >
             <span>
-              Step {step + 1 - hidden.filter((h) => h < step).length} of{" "}
-              {STEPS.length - hidden.length}
+              Step {GROUPS.findIndex(([, g]) => (g as readonly number[]).includes(step)) + 1} of{" "}
+              {GROUPS.length}
               <small>View details</small>
             </span>
-            <b>{pkg ? hours(pkg.minutes) : STEPS[step]}</b>
+            <b>{pkg ? hours(pkg.minutes + extraMinutes) : GROUPS[0][0]}</b>
           </button>
           <Summary
             pkg={pkg}
+            minutes={(pkg?.minutes ?? 0) + extraMinutes}
             what={product?.name ?? "gaming trailer"}
             date={date}
             time={time}
@@ -640,9 +655,9 @@ function Shell({
 
 /** Ismail's 4-step bar; our 8 steps are grouped under it. */
 const GROUPS = [
-  ["Event & Time", [PKG_STEP, ADDRESS_STEP, DATE_STEP, TIME_STEP]],
+  ["Event & Contact", [EVENT_STEP]],
   ["Optional Extras", [ADDON_STEP, PARTNER_STEP]],
-  ["Your Details", [CONTACT_STEP]],
+  ["Venue Details", [VENUE_STEP]],
   ["Review & Payment", [REVIEW_STEP]],
 ] as const;
 
@@ -692,134 +707,398 @@ function Field({
   );
 }
 
-function ContactStep({
-  contact,
-  set,
-  staff,
-}: {
-  contact: { name: string; phone: string; email: string; city: string; hp: string };
-  set: (c: typeof contact) => void;
-  staff: boolean;
+type Contact = { name: string; phone: string; email: string; city: string; hp: string };
+type GuestInfo = { type: string; attendees: string; players: string; ages: string };
+type Venue = {
+  postal: string;
+  unit: string;
+  parking: string;
+  generator: string;
+  games: string;
+  onsite: string;
+};
+type Place = { address: string; city: string; notes: string };
+
+/** Ismail's step 1: your details, your event, gaming time, guest details. */
+function EventStep(p: {
+  contact: Contact;
+  setContact: (c: Contact) => void;
+  event: GuestInfo;
+  setEvent: (e: GuestInfo) => void;
+  date: string;
+  setDate: (d: string) => void;
+  minDate: string;
+  isClosed: (d: string) => boolean;
+  packages: Pkg[];
+  /** Product mode: the "packages" are the product's lengths. */
+  product: boolean;
+  picked: string;
+  pick: (p: Pkg) => void;
+  extraHours: number;
+  setExtraHours: (n: number) => void;
+  threePrice: number | undefined;
+  hourPrice: number | undefined;
 }) {
-  const f = (k: keyof typeof contact) => ({
-    value: contact[k],
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) => set({ ...contact, [k]: e.target.value }),
+  const c = (k: keyof Contact) => ({
+    value: p.contact[k],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      p.setContact({ ...p.contact, [k]: e.target.value }),
+  });
+  const g = (k: keyof GuestInfo) => ({
+    value: p.event[k],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      p.setEvent({ ...p.event, [k]: e.target.value }),
+  });
+  const more =
+    !p.product && p.threePrice != null && p.hourPrice
+      ? Array.from({ length: MAX_EXTRA_HOURS }, (_, i) => i + 1)
+      : [];
+  const [moreOpen, setMoreOpen] = useState(p.extraHours > 0);
+  return (
+    <>
+      <h2 id="h1s">Event &amp; Contact</h2>
+      <p className="muted">
+        Your details, date and gaming time. Then we show the start times we can offer.
+      </p>
+      <div className="bk-group">
+        <h3 className="bk-gh">Your details</h3>
+        <div className="formgrid three">
+          <div className="field">
+            <label htmlFor="bName">Full name</label>
+            <input id="bName" autoComplete="name" required maxLength={120} {...c("name")} />
+          </div>
+          <div className="field">
+            <label htmlFor="bEmail">Email</label>
+            <input
+              id="bEmail"
+              type="email"
+              autoComplete="email"
+              required
+              maxLength={190}
+              {...c("email")}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="bPhone">Phone</label>
+            <input
+              id="bPhone"
+              type="tel"
+              autoComplete="tel"
+              required
+              maxLength={40}
+              placeholder="(___) ___-____"
+              {...c("phone")}
+            />
+          </div>
+        </div>
+        {/* Honeypot: hidden from people and screen readers; bots fill it. */}
+        <div className="hp" aria-hidden="true">
+          <label>
+            Leave this blank
+            <input tabIndex={-1} autoComplete="off" {...c("hp")} />
+          </label>
+        </div>
+      </div>
+      <div className="bk-group">
+        <h3 className="bk-gh">Your event</h3>
+        <div className="formgrid three">
+          <div className="field">
+            <label htmlFor="bOcc">Event type</label>
+            <select id="bOcc" {...g("type")}>
+              {EVENT_TYPES.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="bDate">Event date</label>
+            <DateField
+              value={p.date}
+              onChange={p.setDate}
+              min={p.minDate}
+              isClosed={p.isClosed}
+              aria-label="Event date"
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="bCity">City or postal code</label>
+            <input
+              id="bCity"
+              autoComplete="off"
+              placeholder="e.g. Mississauga or L5B"
+              required
+              {...c("city")}
+            />
+          </div>
+        </div>
+        {GROUP_TYPES.includes(p.event.type) && (
+          <small className="kind-help">
+            Group events are quoted by our team before payment.{" "}
+            <Link to="/groups">See corporate &amp; school rates</Link>
+          </small>
+        )}
+        <fieldset className="field full dur-set">
+          <legend>{p.product ? "How long?" : "Gaming time"}</legend>
+          <div className="durs" role="radiogroup">
+            {p.packages.map((k) => {
+              const on = k.id === p.picked && !p.extraHours;
+              return (
+                <label key={k.id} className={`dur${on ? " on" : ""}`}>
+                  <input type="radio" name="dur" checked={on} onChange={() => p.pick(k)} />
+                  <span className="dur-name">
+                    {p.product ? hours(k.minutes) : `${k.minutes / 60} hours`}
+                  </span>
+                  {!p.product && <span className="dur-price">{dollars(k.price)}</span>}
+                  {!p.product && PKG_COPY[k.minutes]?.rec && (
+                    <span className="rec-flag">Recommended</span>
+                  )}
+                  {!p.product && k.minutes >= EXTRA_TIME_FROM_MINUTES && (
+                    <span className="dur-note">Includes one activity</span>
+                  )}
+                </label>
+              );
+            })}
+          </div>
+          {more.length > 0 && (
+            <p className="more-time-row">
+              <button
+                type="button"
+                className="btn-link"
+                aria-expanded={moreOpen}
+                onClick={() => setMoreOpen((o) => !o)}
+              >
+                Need more time?
+              </button>
+              {moreOpen && (
+                <label className="more-time">
+                  <span className="sr">More time</span>
+                  <select
+                    aria-label="More time"
+                    value={p.extraHours || ""}
+                    onChange={(e) => p.setExtraHours(Number(e.target.value) || 0)}
+                  >
+                    <option value="">Choose…</option>
+                    {more.map((n) => (
+                      <option key={n} value={n}>
+                        {3 + n} hours · {dollars(p.threePrice! + n * p.hourPrice!)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </p>
+          )}
+        </fieldset>
+        <details className="bk-more">
+          <summary>
+            Guest details <span className="opt">(optional, helps us plan)</span>
+          </summary>
+          <div className="formgrid three">
+            <div className="field">
+              <label htmlFor="bAttendees">Total attendees</label>
+              <input
+                id="bAttendees"
+                type="number"
+                min={1}
+                max={5000}
+                inputMode="numeric"
+                placeholder="e.g. 20"
+                {...g("attendees")}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="bPlayers">Players at one time</label>
+              <input
+                id="bPlayers"
+                type="number"
+                min={1}
+                max={500}
+                inputMode="numeric"
+                placeholder="e.g. 14"
+                {...g("players")}
+              />
+              <small>Up to 24 per trailer with suitable games.</small>
+            </div>
+            <div className="field">
+              <label htmlFor="bAges">Age range</label>
+              <input id="bAges" maxLength={60} placeholder="e.g. 8–11" {...g("ages")} />
+            </div>
+          </div>
+        </details>
+      </div>
+    </>
+  );
+}
+
+function Seg({
+  name,
+  value,
+  set,
+  options,
+}: {
+  name: string;
+  value: string;
+  set: (v: string) => void;
+  options: [string, string][];
+}) {
+  return (
+    <div className="seg">
+      {options.map(([v, l]) => (
+        <label key={v}>
+          <input type="radio" name={name} value={v} checked={value === v} onChange={() => set(v)} />{" "}
+          {l}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/** Ismail's step 3. The full address here is what the server prices travel and the route on. */
+function VenueStep({
+  place,
+  setPlace,
+  venue,
+  setVenue,
+}: {
+  place: Place;
+  setPlace: React.Dispatch<React.SetStateAction<Place>>;
+  venue: Venue;
+  setVenue: React.Dispatch<React.SetStateAction<Venue>>;
+}) {
+  const v = (k: keyof Venue) => ({
+    value: venue[k],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setVenue((x) => ({ ...x, [k]: e.target.value })),
   });
   return (
-    <section className="bk-pane formgrid">
-      <div className="sm:col-span-2">
-        <h2 className="text-2xl font-bold">Who should we contact?</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          The adult booking the party. We use these details only for this booking: your receipt,
-          confirmation and event-day contact. No account needed.
-        </p>
+    <section className="bk-pane" aria-labelledby="h3s">
+      <h2 id="h3s">Venue details</h2>
+      <p className="muted">Help us check access and prepare your event.</p>
+      <div className="formgrid">
+        <div className="field full">
+          <label htmlFor="bAddr">Event address</label>
+          <AddressInput
+            value={place.address}
+            onChange={(e) =>
+              setPlace((p) => ({ ...p, address: e.address, ...(e.city && { city: e.city }) }))
+            }
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="bCity2">City</label>
+          <input
+            id="bCity2"
+            autoComplete="address-level2"
+            required
+            maxLength={120}
+            value={place.city}
+            onChange={(e) => setPlace((p) => ({ ...p, city: e.target.value }))}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="bPostal">Postal code</label>
+          <input
+            id="bPostal"
+            autoComplete="postal-code"
+            required
+            maxLength={7}
+            placeholder="L5B 1M2"
+            {...v("postal")}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="bVenue">
+            Venue or unit <span className="opt">(optional)</span>
+          </label>
+          <input id="bVenue" maxLength={120} {...v("unit")} />
+        </div>
       </div>
-      <Field label="First name *">
-        <input
-          className="field"
-          autoComplete="given-name"
-          placeholder="Your first name"
-          {...f("name")}
+      <fieldset className="field full ynq">
+        <legend>
+          Is there clear, firm and level parking for about 3–5 car lengths (truck and trailer)?
+        </legend>
+        <Seg
+          name="parking"
+          value={venue.parking}
+          set={(x) => setVenue((s) => ({ ...s, parking: x }))}
+          options={[
+            ["yes", "Yes"],
+            ["no", "No"],
+            ["unsure", "Not sure"],
+          ]}
         />
-      </Field>
-      <Field label={staff ? "Phone number" : "Phone number *"}>
-        <input
-          className="field"
-          type="tel"
-          autoComplete="tel"
-          placeholder="Your phone number"
-          {...f("phone")}
+      </fieldset>
+      <fieldset className="field full ynq">
+        <legend>Does your venue restrict generators or noise?</legend>
+        <Seg
+          name="generator"
+          value={venue.generator}
+          set={(x) => setVenue((s) => ({ ...s, generator: x }))}
+          options={[
+            ["no", "No"],
+            ["yes", "Yes"],
+            ["unsure", "Not sure"],
+          ]}
         />
-      </Field>
-      <Field label="Email address *">
-        <input
-          className="field"
-          type="email"
-          autoComplete="email"
-          placeholder="you@example.com"
-          {...f("email")}
-        />
-      </Field>
-      {/* Honeypot: hidden from people and screen readers; bots fill it. */}
-      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label>
-          Leave this blank
-          <input tabIndex={-1} autoComplete="off" {...f("hp")} />
-        </label>
+        <small>We provide power for gaming. Tell us about venue restrictions.</small>
+      </fieldset>
+      <div className="formgrid">
+        <div className="field full">
+          <label htmlFor="bAccess">
+            Access notes <span className="opt">(optional)</span>
+          </label>
+          <textarea
+            id="bAccess"
+            rows={2}
+            maxLength={1000}
+            placeholder="Gates, slopes, overhead wires, street parking…"
+            value={place.notes}
+            onChange={(e) => setPlace((p) => ({ ...p, notes: e.target.value }))}
+          />
+        </div>
+        <div className="field full">
+          <label htmlFor="bGames">
+            Game preferences <span className="opt">(optional)</span>
+          </label>
+          <input
+            id="bGames"
+            maxLength={600}
+            placeholder="Favourite games or things to avoid. Requests, not guarantees."
+            {...v("games")}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="bContact">
+            On-site contact if different <span className="opt">(optional)</span>
+          </label>
+          <input id="bContact" maxLength={160} placeholder="Name and phone" {...v("onsite")} />
+        </div>
       </div>
-      <p className="inline-flex items-center gap-1 text-xs text-muted-foreground sm:col-span-2">
-        <Lock className="h-3.5 w-3.5" /> We don't add you to marketing emails.
-      </p>
     </section>
   );
 }
 
-function PackageStep({
-  packages,
-  picked,
-  pick,
-  rules,
-  note,
-  title,
-}: {
-  packages: Pkg[];
-  picked: string;
-  pick: (p: Pkg) => void;
-  rules: AddonRules;
-  note: string;
-  /** Set for a product's lengths: no trailer package wording or upgrades. */
-  title?: string;
-}) {
-  return (
-    <section>
-      <h2 className="text-2xl font-bold">{title ?? "Choose your package"}</h2>
-      {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
-      <div className="pkgs" style={{ marginTop: 20 }} role="radiogroup" aria-label="Packages">
-        {packages.map((p) => {
-          const on = p.id === picked;
-          const c = PKG_COPY[p.minutes];
-          return (
-            <button
-              key={p.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => pick(p)}
-              className={`pkg${c?.rec ? " rec" : ""}`}
-              style={{
-                textAlign: "left",
-                cursor: "pointer",
-                ...(on && { borderColor: "var(--lime)", boxShadow: "0 0 0 1px var(--lime)" }),
-              }}
-            >
-              <div className="pkg-top">
-                <h3>{title ? hours(p.minutes) : `${p.minutes / 60} hours`}</h3>
-                {(title ? p.label : c?.rec) && (
-                  <span className="rec-flag">{title ? p.label : "Recommended"}</span>
-                )}
-              </div>
-              {!title && <p className="pkg-price">{dollars(p.price)}</p>}
-              <p className="pkg-tag">{(!title && c?.tag) || p.blurb}</p>
-              <ul className="ticks">
-                {((!title && c?.features) || p.perks).map((f) => (
-                  <li key={f}>{f}</li>
-                ))}
-              </ul>
-              <span className={`btn ${on ? "btn-lime" : "btn-ghost"}`}>
-                {on ? (
-                  <>
-                    <Check className="h-4 w-4" aria-hidden /> Selected
-                  </>
-                ) : (
-                  "Choose Package"
-                )}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </section>
-  );
+/** Everything staff need on the day, folded into the booking's access notes. */
+function venueNotes(notes: string, v: Venue, e: GuestInfo) {
+  const yn = (x: string) => ({ yes: "Yes", no: "No", unsure: "Not sure" })[x] ?? "";
+  return [
+    notes.trim(),
+    v.postal.trim() && `Postal code: ${v.postal.trim()}`,
+    v.unit.trim() && `Venue/unit: ${v.unit.trim()}`,
+    v.parking && `Level parking for 3–5 car lengths: ${yn(v.parking)}`,
+    v.generator && `Generator/noise restrictions: ${yn(v.generator)}`,
+    v.games.trim() && `Game preferences: ${v.games.trim()}`,
+    v.onsite.trim() && `On-site contact: ${v.onsite.trim()}`,
+    `Event type: ${e.type}`,
+    e.attendees && `Attendees: ${e.attendees}`,
+    e.players && `Players at one time: ${e.players}`,
+    e.ages.trim() && `Ages: ${e.ages.trim()}`,
+  ]
+    .filter(Boolean)
+    .join("\n")
+    .slice(0, 2000);
 }
 
 function TimeStep({
@@ -873,22 +1152,20 @@ function TimeStep({
 
   const allNotice = slots?.length && slots.every((s) => !s.free && s.reason !== "taken");
   return (
-    <section className="bk-pane">
-      <h2 className="text-2xl font-bold">Pick a start time</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        {fmtDate(date)} · {hours(pkg.minutes)}
-      </p>
+    <fieldset className="bk-sub">
+      <legend>
+        Available start times{" "}
+        <span className="muted">
+          {fmtDate(date)} · {hours(minutes ?? pkg.minutes)}
+        </span>
+      </legend>
       {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
       {!slots && !error && <p className="mt-6 text-muted-foreground">Checking availability…</p>}
       {slots && slots.length === 0 && (
         <p className="mt-6">No start times are open on this date. Please pick another day.</p>
       )}
       {slots && slots.length > 0 && (
-        <div
-          className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4"
-          role="radiogroup"
-          aria-label="Start times"
-        >
+        <div className="times" role="radiogroup" aria-label="Start times">
           {slots.map((s) => {
             const on = s.time === time;
             return (
@@ -899,15 +1176,16 @@ function TimeStep({
                 aria-checked={on}
                 disabled={!s.free}
                 onClick={() => setTime(s.time)}
-                className={`relative rounded-lg border p-3 text-center transition disabled:cursor-not-allowed disabled:opacity-40 ${on ? "border-primary bg-primary/10 font-bold" : "border-border hover:border-primary/60"}`}
+                className={`time${on ? " on" : ""}`}
+                style={{ position: "relative" }}
               >
                 {s.time === popular && s.free && (
-                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-brand px-2 text-[10px] font-bold uppercase text-primary-foreground">
+                  <span className="rec-flag" style={{ position: "absolute", top: -10, right: 8 }}>
                     Most popular
                   </span>
                 )}
-                <span className="block">{slotLabel(s.time)}</span>
-                <span className="block text-xs text-muted-foreground">
+                <b>{slotLabel(s.time)}</b>
+                <small>
                   {s.free
                     ? `to ${slotLabel(s.end)}`
                     : s.reason === "taken"
@@ -915,7 +1193,7 @@ function TimeStep({
                       : s.reason === "route"
                         ? "Too far from our last event"
                         : "Too soon"}
-                </span>
+                </small>
               </button>
             );
           })}
@@ -951,7 +1229,7 @@ function TimeStep({
       <p className="mt-5 flex items-center gap-2 text-xs text-muted-foreground">
         <Clock className="h-3.5 w-3.5" /> Times are Ontario time. We arrive early to set up.
       </p>
-    </section>
+    </fieldset>
   );
 }
 
@@ -1716,6 +1994,7 @@ function Line({ label, value, strong }: { label: string; value: number; strong?:
 
 function Summary({
   pkg,
+  minutes,
   what,
   date,
   time,
@@ -1725,6 +2004,7 @@ function Summary({
   city,
 }: {
   pkg: Pkg | undefined;
+  minutes: number;
   what: string;
   date: string;
   time: string;
@@ -1736,11 +2016,15 @@ function Summary({
   const picks = [...upgrades, ...addons];
   return (
     <div className="sum-body">
-      {!pkg && <p style={{ color: "var(--gzmuted)" }}>Pick a package to start.</p>}
+      {!pkg && (
+        <p style={{ color: "var(--gzmuted)" }}>
+          Choose a gaming time and enter your city to see your estimate.
+        </p>
+      )}
       {pkg && (
         <>
           <b>
-            {hours(pkg.minutes)} {what}
+            {hours(minutes)} {what}
           </b>
           {date && (
             <p className="meta">

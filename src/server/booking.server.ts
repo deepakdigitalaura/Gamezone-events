@@ -578,7 +578,14 @@ export async function createHold(
     if (truckBooking) {
       const pkg = pkgLines.length === 1 && pkgLines[0]!.qty === 1 ? pkgLines[0]! : null;
       if (!pkg) throw new BookingRefused("Pick one gaming trailer package");
-      if (addonLines.some((l) => l.qty !== 1)) throw new BookingRefused("Add-ons are one each");
+      // Extra gaming hours come as one line with a quantity (Ismail's "Need more time?", up to 8 h).
+      const extraOf = (id: string) => Number(byId.get(id)!.listing.details["extraMinutes"]) || 0;
+      if (
+        addonLines.some(
+          (l) => l.qty !== 1 && !(extraOf(l.listingId) > 0 && l.qty >= 1 && l.qty <= 5),
+        )
+      )
+        throw new BookingRefused("Add-ons are one each");
       const set = await truckSettings(tx);
       deposit = set.deposit;
       const { listing } = byId.get(pkg.listingId)!;
@@ -600,10 +607,7 @@ export async function createHold(
       )
         throw new BookingRefused("Extra gaming hours can be added to the 3-hour package");
       // The server sets the end: package length plus any add-on that adds time.
-      const extra = addonLines.reduce(
-        (s, l) => s + (Number(byId.get(l.listingId)!.listing.details["extraMinutes"]) || 0),
-        0,
-      );
+      const extra = addonLines.reduce((s, l) => s + extraOf(l.listingId) * l.qty, 0);
       input.end = new Date(input.start.getTime() + ((listing.includedMinutes ?? 0) + extra) * MIN);
       const prices = Object.fromEntries(
         rows
@@ -721,7 +725,7 @@ export async function createHold(
       const { listing, vendor } = byId.get(l.listingId)!;
       const addon = addonPrice?.lines.find((a) => a.listingId === listing.id);
       const lineTotal = addon
-        ? addon.charge
+        ? round(addon.charge * l.qty)
         : round(rentalPrice({ ...listing, ladder: ladderOf(listing) }, hours) * l.qty);
       const profileId =
         (compsByListing[listing.id] ?? [])
