@@ -10,6 +10,8 @@ const STATIC = [
   "/rentals",
   "/party-packages",
   "/groups",
+  "/corporate-events",
+  "/schools-camps",
   "/shop",
   "/about",
   "/faq",

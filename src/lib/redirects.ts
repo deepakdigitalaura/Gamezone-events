@@ -5,7 +5,6 @@
 // would throw away their search ranking.
 export const REDIRECTS: Record<string, string> = {
   "/birthday-party": "/events/birthdays",
-  "/corporate-events": "/events/corporate",
   "/corporate-school-events": "/groups",
   "/summer-camp-party": "/events/summer-camps",
   "/graduation-party": "/events/graduations",

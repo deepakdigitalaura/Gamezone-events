@@ -19,6 +19,7 @@ import { Route as BookingGamingTrailerRouteImport } from './routes/booking-gamin
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CorporateEventsRouteImport } from './routes/corporate-events'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as GamingTrucksRouteImport } from './routes/gaming-trucks'
 import { Route as GroupsRouteImport } from './routes/groups'
@@ -27,6 +28,7 @@ import { Route as LocationsRouteImport } from './routes/locations'
 import { Route as PackagesRouteImport } from './routes/packages'
 import { Route as PartyPackagesRouteImport } from './routes/party-packages'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SchoolsCampsRouteImport } from './routes/schools-camps'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -94,6 +96,11 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CorporateEventsRoute = CorporateEventsRouteImport.update({
+  id: '/corporate-events',
+  path: '/corporate-events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
@@ -132,6 +139,11 @@ const PartyPackagesRoute = PartyPackagesRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SchoolsCampsRoute = SchoolsCampsRouteImport.update({
+  id: '/schools-camps',
+  path: '/schools-camps',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopRoute = ShopRouteImport.update({
@@ -226,6 +238,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/confirmation': typeof ConfirmationRoute
   '/contact': typeof ContactRoute
+  '/corporate-events': typeof CorporateEventsRoute
   '/faq': typeof FaqRoute
   '/gaming-trucks': typeof GamingTrucksRoute
   '/groups': typeof GroupsRoute
@@ -234,6 +247,7 @@ export interface FileRoutesByFullPath {
   '/packages': typeof PackagesRoute
   '/party-packages': typeof PartyPackagesRoute
   '/privacy': typeof PrivacyRoute
+  '/schools-camps': typeof SchoolsCampsRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -262,6 +276,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/confirmation': typeof ConfirmationRoute
   '/contact': typeof ContactRoute
+  '/corporate-events': typeof CorporateEventsRoute
   '/faq': typeof FaqRoute
   '/gaming-trucks': typeof GamingTrucksRoute
   '/groups': typeof GroupsRoute
@@ -270,6 +285,7 @@ export interface FileRoutesByTo {
   '/packages': typeof PackagesRoute
   '/party-packages': typeof PartyPackagesRoute
   '/privacy': typeof PrivacyRoute
+  '/schools-camps': typeof SchoolsCampsRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -299,6 +315,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/confirmation': typeof ConfirmationRoute
   '/contact': typeof ContactRoute
+  '/corporate-events': typeof CorporateEventsRoute
   '/faq': typeof FaqRoute
   '/gaming-trucks': typeof GamingTrucksRoute
   '/groups': typeof GroupsRoute
@@ -307,6 +324,7 @@ export interface FileRoutesById {
   '/packages': typeof PackagesRoute
   '/party-packages': typeof PartyPackagesRoute
   '/privacy': typeof PrivacyRoute
+  '/schools-camps': typeof SchoolsCampsRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -337,6 +355,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/confirmation'
     | '/contact'
+    | '/corporate-events'
     | '/faq'
     | '/gaming-trucks'
     | '/groups'
@@ -345,6 +364,7 @@ export interface FileRouteTypes {
     | '/packages'
     | '/party-packages'
     | '/privacy'
+    | '/schools-camps'
     | '/shop'
     | '/sitemap.xml'
     | '/terms'
@@ -373,6 +393,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/confirmation'
     | '/contact'
+    | '/corporate-events'
     | '/faq'
     | '/gaming-trucks'
     | '/groups'
@@ -381,6 +402,7 @@ export interface FileRouteTypes {
     | '/packages'
     | '/party-packages'
     | '/privacy'
+    | '/schools-camps'
     | '/shop'
     | '/sitemap.xml'
     | '/terms'
@@ -409,6 +431,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/confirmation'
     | '/contact'
+    | '/corporate-events'
     | '/faq'
     | '/gaming-trucks'
     | '/groups'
@@ -417,6 +440,7 @@ export interface FileRouteTypes {
     | '/packages'
     | '/party-packages'
     | '/privacy'
+    | '/schools-camps'
     | '/shop'
     | '/sitemap.xml'
     | '/terms'
@@ -446,6 +470,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   ConfirmationRoute: typeof ConfirmationRoute
   ContactRoute: typeof ContactRoute
+  CorporateEventsRoute: typeof CorporateEventsRoute
   FaqRoute: typeof FaqRoute
   GamingTrucksRoute: typeof GamingTrucksRoute
   GroupsRoute: typeof GroupsRoute
@@ -454,6 +479,7 @@ export interface RootRouteChildren {
   PackagesRoute: typeof PackagesRoute
   PartyPackagesRoute: typeof PartyPackagesRoute
   PrivacyRoute: typeof PrivacyRoute
+  SchoolsCampsRoute: typeof SchoolsCampsRoute
   ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
@@ -544,6 +570,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/corporate-events': {
+      id: '/corporate-events'
+      path: '/corporate-events'
+      fullPath: '/corporate-events'
+      preLoaderRoute: typeof CorporateEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/faq': {
       id: '/faq'
       path: '/faq'
@@ -598,6 +631,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schools-camps': {
+      id: '/schools-camps'
+      path: '/schools-camps'
+      fullPath: '/schools-camps'
+      preLoaderRoute: typeof SchoolsCampsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop': {
@@ -726,6 +766,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   ConfirmationRoute: ConfirmationRoute,
   ContactRoute: ContactRoute,
+  CorporateEventsRoute: CorporateEventsRoute,
   FaqRoute: FaqRoute,
   GamingTrucksRoute: GamingTrucksRoute,
   GroupsRoute: GroupsRoute,
@@ -734,6 +775,7 @@ const rootRouteChildren: RootRouteChildren = {
   PackagesRoute: PackagesRoute,
   PartyPackagesRoute: PartyPackagesRoute,
   PrivacyRoute: PrivacyRoute,
+  SchoolsCampsRoute: SchoolsCampsRoute,
   ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,

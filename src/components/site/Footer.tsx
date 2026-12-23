@@ -17,8 +17,8 @@ export function Footer() {
               loading="lazy"
             />
             <p>
-              Hosted mobile gaming and coordinated event options for birthdays, schools, companies and
-              community gatherings across the GTA and selected Ontario areas.
+              Hosted mobile gaming and coordinated event options for birthdays, schools, companies
+              and community gatherings across the GTA and selected Ontario areas.
             </p>
             <p className="fcontact">
               <a href="tel:+14377756910">(437) 775-6910</a>
@@ -60,14 +60,10 @@ export function Footer() {
                 <Link to="/rentals">Inflatables &amp; Event Rentals</Link>
               </li>
               <li>
-                <Link to="/events/$type" params={{ type: "corporate" }}>
-                  Corporate Events
-                </Link>
+                <Link to="/corporate-events">Corporate Events</Link>
               </li>
               <li>
-                <Link to="/events/$type" params={{ type: "schools" }}>
-                  Schools &amp; Camps
-                </Link>
+                <Link to="/schools-camps">Schools &amp; Camps</Link>
               </li>
               <li>
                 <Link to="/inquiry">Build Your Event</Link>
