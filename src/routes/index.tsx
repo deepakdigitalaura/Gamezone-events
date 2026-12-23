@@ -1,51 +1,38 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
-import {
-  Castle,
-  Flag,
-  Gamepad2,
-  MessageCircle,
-  PartyPopper,
-  Phone,
-  Plug,
-  Snowflake,
-  Star,
-  Sparkles,
-  Target,
-  Tent,
-  Truck,
-  Users,
-  Waves,
-  type LucideIcon,
-} from "lucide-react";
-import hero from "@/assets/gz/trailer-a-stations.jpg";
-import { eventTypes, faqs, gallery, trucksFirst } from "@/data/catalog";
+import { useEffect, useMemo, useRef, useState } from "react";
+import izRentals from "@/data/iz-rentals.json";
 import { useCatalog } from "@/lib/use-catalog";
 import { useCart } from "@/lib/cart";
-import { ProductCard } from "@/components/site/ProductCard";
-import { DateField } from "@/components/site/DateField";
 import { AvailabilityModal } from "@/components/site/AvailabilityModal";
-import { getTruckCatalog, saveAvailabilityQuote } from "@/lib/truck.functions";
+import { getTruckCatalog } from "@/lib/truck.functions";
+import {
+  Bento,
+  dollars,
+  FAQS,
+  FaqList,
+  InclusionNote,
+  PackageCards,
+  PartnerCard,
+  PlannerForm,
+  RatingBadge,
+  SecHead,
+} from "@/components/site/iz";
 
-// Layout follows the client's Dec 16 mockup direction: split hero with availability widget,
-// event attractions with quote checkboxes, and "Build Your Event" lead form.
-// Styles live in src/styles/gamezone.css.
+// Ismail's approved v2.8.1 home (views/site.js home()), on our live data: packages from the
+// trailer catalogue, rentals from the listings table, availability through our own popup.
 
 export const Route = createFileRoute("/")({
   loader: () => getTruckCatalog({ data: {} }),
   head: () => ({
     meta: [
-      { title: "Game Zone Events — Gaming Trailer & Party Rentals in the GTA" },
+      { title: "Gaming Trailer Parties & Event Rentals | GameZone Events" },
       {
         name: "description",
         content:
-          "Book a mobile gaming trailer with a Game Coach, plus inflatables, treats and more. Serving the GTA and Ontario; travel shown before you pay.",
+          "Hosted gaming trailer parties with a Game Coach, climate control and power supplied. See prices, travel and HST before you pay.",
       },
-      { property: "og:title", content: "Game Zone Events — Gaming Trailer & Party Rentals" },
-      {
-        property: "og:description",
-        content: "Mobile gaming trailer parties with a Game Coach, across the GTA and Ontario.",
-      },
+      { property: "og:title", content: "Gaming Trailer Parties & Event Rentals | GameZone Events" },
+      { property: "og:image", content: "/iz/hero-wide.webp" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -53,653 +40,328 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-// 3 trust items matching the client's Dec 16 mockup.
-const trust: { icon: LucideIcon; label: string; desc: string }[] = [
-  {
-    icon: Gamepad2,
-    label: "Game Coach included",
-    desc: "A friendly, professional host for a smooth, fun experience.",
-  },
-  {
-    icon: Users,
-    label: "Up to {CAP} players",
-    desc: "Room for the whole crew to play together.",
-  },
-  {
-    icon: Snowflake,
-    label: "Climate controlled",
-    desc: "Comfortable, all-season gaming in our mobile trailers.",
-  },
-];
-
-const eventTypeTabs = [
+// His availability-card event types, mapped to our lead/event values.
+const OCCASIONS = [
   { label: "Private Party", value: "birthday-party" },
   { label: "Corporate", value: "corporate" },
-  { label: "School & Camp", value: "school-fundraiser" },
+  { label: "Schools & Camps", value: "school-fundraiser" },
 ];
 
-const durations = ["1.5 Hours", "2 Hours", "3 Hours", "4+ Hours"];
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-// 4 event attractions shown with "Add to quote" checkboxes. Each photo is the matching
-// catalogue product's own photo (matched by name), so the label and image always agree;
-// an attraction with no catalogue match is left out rather than shown with a stand-in photo.
-const attractions = [
-  { id: "mechanical-bull", name: "Mechanical Bull", match: /mechanical bull/i },
-  { id: "rock-climbing-wall", name: "Rock Climbing Wall", match: /climbing wall/i },
-  { id: "axe-throwing", name: "Axe Throwing", match: /axe throw/i },
-  { id: "trackless-train", name: "Trackless Train", match: /trackless train|train ride/i },
-];
-
-const budgets = [
-  "Not sure yet",
-  "Under $500",
-  "$500–$1,000",
-  "$1,000–$2,500",
-  "$2,500–$5,000",
-  "$5,000+",
-];
-
-// Icons only — the categories themselves come from the database.
-const catIcon: Record<string, LucideIcon> = {
-  "gaming-trucks": Truck,
-  concessions: PartyPopper,
-  inflatables: Castle,
-  interactives: Gamepad2,
-  "obstacle-courses": Flag,
-  specialty: Sparkles,
-  "water-fun": Waves,
-  "photo-booths": Sparkles,
-  "tables-chairs": Users,
-  tents: Tent,
-  "yard-games": Target,
-};
-
-/** Whole dollars read faster than "$499.00" on the package cards. */
-const dollars = (n: number) => `$${Math.round(n).toLocaleString("en-CA")}`;
-
-const steps = [
-  {
-    n: "01",
-    title: "Pick your date",
-    text: "Tell us when and where. You see open start times and your travel fee before you pay.",
-  },
-  {
-    n: "02",
-    title: "Build your party",
-    text: "Choose a package and add-ons. Pay 50% today and the balance on arrival before gameplay, or pay in full.",
-  },
-  {
-    n: "03",
-    title: "We roll up",
-    text: "We bring the trailer, provide power and set up. Your Game Coach runs the games.",
-  },
-];
+/** His home video: tall cut on phones, skipped for reduced motion / data saver; poster stays if blocked. */
+function HeroVideo() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const v = ref.current;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches || conn?.saveData) return;
+    const tall = matchMedia("(max-width: 760px)").matches;
+    if (tall) v.poster = "/iz/hero-tall.webp";
+    v.src = tall ? "/iz/hero-tall-v2.mp4" : "/iz/hero-wide-v2.mp4";
+    v.play()?.catch(() => undefined);
+  }, []);
+  return (
+    <video
+      ref={ref}
+      className={`hero-video${ready ? " ready" : ""}`}
+      muted
+      loop
+      playsInline
+      preload="none"
+      poster="/iz/hero-wide.webp"
+      onPlaying={() => setReady(true)}
+    />
+  );
+}
 
 function Index() {
   const cat = Route.useLoaderData();
-  const packages = cat.ok ? cat.packages : [];
-  // Staff-editable (Admin → Trailer checkout); both trailers share this value for now.
+  const packages = cat.ok ? cat.packages.filter((p) => [90, 120, 180].includes(p.minutes)) : [];
   const capacity = cat.ok ? (cat.settings.playerCapacity ?? 24) : 24;
-  const fromPrice = packages.length ? Math.min(...packages.map((p) => p.price)) : null;
+  const fromPrice = packages.length ? Math.min(...packages.map((p) => p.price)) : 499;
   const { listings, categories } = useCatalog();
-  // The trailer has its own packages section above, so this grid is rentals only.
-  const popular = trucksFirst(listings)
-    .filter((l) => l.category !== "gaming-trucks")
-    .slice(0, 8);
-  // Attraction cards use the matching catalogue product's own photo and price.
-  const attractionCards = useMemo(
-    () =>
-      attractions.flatMap((a) => {
-        const l = listings.find((x) => a.match.test(x.name) && x.images[0]);
-        return l ? [{ ...a, img: l.images[0], price: l.price }] : [];
-      }),
-    [listings],
-  );
-  const [availabilityOpen, setAvailabilityOpen] = useState(false);
-  // The date goes into the shared event details, so the popup and booking page start from it.
-  const { event, setEvent } = useCart();
+  const catName = (id: string) => categories.find((c) => c.id === id)?.name;
 
-  // Availability widget state.
-  const [activeTab, setActiveTab] = useState(0);
-  const [widgetDate, setWidgetDate] = useState(event.date ?? "");
-  const [widgetDuration, setWidgetDuration] = useState(durations[1]);
-  const [widgetCity, setWidgetCity] = useState("");
+  // His featured flags (1 = large attractions, 2 = family rentals), matched to our rows by name.
+  const [big, fam] = useMemo(() => {
+    const pick = (f: number) =>
+      izRentals
+        .filter((r) => r.featured === f)
+        .flatMap((r) => listings.filter((l) => norm(l.name) === norm(r.name)).slice(0, 1));
+    return [pick(1), pick(2)];
+  }, [listings]);
 
-  // Attractions checkboxes — feed into the Build Your Event form below.
-  const [checkedAttractions, setCheckedAttractions] = useState<string[]>([]);
-  const toggleAttraction = (id: string) =>
-    setCheckedAttractions((prev) =>
-      prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id],
-    );
+  const { setEvent } = useCart();
+  const [open, setOpen] = useState(false);
+  const today = new Date().toISOString().slice(0, 10);
 
-  // Build Your Event form state.
-  const buildFormRef = useRef<HTMLFormElement>(null);
-  const [buildName, setBuildName] = useState("");
-  const [buildEmail, setBuildEmail] = useState("");
-  const [buildDate, setBuildDate] = useState("");
-  const [buildCity, setBuildCity] = useState("");
-  const [buildPhone, setBuildPhone] = useState("");
-  const [buildBudget, setBuildBudget] = useState(budgets[0]);
-  const [buildMessage, setBuildMessage] = useState("");
-  const [buildStatus, setBuildStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
-
-  async function handleBuildSubmit(e: React.FormEvent) {
+  function check(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setBuildStatus("sending");
-    try {
-      await saveAvailabilityQuote({
-        data: {
-          name: buildName,
-          email: buildEmail,
-          phone: buildPhone,
-          date: buildDate,
-          eventType: eventTypeTabs[activeTab]?.value ?? "",
-          address: buildCity,
-          interests: checkedAttractions,
-          hp: "",
-        },
-      });
-      setBuildStatus("done");
-      // Scroll form into view in case user is far away.
-      buildFormRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    } catch {
-      setBuildStatus("error");
-    }
-  }
-
-  function openAvailabilityModal() {
-    if (widgetDate) setEvent({ date: widgetDate });
-    if (widgetCity) setEvent({ address: widgetCity });
-    setEvent({ eventType: eventTypeTabs[activeTab]?.value ?? "" });
-    setAvailabilityOpen(true);
+    const f = new FormData(e.currentTarget);
+    setEvent({
+      date: String(f.get("date") ?? ""),
+      address: String(f.get("city") ?? ""),
+      eventType: String(f.get("occasion") ?? ""),
+    });
+    setOpen(true);
   }
 
   return (
     <>
-      {/* ── HERO: split layout (photo left, availability widget right) ── */}
-      <section className="hero hero-v2" aria-label="Game Zone Events — Gaming Trailer Parties">
-        <img
-          className="hero-bg-static"
-          src={hero}
-          alt="Kids gaming on the wall of screens inside the Game Zone trailer"
-          fetchPriority="high"
-        />
+      <section className="hero">
+        <div className="hero-media" aria-hidden="true">
+          <HeroVideo />
+        </div>
         <div className="hero-shade" />
-        <div className="wrap hero-split-wrap">
-          <div className="hero-left">
-            <p className="eyebrow">Gaming trailers &amp; party rentals · GTA &amp; Ontario</p>
+        <div className="wrap hero-grid">
+          <div className="hero-copy">
             <h1>
-              GAMING PARTIES.
-              <br />
-              <span className="c">AT YOUR DOOR.</span>
+              Gaming <span className="hl">parties.</span> At your door.
             </h1>
             <p className="lead">
-              {fromPrice !== null && <>From {dollars(fromPrice)} · </>}up to {capacity} players at
-              once · we bring our own power and a Game Coach.
+              Mobile gaming parties for birthdays, schools and corporate events—with a Game Coach,
+              climate-controlled trailers and power supplied.
             </p>
-            {/* Proof strip. "4.9/5 rating" and "500+ events hosted" are the client's own published
-                figures (old gamezoneevents.ca booking page, Dec 2026) — not labelled "Google"
-                because that page doesn't say so. Update both here if the client gives new numbers. */}
-            <ul className="hero-proof">
-              <li className="hero-rating">
-                <Star aria-hidden="true" /> <strong>4.9/5</strong> rating
-              </li>
-              <li>
-                <PartyPopper aria-hidden="true" /> <strong>500+</strong> events hosted
-              </li>
-              <li>
-                <Truck aria-hidden="true" /> 24 ft &amp; 40 ft trailers
-              </li>
-              <li>
-                <Plug aria-hidden="true" /> No power needed from you
-              </li>
-              <li>
-                <Snowflake aria-hidden="true" /> Climate-controlled
-              </li>
-            </ul>
-            <div className="hero-ctas">
-              <a className="hero-textlink" href="#how-it-works">
-                How it works ↓
-              </a>
-              <a className="hero-textlink" href="#packages-home">
-                See packages ↓
+            <div className="row-actions">
+              <Link className="btn btn-lime" to="/booking-gaming-trailer">
+                Book a Gaming Trailer
+              </Link>
+              <a className="btn btn-text" href="#attractions">
+                Plan a Larger Event
               </a>
             </div>
+            <p className="hero-price">From {dollars(fromPrice)} before travel and HST</p>
           </div>
-
-          {/* Availability widget — the one primary action above the fold. */}
-          <aside className="avail-widget" aria-label="Check gaming trailer availability">
-            <h3>Check your date</h3>
-            <div className="avail-tabs" role="tablist" aria-label="Event type">
-              {eventTypeTabs.map((t, i) => (
-                <button
-                  key={t.value}
-                  role="tab"
-                  aria-selected={activeTab === i}
-                  className={activeTab === i ? "active" : undefined}
-                  type="button"
-                  onClick={() => setActiveTab(i)}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            <div className="avail-fields">
-              <div className="avail-field">
-                <span>Date</span>
-                <DateField
-                  value={widgetDate}
-                  onChange={setWidgetDate}
-                  aria-label="Event date"
-                  className="avail-date"
-                />
-              </div>
-              <label className="avail-field">
-                <span>Duration</span>
-                <select value={widgetDuration} onChange={(e) => setWidgetDuration(e.target.value)}>
-                  {durations.map((d) => (
-                    <option key={d}>{d}</option>
+          <form className="avail" onSubmit={check} aria-labelledby="avail-h">
+            <h2 id="avail-h">Find your gaming party</h2>
+            <div className="avail-grid">
+              <div className="field full">
+                <label htmlFor="av-type">Event type</label>
+                <select id="av-type" name="occasion">
+                  {OCCASIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
                   ))}
                 </select>
-              </label>
+              </div>
+              <div className="field">
+                <label htmlFor="av-date">Event date</label>
+                <input id="av-date" type="date" name="date" min={today} required />
+              </div>
+              <div className="field">
+                <label htmlFor="av-hours">Duration</label>
+                <select id="av-hours" name="hours" defaultValue="2">
+                  {packages.map((p) => (
+                    <option key={p.id} value={p.minutes / 60}>
+                      {p.minutes / 60} hours · {dollars(p.price)}
+                    </option>
+                  ))}
+                  <option value="4">More time (4+ hours)</option>
+                </select>
+              </div>
+              <div className="field full">
+                <label htmlFor="av-city">City or postal code</label>
+                <input
+                  id="av-city"
+                  name="city"
+                  autoComplete="postal-code"
+                  placeholder="e.g. Mississauga or L5B"
+                  required
+                />
+              </div>
             </div>
-            <label className="avail-field avail-city">
-              <span>City / postal code</span>
-              <input
-                type="text"
-                placeholder="e.g. Brampton or L6P"
-                value={widgetCity}
-                onChange={(e) => setWidgetCity(e.target.value)}
-              />
-            </label>
-            <button
-              className="btn btn-lime avail-cta"
-              type="button"
-              onClick={openAvailabilityModal}
-            >
+            <button className="btn btn-lime btn-block" type="submit">
               Check Availability
             </button>
-            <p className="avail-note">Travel and total shown before payment.</p>
-          </aside>
+            <p className="fine">Travel and your complete total are shown before payment.</p>
+          </form>
         </div>
-        <AvailabilityModal open={availabilityOpen} onOpenChange={setAvailabilityOpen} />
+        <AvailabilityModal open={open} onOpenChange={setOpen} />
+      </section>
 
-        {/* Trust strip — 3 items matching the Dec 16 mockup */}
-        <div className="trust trust-v2">
-          <div className="wrap">
-            {trust.map((t) => (
-              <div key={t.label}>
-                <t.icon className="trust-icon" aria-hidden="true" />
-                <span>
-                  <strong>{t.label.replace("{CAP}", String(capacity))}</strong>
-                  <span className="trust-desc">{t.desc}</span>
-                </span>
-              </div>
-            ))}
+      <section className="benefits fx-edge" aria-label="What every booking includes">
+        <div className="wrap benefit-grid">
+          <div>
+            <h3>Game Coach included</h3>
+            <p>Friendly help with games and player rotations.</p>
+          </div>
+          <div>
+            <h3>Up to {capacity} players at once</h3>
+            <p>With suitable games and layout; individual titles vary.</p>
+          </div>
+          <div>
+            <h3>Climate controlled</h3>
+            <p>Comfortable indoor gaming, with access and weather checks where needed.</p>
+          </div>
+          <div>
+            <h3>Power supplied</h3>
+            <p>We bring the power for gaming. Tell us about venue restrictions.</p>
           </div>
         </div>
       </section>
 
-      {/* ── HOW IT WORKS — answers "how does a truck party work?" right after the hero ── */}
-      <section className="sec" id="how-it-works">
+      <section className="sec fx fx-1">
         <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow c">How it works</p>
-            <h2>From idea to party in 3 steps</h2>
-          </div>
-          <div className="steps">
-            {steps.map((s) => (
-              <div className="step" key={s.n}>
-                <div className="n">{s.n}</div>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── GAMING PACKAGES — the trailer's feature block ── */}
-      <section className="sec sec-alt" id="packages-home">
-        <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow">Gaming trailer packages</p>
-            <h2>Pick your play time</h2>
+          <SecHead title="Choose your gaming time" />
+          {packages.length ? (
+            <PackageCards packages={packages} />
+          ) : (
             <p>
-              Every package includes a Game Coach, a climate-controlled trailer and up to {capacity}{" "}
-              players gaming at one time.
+              Packages couldn't load just now. Call (437) 775-6910 or{" "}
+              <Link to="/booking-gaming-trailer">open the booking page</Link>.
             </p>
-          </div>
-          <div className="pkgs">
-            {packages.map((p) => {
-              const rec = p.minutes === 120;
-              const hrs = p.minutes / 60;
-              return (
-                <article key={p.id} className={`pkg${rec ? " pop" : ""}`}>
-                  {rec && <span className="popflag">Most popular for birthdays</span>}
-                  <Gamepad2 className="pkg-icon" aria-hidden="true" />
-                  <h3>{hrs} Hours</h3>
-                  <p className="tag">{p.blurb}</p>
-                  <div className="amt">{dollars(p.price)}</div>
-                  <p className="per">
-                    {hrs} hours of gaming · up to {capacity} players
-                  </p>
-                  <span className="beforetax">Before travel &amp; HST</span>
-                  <ul>
-                    {p.perks.map((k) => (
-                      <li key={k}>{k}</li>
-                    ))}
-                  </ul>
-                  <Link
-                    className={`btn ${rec ? "btn-lime" : "btn-ghost"}`}
-                    to="/booking-gaming-trailer"
-                    search={{ hours: hrs }}
-                  >
-                    Choose Package
-                  </Link>
-                </article>
-              );
-            })}
-            {!cat.ok && (
-              <p>
-                Packages couldn't load just now. Call (437) 775-6910 or{" "}
-                <Link to="/booking-gaming-trailer">open the booking page</Link>.
-              </p>
-            )}
-          </div>
-          {cat.ok && (
-            <div className="pkg-extra">
-              <strong>Need longer?</strong>
-              <span>
-                Add extra hours to the 3-hour package at <b>$175 / hour</b>, subject to
-                availability.
-              </span>
-            </div>
           )}
+          <InclusionNote />
         </div>
       </section>
 
-      {/* ── MOST BOOKED RENTALS ── */}
-      <section className="sec">
+      <section className="sec alt fx fx-2">
         <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow c">Add to your party</p>
-            <h2>The rentals everyone adds</h2>
-            <p>
-              Inflatables and event rentals are quoted separately — nothing is reserved or charged
-              until you agree.
-            </p>
-          </div>
-          <nav className="cat-chips" aria-label="Rental categories">
-            {categories
-              .filter((c) => c.id !== "gaming-trucks")
-              .map((c) => {
-                const Icon = catIcon[c.id] ?? Sparkles;
-                return (
-                  <Link key={c.id} className="cat-chip" to="/rentals" search={{ category: c.id }}>
-                    <Icon aria-hidden="true" />
-                    {c.name}
-                  </Link>
-                );
-              })}
-          </nav>
-          <div className="gzgrid">
-            {popular.map((l) => (
-              <ProductCard key={l.slug} l={l} />
-            ))}
-          </div>
-          <p style={{ marginTop: 24 }}>
-            <Link className="btn btn-ghost btn-sm" to="/rentals">
-              See all rentals
+          <div className="proof-head">
+            <SecHead
+              title="See the party setup"
+              lead="A real look inside our trailers: wall-to-wall screens, shared games and room for the group."
+            />
+            <Link className="btn btn-ghost" to="/gaming-trucks">
+              Meet Our Trailers
             </Link>
-          </p>
+          </div>
+          <Bento />
+          <div className="proof-reviews">
+            <RatingBadge cls="big" />
+            <div className="rating-copy">
+              <h3>Parents and party hosts rate us 5 stars</h3>
+              <p className="muted">
+                Every party includes a Game Coach, climate control and power supplied by us.
+              </p>
+              <div className="row-actions">
+                <Link className="btn btn-lime btn-sm" to="/booking-gaming-trailer">
+                  Book a Gaming Trailer
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── EVENT ATTRACTIONS ── */}
-      {attractionCards.length > 0 && (
-        <section className="sec sec-alt">
+      {big.length > 0 && (
+        <section className="sec fx fx-4 fx-edge" id="attractions">
           <div className="wrap">
-            <div className="sec-head">
-              <p className="eyebrow">Add-ons &amp; extras</p>
-              <h2>Event attractions</h2>
-              <p>Tap any attraction to add it to your event quote below.</p>
+            <div className="proof-head">
+              <SecHead
+                title="Large attractions for bigger events"
+                lead="From company family days and school fairs to community festivals and larger celebrations, choose one attraction or build a complete event. A gaming trailer is optional."
+              />
+              <Link className="btn btn-ghost hide-sm" to="/rentals">
+                View All Attractions
+              </Link>
             </div>
-            <div className="attractions-grid">
-              {attractionCards.map((a) => {
-                const checked = checkedAttractions.includes(a.id);
-                return (
-                  <label key={a.id} className={`attraction-card${checked ? " checked" : ""}`}>
-                    <img src={a.img} alt={a.name} loading="lazy" />
-                    <div className="attraction-info">
-                      <span className="attraction-name">{a.name}</span>
-                      {a.price > 0 && (
-                        <span className="attraction-price">From {dollars(a.price)}</span>
-                      )}
-                      <span className="attraction-cb-wrap">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleAttraction(a.id)}
-                          aria-label={`Add ${a.name} to quote`}
-                        />
-                        <span>{checked ? "Added to quote" : "Add to quote"}</span>
-                      </span>
-                    </div>
-                  </label>
-                );
-              })}
+            <div className="chips-scroll">
+              <div className="chips" role="group" aria-label="Rental categories">
+                <Link className="chip" to="/rentals">
+                  All
+                </Link>
+                {categories
+                  .filter((c) => c.id !== "gaming-trucks" && listings.some((l) => l.category === c.id))
+                  .map((c) => (
+                    <Link key={c.id} className="chip" to="/rentals" search={{ cat: c.id } as never}>
+                      {c.name}
+                    </Link>
+                  ))}
+              </div>
             </div>
-            <p className="attractions-note">Quote-only. Availability confirmed separately.</p>
+            <div className="pgrid">
+              {big.map((l) => (
+                <PartnerCard key={l.slug} l={l} cat={catName(l.category)} />
+              ))}
+            </div>
+            <p className="center-actions">
+              <Link className="btn btn-lime" to="/rentals">
+                View All Attractions
+              </Link>
+            </p>
+            <p className="fine center">
+              Attractions are quoted with your event. Nothing is reserved or charged until you accept your
+              quote.
+            </p>
           </div>
         </section>
       )}
 
-      {/* ── BUILD YOUR EVENT FORM (multi-item quote; the hero widget books the trailer) ── */}
-      <section className="sec build-event-sec" id="build-event">
-        <div className="wrap build-event-wrap">
-          <div className="build-event-left">
-            <h2>Planning something bigger?</h2>
-            <p>
-              Corporate, school or a party with several attractions? Tell us about it and we'll put
-              together a plan with the right gaming, attractions and add-ons.
-            </p>
-          </div>
-          <form
-            ref={buildFormRef}
-            className="build-event-form"
-            onSubmit={handleBuildSubmit}
-            noValidate
-          >
-            {buildStatus === "done" ? (
-              <div className="build-success">
-                <p>Thanks! We'll be in touch within one business day to plan your event.</p>
-              </div>
-            ) : (
-              <>
-                <div className="build-row">
-                  <label>
-                    Name *
-                    <input
-                      required
-                      type="text"
-                      autoComplete="name"
-                      placeholder="Your full name"
-                      value={buildName}
-                      onChange={(e) => setBuildName(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Email *
-                    <input
-                      required
-                      type="email"
-                      autoComplete="email"
-                      placeholder="you@email.com"
-                      value={buildEmail}
-                      onChange={(e) => setBuildEmail(e.target.value)}
-                    />
-                  </label>
-                </div>
-                <div className="build-row">
-                  <div className="build-field">
-                    Event date *
-                    <DateField value={buildDate} onChange={setBuildDate} aria-label="Event date" />
-                  </div>
-                  <label>
-                    City / postal code *
-                    <input
-                      required
-                      type="text"
-                      placeholder="e.g. Brampton or L6P"
-                      value={buildCity}
-                      onChange={(e) => setBuildCity(e.target.value)}
-                    />
-                  </label>
-                </div>
-                <div className="build-row">
-                  <label>
-                    Phone (optional)
-                    <input
-                      type="tel"
-                      autoComplete="tel"
-                      placeholder="Your phone number"
-                      value={buildPhone}
-                      onChange={(e) => setBuildPhone(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Budget (optional)
-                    <select value={buildBudget} onChange={(e) => setBuildBudget(e.target.value)}>
-                      {budgets.map((b) => (
-                        <option key={b}>{b}</option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <label className="build-full">
-                  Message (optional)
-                  <textarea
-                    rows={3}
-                    placeholder="Group size, venue, anything special…"
-                    value={buildMessage}
-                    onChange={(e) => setBuildMessage(e.target.value)}
-                  />
-                </label>
-                {checkedAttractions.length > 0 && (
-                  <p className="build-interests">
-                    Adding to your quote:{" "}
-                    {checkedAttractions
-                      .map((id) => attractions.find((a) => a.id === id)?.name)
-                      .filter(Boolean)
-                      .join(", ")}
-                  </p>
-                )}
-                <button
-                  className="btn btn-lime build-submit"
-                  type="submit"
-                  disabled={buildStatus === "sending"}
-                >
-                  {buildStatus === "sending" ? "Sending…" : "Request My Event Plan"}
-                </button>
-                {buildStatus === "error" && (
-                  <p className="build-error">
-                    Something went wrong. Please call (437) 775-6910 or try again.
-                  </p>
-                )}
-              </>
-            )}
-          </form>
-        </div>
-      </section>
-
-      {/* ── BUILT FOR YOUR EVENT ── */}
-      <section className="sec sec-alt">
-        <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow">Every occasion</p>
-            <h2>Built for your event</h2>
-          </div>
-          <div className="occ">
-            {eventTypes.map((e) => (
-              <Link key={e.slug} to="/events/$type" params={{ type: e.slug }}>
-                <img src={e.image} alt={`${e.name} with Game Zone Events`} loading="lazy" />
-                <span className="ov">
-                  <h3>{e.name}</h3>
-                  <p>{e.headline}</p>
-                </span>
+      {fam.length > 0 && (
+        <section className="sec alt fx fx-3" id="family-rentals">
+          <div className="wrap">
+            <div className="proof-head">
+              <SecHead
+                title="Family party rentals"
+                lead="Bounce combos, toddler play and party extras for smaller celebrations. Rent one on its own or add it to a gaming party."
+              />
+              <Link className="btn btn-ghost hide-sm" to="/rentals">
+                View Family Rentals
               </Link>
-            ))}
+            </div>
+            <div className="pgrid pgrid-4">
+              {fam.map((l) => (
+                <PartnerCard key={l.slug} l={l} cat={catName(l.category)} />
+              ))}
+            </div>
           </div>
+        </section>
+      )}
+
+      <section className="sec fx fx-2b" id="build-event">
+        <div className="wrap split">
+          <div>
+            <SecHead
+              title="Build your event with us"
+              lead="Tell us your date, location and what you have in mind. We’ll help put together a suitable plan. No need to know every detail yet."
+            />
+            <ul className="ticks">
+              <li>One enquiry for gaming and event rentals</li>
+              <li>We check dates, delivery and setup together</li>
+              <li>No payment until you approve a quote</li>
+            </ul>
+          </div>
+          <PlannerForm />
         </div>
       </section>
 
-      {/* ── GALLERY — real Game Zone trailer photos only ── */}
       <section className="sec">
-        <div className="wrap">
-          <div className="sec-head">
-            <p className="eyebrow c">Real parties</p>
-            <h2>Inside the Game Zone trailer</h2>
-            <p>Real photos from Game Zone parties — the screens, the lounge and the players.</p>
-          </div>
-          <div className="gal">
-            {gallery.map((g) => (
-              <figure key={g.alt}>
-                <img src={g.src} alt={g.alt} loading="lazy" />
-                <figcaption>
-                  <b>{g.caption}</b>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-          <p style={{ marginTop: 24 }}>
-            <Link className="btn btn-ghost btn-sm" to="/gaming-trucks">
-              Tour the trailers
+        <div className="wrap route-cards">
+          <Link className="route-card" to="/rentals">
+            <img src="/iz/rentals/dragon-castle-combo.jpg" alt="" loading="lazy" width={600} height={400} />
+            <span>
+              <h3>Inflatables &amp; Event Rentals</h3>
+              <p>Mechanical bull, climbing wall, obstacle courses, bouncers and more for your event quote.</p>
+              <b>Browse rentals</b>
+            </span>
+          </Link>
+          <Link className="route-card" to="/groups">
+            <img src="/iz/corporate.webp" alt="" loading="lazy" width={600} height={400} />
+            <span>
+              <h3>Corporate &amp; Schools</h3>
+              <p>Team events, school days and camps from $799 for 2 hours.</p>
+              <b>Plan a group event</b>
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="sec alt fx fx-3 fx-soft">
+        <div className="wrap faq-wrap">
+          <SecHead title="Good to know" />
+          <FaqList faqs={FAQS.filter((f) => f.home).slice(0, 7)} />
+          <p className="row-actions">
+            <Link className="btn btn-ghost btn-sm" to="/faq">
+              View All FAQs
+            </Link>
+            <Link className="btn btn-text btn-sm" to="/locations">
+              See service areas
             </Link>
           </p>
-        </div>
-      </section>
-
-      {/* ── FAQ ── */}
-      <section className="sec">
-        <div className="wrap faq-wrap">
-          <div>
-            <div className="sec-head">
-              <p className="eyebrow c">Good to know</p>
-              <h2>Frequently asked questions</h2>
-            </div>
-            <div className="faq">
-              {faqs
-                .filter((f) => f.home)
-                .map((f) => (
-                  <details key={f.q}>
-                    <summary>{f.q}</summary>
-                    <p>{f.a}</p>
-                  </details>
-                ))}
-            </div>
-            <p style={{ marginTop: 18 }}>
-              <Link className="btn btn-ghost btn-sm" to="/faq">
-                See all FAQs
-              </Link>
-            </p>
-          </div>
-          <aside className="faq-help">
-            <MessageCircle aria-hidden="true" />
-            <h3>Still have questions?</h3>
-            <p>Message us on WhatsApp or call — a real person on the Game Zone team answers.</p>
-            <a
-              className="btn btn-lime btn-sm"
-              href="https://wa.me/14377756910?text=Hi%21%20I%20have%20a%20question%20about%20a%20gaming%20trailer%20party"
-              target="_blank"
-              rel="noopener"
-            >
-              WhatsApp us
-            </a>
-            <a className="btn btn-ghost btn-sm" href="tel:+14377756910">
-              <Phone aria-hidden="true" /> (437) 775-6910
-            </a>
-          </aside>
         </div>
       </section>
     </>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Table and chairs">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#171c2b"/>
+      <stop offset="1" stop-color="#0b0e17"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <g fill="none" stroke="#00f0ff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <!-- table -->
+    <path d="M400 360 H800"/>
+    <path d="M430 360 V560M770 360 V560"/>
+    <path d="M430 450 H770"/>
+    <!-- left chair -->
+    <path d="M300 280 V560M300 440 H370 V560"/>
+    <!-- right chair -->
+    <path d="M900 280 V560M900 440 H830 V560"/>
+  </g>
+  <g fill="none" stroke="#1b78fb" stroke-width="12" stroke-linecap="round">
+    <path d="M520 340 v-50M600 340 v-70M680 340 v-50"/>
+  </g>
+  <text x="600" y="712" text-anchor="middle" font-family="Manrope, Segoe UI, Helvetica, Arial, sans-serif" font-size="34" font-weight="600" fill="#aab1c6" letter-spacing="1">Tables &amp; chairs · photo coming soon</text>
+</svg>

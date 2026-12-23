@@ -480,6 +480,9 @@ export const availabilityLeadInput = z.object({
   eventType: z.string().trim().max(60).default(""),
   address: z.string().trim().max(200).default(""),
   interests: z.array(z.string().trim().max(60)).max(20).default([]),
+  guests: z.string().trim().max(20).default(""),
+  budget: z.string().trim().max(40).default(""),
+  message: z.string().trim().max(4000).default(""),
   hp: z.string().optional(),
 });
 

@@ -132,7 +132,7 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       {/* `dark` keeps the Tailwind-styled public pages (cart, checkout, product) in the same
           dark palette as the redesign until each one is ported to the gz classes. */}
-      <body className={bare ? "gzadmin dark" : "gz dark"}>
+      <body className={bare ? "gzadmin dark" : "gz dark has-mbar"}>
         {children}
         <Scripts />
       </body>

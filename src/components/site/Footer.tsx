@@ -1,64 +1,63 @@
 import { Link } from "@tanstack/react-router";
-import logo from "@/assets/game-zone-logo.webp";
+import { WA_URL } from "./icons";
 
-// Markup and copy follow the client's approved redesign (gamezoneevent.xo.je).
+// Ismail's v2.8.1 footer (views/site.js layout()), with this site's old-WordPress URLs.
 export function Footer() {
   return (
-    <footer>
+    <footer className="site-foot">
       <div className="wrap">
         <div className="fgrid">
-          <div>
-            <img src={logo} alt="GameZone Events logo" width={98} height={64} loading="lazy" />
-            <p style={{ marginTop: 14, maxWidth: 300 }}>
-              Mobile gaming trailer parties with a Game Coach, across the GTA and Ontario.
+          <div className="fbrand">
+            <img
+              src="/iz/logo-full.webp"
+              srcSet="/iz/logo-full.webp 1x, /iz/logo-full@2x.webp 2x"
+              alt="GameZone Events"
+              width={200}
+              height={103}
+              loading="lazy"
+            />
+            <p>
+              Hosted mobile gaming and coordinated event options for birthdays, schools, companies and
+              community gatherings across the GTA and selected Ontario areas.
+            </p>
+            <p className="fcontact">
+              <a href="tel:+14377756910">(437) 775-6910</a>
+              <br />
+              <a href="mailto:info@gamezoneevents.ca">info@gamezoneevents.ca</a>
             </p>
             <p className="fsocial">
-              <a
-                href="https://www.instagram.com/gamezoneevents"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                @gamezoneevents
+              <a href="https://www.instagram.com/gamezoneevents" target="_blank" rel="noopener">
+                Instagram
               </a>
-            </p>
-            <div className="fquick">
-              <a className="btn btn-lime btn-sm" href="tel:+14377756910">
-                Call
-              </a>
-              <a
-                className="btn btn-ghost btn-sm"
-                href="https://wa.me/14377756910"
-                target="_blank"
-                rel="noopener"
-              >
+              <a href={WA_URL} target="_blank" rel="noopener">
                 WhatsApp
               </a>
-            </div>
+            </p>
           </div>
           <div>
-            <h4>Book</h4>
+            <h3>Gaming</h3>
             <ul>
+              <li>
+                <Link to="/booking-gaming-trailer">Book a Gaming Trailer</Link>
+              </li>
               <li>
                 <Link to="/gaming-trucks">Gaming Trailers</Link>
               </li>
               <li>
-                <Link to="/rentals">Rentals</Link>
+                <Link to="/events/$type" params={{ type: "birthdays" }}>
+                  Birthday Parties
+                </Link>
               </li>
               <li>
-                <Link to="/cart">Your Cart</Link>
-              </li>
-              <li>
-                <Link to="/booking-gaming-trailer">Book a Gaming Trailer</Link>
+                <Link to="/party-packages">Party Packages</Link>
               </li>
             </ul>
           </div>
           <div>
-            <h4>Events</h4>
+            <h3>Events</h3>
             <ul>
               <li>
-                <Link to="/events/$type" params={{ type: "birthdays" }}>
-                  Birthdays
-                </Link>
+                <Link to="/rentals">Inflatables &amp; Event Rentals</Link>
               </li>
               <li>
                 <Link to="/events/$type" params={{ type: "corporate" }}>
@@ -67,57 +66,56 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/events/$type" params={{ type: "schools" }}>
-                  Schools
+                  Schools &amp; Camps
                 </Link>
               </li>
               <li>
-                <Link to="/events/$type" params={{ type: "summer-camps" }}>
-                  Summer Camps
-                </Link>
+                <Link to="/inquiry">Build Your Event</Link>
               </li>
               <li>
-                <Link to="/events/$type" params={{ type: "graduations" }}>
-                  Graduations
-                </Link>
+                <Link to="/events">All events</Link>
               </li>
             </ul>
           </div>
           <div>
-            <h4>Company</h4>
+            <h3>Help</h3>
             <ul>
               <li>
-                <Link to="/about">About</Link>
+                <Link to="/locations">Service Areas</Link>
               </li>
               <li>
                 <Link to="/faq">FAQ</Link>
               </li>
               <li>
-                <Link to="/blog">Blog</Link>
+                <Link to="/about">About</Link>
               </li>
               <li>
                 <Link to="/contact">Contact</Link>
               </li>
               <li>
-                <Link to="/terms">Refund &amp; Cancellation</Link>
+                <Link to="/blog">Party ideas</Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3>Policies</h3>
+            <ul>
+              <li>
+                <Link to="/terms">Booking Terms</Link>
               </li>
               <li>
-                <Link to="/privacy">Privacy Policy</Link>
+                <Link to="/terms" hash="cancellation">
+                  Refund &amp; Cancellation
+                </Link>
               </li>
               <li>
-                <Link to="/locations">Service Areas</Link>
-              </li>
-              <li>
-                <a href="mailto:info@gamezoneevents.ca">info@gamezoneevents.ca</a>
-              </li>
-              <li>
-                <a href="tel:+14377756910">(437) 775-6910</a>
+                <Link to="/privacy">Privacy</Link>
               </li>
             </ul>
           </div>
         </div>
         <div className="fbot">
-          <span>© 2026 GameZone Events · Greater Toronto Area</span>
-          <span>Game Coach on every booking · Travel from $75</span>
+          <span>© {new Date().getFullYear()} GameZone Events · Ontario</span>
         </div>
       </div>
     </footer>

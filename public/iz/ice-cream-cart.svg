@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Ice cream cart">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#171c2b"/>
+      <stop offset="1" stop-color="#0b0e17"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <g fill="none" stroke="#00f0ff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <!-- umbrella -->
+    <path d="M420 270 Q600 130 780 270 Z"/>
+    <path d="M480 270 Q600 170 720 270"/>
+    <path d="M600 165 V150"/>
+    <path d="M600 270 V340"/>
+    <!-- cart body -->
+    <rect x="410" y="340" width="380" height="190" rx="18"/>
+    <path d="M410 395 H790"/>
+    <!-- handle -->
+    <path d="M790 370 H850 V320"/>
+    <!-- wheels -->
+    <circle cx="480" cy="580" r="42"/>
+    <circle cx="720" cy="580" r="42"/>
+    <path d="M480 530 V538M720 530 V538"/>
+  </g>
+  <!-- cone on the cart front -->
+  <g fill="none" stroke="#1b78fb" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M560 455 L600 515 L640 455 Z"/>
+    <path d="M555 455 a45 45 0 0 1 90 0"/>
+    <path d="M578 470 l44 0M588 488 l24 0"/>
+  </g>
+  <text x="600" y="712" text-anchor="middle" font-family="Manrope, Segoe UI, Helvetica, Arial, sans-serif" font-size="34" font-weight="600" fill="#aab1c6" letter-spacing="1">Ice cream cart · photo coming soon</text>
+</svg>

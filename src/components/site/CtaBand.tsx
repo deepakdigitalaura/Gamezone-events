@@ -1,29 +1,25 @@
-import { useState } from "react";
-import { AvailabilityModal } from "./AvailabilityModal";
+import { Link, useRouterState } from "@tanstack/react-router";
 
-/**
- * The design's lime band above the footer, on every public page. Wording per the Dec 14 design
- * handoff §12 (no "weekends book out" scarcity line); it opens the same availability popup.
- */
+/** Ismail's closing band above the footer (layout() .closing). Hidden inside the booking flow. */
 export function CtaBand() {
-  const [open, setOpen] = useState(false);
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  if (/^\/(book|booking-gaming-trailer|cart|b\/)/.test(path)) return null;
   return (
-    <section className="cta">
-      <div className="wrap">
+    <section className="closing">
+      <div className="wrap closing-in">
         <div>
-          <h2>Ready to plan your gaming party?</h2>
-          <p>Check your date and location. Travel is shown before you pay.</p>
+          <h2>Ready to play?</h2>
+          <p>Choose your date and gaming time. Travel and your complete total are shown before payment.</p>
         </div>
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <button className="btn" type="button" onClick={() => setOpen(true)}>
-            Check Availability
-          </button>
-          <a className="btn btn-call-outline" href="tel:+14377756910">
-            Call 437-775-6910
+        <div className="row-actions">
+          <Link className="btn btn-dark" to="/booking-gaming-trailer">
+            Book a Gaming Trailer
+          </Link>
+          <a className="btn btn-outline-dark" href="tel:+14377756910">
+            Call (437) 775-6910
           </a>
         </div>
       </div>
-      <AvailabilityModal open={open} onOpenChange={setOpen} />
     </section>
   );
 }

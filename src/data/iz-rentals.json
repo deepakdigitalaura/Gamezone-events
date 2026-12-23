@@ -1,0 +1,362 @@
+[
+ {
+  "name": "Mechanical Bull",
+  "cat": "Signature Attractions",
+  "price": 1200,
+  "unit": "3 hours",
+  "summary": "Adult-oriented parties and suitable corporate events. Rider and operating limits are confirmed in your quote.",
+  "image": "/iz/rentals/mechanical-bull.jpg",
+  "featured": 1
+ },
+ {
+  "name": "Rock Climbing Wall",
+  "cat": "Signature Attractions",
+  "price": 1200,
+  "unit": "3 hours",
+  "summary": "School fairs, community events and company family days. Ages, site and staffing are confirmed in your quote.",
+  "image": "/iz/rentals/rock-climbing-wall.jpg",
+  "featured": 1
+ },
+ {
+  "name": "Axe Throwing Trailer",
+  "cat": "Signature Attractions",
+  "price": 1200,
+  "unit": "3 hours",
+  "summary": "Adult and group entertainment. The activity format and operating requirements are confirmed in your quote.",
+  "image": "/iz/rentals/axe-throwing-trailer.jpg",
+  "featured": 1
+ },
+ {
+  "name": "Colossal Double Rush Obstacle Course",
+  "cat": "Obstacle Courses",
+  "price": 1490,
+  "unit": "4 hours",
+  "summary": "Large school, camp and community activity zones with two racers side by side.",
+  "image": "/iz/rentals/colossal-double-rush-obstacle-course.jpg",
+  "featured": 1
+ },
+ {
+  "name": "Log Slammer",
+  "cat": "Signature Attractions",
+  "price": 1200,
+  "unit": "3 hours",
+  "summary": "A hosted group challenge. Participant suitability and operating scope are confirmed in your quote.",
+  "image": "/iz/rentals/log-slammer.png",
+  "featured": 1
+ },
+ {
+  "name": "The Escape Rig (Mobile Escape Room)",
+  "cat": "Signature Attractions",
+  "price": 1000,
+  "unit": "3 hours",
+  "summary": "Team challenges and group events. We explain the format and group sizes in your quote.",
+  "image": "/iz/rentals/the-escape-rig-mobile-escape-room.jpg",
+  "featured": 1
+ },
+ {
+  "name": "Fun Express Trackless Train",
+  "cat": "Signature Attractions",
+  "price": 1320,
+  "unit": "3 hours",
+  "summary": "Company family days, school fairs and community celebrations.",
+  "image": "/iz/rentals/fun-express-trackless-train.jpg",
+  "featured": 1
+ },
+ {
+  "name": "9 Hole Mini Golf",
+  "cat": "Interactive Games",
+  "price": 780,
+  "unit": "day",
+  "summary": "Mixed-age company, community and larger private events. The venue footprint is confirmed in your quote.",
+  "image": "/iz/rentals/9-hole-mini-golf-v2.webp",
+  "featured": 1
+ },
+ {
+  "name": "Smile Express Train",
+  "cat": "Signature Attractions",
+  "price": 1320,
+  "unit": "3 hours",
+  "summary": "A second trackless train for family days, fairs and community events.",
+  "image": "/iz/rentals/smile-express-train.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Wrecking Ball",
+  "cat": "Interactive Games",
+  "price": 885,
+  "unit": "4 hours",
+  "summary": "A head-to-head inflatable challenge for teens and adults.",
+  "image": "/iz/rentals/wrecking-ball.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Dual Lane Axe Throwing Inflatable",
+  "cat": "Interactive Games",
+  "price": 472.5,
+  "unit": "4 hours",
+  "summary": "Soft-axe throwing for mixed ages, side by side.",
+  "image": "/iz/rentals/dual-lane-axe-throwing-inflatable.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Big Top Castle Maze",
+  "cat": "Interactive Games",
+  "price": 892.5,
+  "unit": "4 hours",
+  "summary": "A walk-through inflatable maze for school and community events.",
+  "image": "/iz/rentals/big-top-castle-maze.png",
+  "featured": 0
+ },
+ {
+  "name": "Corn Maze",
+  "cat": "Interactive Games",
+  "price": 945,
+  "unit": "4 hours",
+  "summary": "An inflatable maze for fall fairs, schools and family days.",
+  "image": "/iz/rentals/corn-maze.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Half Court Press Basketball",
+  "cat": "Interactive Games",
+  "price": 395,
+  "unit": "4 hours",
+  "summary": "Inflatable basketball for sports days and team events.",
+  "image": "/iz/rentals/half-court-press-basketball.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Giant Twister",
+  "cat": "Interactive Games",
+  "price": 277.5,
+  "unit": "4 hours",
+  "summary": "A crowd-pleasing classic at a giant scale.",
+  "image": "/iz/rentals/giant-twister.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Human Foosball Arena",
+  "cat": "Interactive Games",
+  "price": 735,
+  "unit": "4 hours",
+  "summary": "Team play for corporate events, schools and camps.",
+  "image": "/iz/rentals/human-foosball-arena.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Adrenaline Rush Obstacle Course",
+  "cat": "Obstacle Courses",
+  "price": 1075,
+  "unit": "4 hours",
+  "summary": "A long racing course for schools, camps and community events.",
+  "image": "/iz/rentals/adrenaline-rush-obstacle-course.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Junior Rush Obstacle Course",
+  "cat": "Obstacle Courses",
+  "price": 977.5,
+  "unit": "4 hours",
+  "summary": "A smaller racing course for younger groups.",
+  "image": "/iz/rentals/junior-rush-obstacle-course.png",
+  "featured": 0
+ },
+ {
+  "name": "Camo Obstacle Course (40 ft)",
+  "cat": "Obstacle Courses",
+  "price": 730,
+  "unit": "4 hours",
+  "summary": "A 40-foot course for backyards, schools and camps.",
+  "image": "/iz/rentals/camo-obstacle-course-40-ft.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Triple Threat Obstacle Course (38 ft)",
+  "cat": "Obstacle Courses",
+  "price": 1130,
+  "unit": "4 hours",
+  "summary": "A three-lane course for bigger groups.",
+  "image": "/iz/rentals/triple-threat-obstacle-course-38-ft.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Dragon Castle Combo",
+  "cat": "Bouncers & Slides",
+  "price": 445.5,
+  "unit": "4 hours",
+  "summary": "A bounce and slide combo for birthday parties and family events.",
+  "image": "/iz/rentals/dragon-castle-combo.jpg",
+  "featured": 2
+ },
+ {
+  "name": "Jurassic Adventure Land Combo",
+  "cat": "Bouncers & Slides",
+  "price": 477.5,
+  "unit": "4 hours",
+  "summary": "A dinosaur-themed bounce and slide combo.",
+  "image": "/iz/rentals/jurassic-adventure-land-combo.jpg",
+  "featured": 2
+ },
+ {
+  "name": "Purple Castle Combo",
+  "cat": "Bouncers & Slides",
+  "price": 445.5,
+  "unit": "4 hours",
+  "summary": "A castle bounce and slide combo for backyard parties.",
+  "image": "/iz/rentals/purple-castle-combo.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Pink Princess Castle Jump and Slide",
+  "cat": "Bouncers & Slides",
+  "price": 0,
+  "unit": "4 hours",
+  "summary": "A princess-themed jump and slide for younger guests.",
+  "image": "/iz/rentals/pink-princess-castle-jump-and-slide.jpg",
+  "featured": 0
+ },
+ {
+  "name": "C4 Fun Combo",
+  "cat": "Bouncers & Slides",
+  "price": 445.5,
+  "unit": "4 hours",
+  "summary": "A four-in-one combo with bounce area, climb and slide.",
+  "image": "/iz/rentals/c4-fun-combo-v2.webp",
+  "featured": 0
+ },
+ {
+  "name": "Giant Combo",
+  "cat": "Bouncers & Slides",
+  "price": 445.5,
+  "unit": "4 hours",
+  "summary": "A large six-in-one combo for bigger parties.",
+  "image": "/iz/rentals/giant-combo-v2.webp",
+  "featured": 0
+ },
+ {
+  "name": "Paradise Jump and Slide",
+  "cat": "Bouncers & Slides",
+  "price": 445.5,
+  "unit": "4 hours",
+  "summary": "A tropical jump and slide for summer parties.",
+  "image": "/iz/rentals/paradise-jump-and-slide.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Screamer Slide (20 ft Dual Lane)",
+  "cat": "Bouncers & Slides",
+  "price": 1020,
+  "unit": "4 hours",
+  "summary": "A tall dual-lane slide for school and community events.",
+  "image": "/iz/rentals/screamer-slide-20-ft-dual-lane.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Animal Kingdom Toddler Bouncer",
+  "cat": "Toddler Bouncers",
+  "price": 477.5,
+  "unit": "4 hours",
+  "summary": "Toddler play for the youngest guests at family parties.",
+  "image": "/iz/rentals/animal-kingdom-toddler-bouncer.jpg",
+  "featured": 2
+ },
+ {
+  "name": "Clown Toddler Bouncer",
+  "cat": "Toddler Bouncers",
+  "price": 0,
+  "unit": "4 hours",
+  "summary": "A small bouncer for toddlers.",
+  "image": "/iz/rentals/clown-toddler-bouncer.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Pirate Bounce and Slide",
+  "cat": "Toddler Bouncers",
+  "price": 477.5,
+  "unit": "4 hours",
+  "summary": "A pirate-themed bounce and slide for little ones.",
+  "image": "/iz/rentals/pirate-bounce-and-slide.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Big Jenga",
+  "cat": "Yard & Carnival Games",
+  "price": 68.25,
+  "unit": "day",
+  "summary": "A giant stacking game for guests of all ages.",
+  "image": "/iz/rentals/big-jenga.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Connect 4",
+  "cat": "Yard & Carnival Games",
+  "price": 95,
+  "unit": "day",
+  "summary": "An oversized Connect 4 for all ages.",
+  "image": "/iz/rentals/connect-4.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Corn Hole Toss",
+  "cat": "Yard & Carnival Games",
+  "price": 68.25,
+  "unit": "day",
+  "summary": "A classic bean bag toss for between activities.",
+  "image": "/iz/rentals/corn-hole-toss.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Giant Yard Pong",
+  "cat": "Yard & Carnival Games",
+  "price": 315,
+  "unit": "day",
+  "summary": "Giant pong for outdoor parties and team events.",
+  "image": "/iz/rentals/giant-yard-pong.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Guess Who? (Giant)",
+  "cat": "Yard & Carnival Games",
+  "price": 125,
+  "unit": "day",
+  "summary": "A giant version of the classic guessing game.",
+  "image": "/iz/rentals/guess-who-giant.png",
+  "featured": 0
+ },
+ {
+  "name": "Prize Wheels",
+  "cat": "Yard & Carnival Games",
+  "price": 120,
+  "unit": "day",
+  "summary": "Spin-to-win wheels for fairs, promotions and parties.",
+  "image": "/iz/rentals/prize-wheels.jpg",
+  "featured": 0
+ },
+ {
+  "name": "Popcorn Machine",
+  "cat": "Fun Food",
+  "price": 180,
+  "unit": "day",
+  "summary": "Fresh popcorn for parties, fairs and movie nights. Supplies are quoted separately.",
+  "image": "/iz/rentals/popcorn-machine.png",
+  "featured": 2
+ },
+ {
+  "name": "Soft Serve Ice Cream Machine",
+  "cat": "Fun Food",
+  "price": 484,
+  "unit": "day",
+  "summary": "Single-flavour soft serve for summer parties and events.",
+  "image": "/iz/rentals/soft-serve-ice-cream-machine-v2.webp",
+  "featured": 0
+ },
+ {
+  "name": "Paddle Boats and Lagoon",
+  "cat": "Water Fun",
+  "price": 895,
+  "unit": "4 hours",
+  "summary": "A seasonal water attraction for summer events.",
+  "image": "/iz/rentals/paddle-boats-and-lagoon.png",
+  "featured": 0
+ }
+]

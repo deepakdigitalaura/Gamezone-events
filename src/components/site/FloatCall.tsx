@@ -1,53 +1,43 @@
-import { Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Mail, MessageCircle, Phone, X } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useCart } from "@/lib/cart";
+import { CallIcon, WA_URL, WaIcon } from "./icons";
 
-const WA =
-  "https://wa.me/14377756910?text=Hi%21%20I%20want%20to%20book%20a%20gaming%20truck%20party";
-
-// Quick contact (.floatcall in src/styles/gamezone.css). Desktop: ONE button that expands into
-// Call / WhatsApp / Email, so three bubbles no longer cover the right edge. Mobile: a slim sticky
-// bottom bar with Book / Call / WhatsApp instead, which never sits on top of page content.
+// Ismail's quick-contact pieces (layout() .mbar + .floatcall): a mobile bottom bar whose main
+// button follows the page (gaming → book, rentals → quote, cart → keep browsing) and the desktop
+// call/WhatsApp bubbles. CSS decides which one shows at each width.
 export function FloatCall() {
-  const [open, setOpen] = useState(false);
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const { count } = useCart();
+  const rentals = /^\/(rentals|inquiry)(\/|$)/.test(path);
+  const main =
+    path === "/cart"
+      ? { to: "/rentals", label: "Browse Rentals" }
+      : count > 0 && rentals
+        ? { to: "/cart", label: `View Quote (${count})` }
+        : rentals
+          ? { to: "/inquiry", label: "Get a Quote" }
+          : { to: "/booking-gaming-trailer", label: "Book a Gaming Trailer" };
   return (
     <>
-      <div className={`floatcall${open ? " open" : ""}`} aria-label="Quick contact">
-        {open && (
-          <div className="floatcall-list" id="floatcall-list">
-            <a href="tel:+14377756910">
-              <Phone aria-hidden="true" /> Call (437) 775-6910
-            </a>
-            <a href={WA} target="_blank" rel="noopener">
-              <MessageCircle aria-hidden="true" /> WhatsApp
-            </a>
-            <a href="mailto:info@gamezoneevents.ca">
-              <Mail aria-hidden="true" /> Email us
-            </a>
-          </div>
-        )}
-        <button
-          type="button"
-          className="floatcall-toggle"
-          aria-expanded={open}
-          aria-controls="floatcall-list"
-          aria-label={open ? "Close contact options" : "Contact us"}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X aria-hidden="true" /> : <MessageCircle aria-hidden="true" />}
-        </button>
-      </div>
-      <nav className="mobilebar" aria-label="Quick actions">
-        <Link className="mb-book" to="/booking-gaming-trailer">
-          Book a Trailer
+      <nav className="mbar" aria-label="Quick actions">
+        <Link className="btn btn-lime mbar-main" to={main.to}>
+          {main.label}
         </Link>
-        <a href="tel:+14377756910" aria-label="Call (437) 775-6910">
-          <Phone aria-hidden="true" /> Call
+        <a className="mbar-ic" href="tel:+14377756910" aria-label="Call (437) 775-6910">
+          <CallIcon />
         </a>
-        <a href={WA} target="_blank" rel="noopener" aria-label="WhatsApp">
-          <MessageCircle aria-hidden="true" /> WhatsApp
+        <a className="mbar-ic wa" href={WA_URL} target="_blank" rel="noopener" aria-label="WhatsApp us">
+          <WaIcon />
         </a>
       </nav>
+      <div className="floatcall" aria-label="Quick contact">
+        <a href="tel:+14377756910" aria-label="Call (437) 775-6910">
+          <CallIcon />
+        </a>
+        <a className="wa" href={WA_URL} target="_blank" rel="noopener" aria-label="WhatsApp us">
+          <WaIcon />
+        </a>
+      </div>
     </>
   );
 }

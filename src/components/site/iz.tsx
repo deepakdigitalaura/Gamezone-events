@@ -1,0 +1,433 @@
+// Shared building blocks of Ismail's v2.8.1 design (views/site.js components), as React on our
+// data. Classes come from src/styles/gamezone.css. Copy is his approved text unless marked.
+import { Link } from "@tanstack/react-router";
+import { useEffect, useState, type ReactNode } from "react";
+import type { Listing } from "@/data/catalog";
+import content from "@/data/iz-content.json";
+import { saveAvailabilityQuote } from "@/lib/truck.functions";
+import { PlayIcon } from "./icons";
+
+export const dollars = (n: number) => `$${Math.round(n).toLocaleString("en-CA")}`;
+
+export function SecHead({ title, lead, h1 }: { title: ReactNode; lead?: ReactNode; h1?: boolean }) {
+  return (
+    <div className="sec-head">
+      {h1 ? <h1>{title}</h1> : <h2>{title}</h2>}
+      {lead && <p>{lead}</p>}
+    </div>
+  );
+}
+
+export function Crumbs({ list }: { list: [string, string][] }) {
+  return (
+    <nav className="crumbs" aria-label="Breadcrumb">
+      <ol>
+        {list.map(([href, label], i) =>
+          i === list.length - 1 ? (
+            <li key={href} aria-current="page">
+              {label}
+            </li>
+          ) : (
+            <li key={href}>
+              <a href={href}>{label}</a>
+            </li>
+          ),
+        )}
+      </ol>
+    </nav>
+  );
+}
+
+// ---------- packages ----------
+export type Pkg = { id: string; name: string; minutes: number; price: number; perks: string[] };
+
+/** His card copy per duration; the price and name always come from our live package rows. */
+const PKG_COPY: Record<number, { tag: string; features: string[]; rec?: true }> = {
+  90: {
+    tag: "A shorter gaming celebration.",
+    features: ["1.5 hours of gaming", "Game Coach included", "Climate-controlled trailer", "We supply the power"],
+  },
+  120: {
+    tag: "More time to settle in and enjoy the games.",
+    features: ["2 hours of gaming", "Game Coach included", "Climate-controlled trailer", "We supply the power"],
+    rec: true,
+  },
+  180: {
+    tag: "Keep the party going, with one eligible activity included.",
+    features: [
+      "3 hours of gaming",
+      "One included activity: VR, Soccer Dart or Basketball",
+      "Game Coach included",
+      "Climate-controlled trailer",
+    ],
+  },
+};
+
+export function PackageCards({ packages, extraHour = 175 }: { packages: Pkg[]; extraHour?: number }) {
+  return (
+    <>
+      <div className="pkgs" id="packages">
+        {packages.map((p) => {
+          const c = PKG_COPY[p.minutes];
+          const hours = p.minutes / 60;
+          return (
+            <article key={p.id} className={`pkg${c?.rec ? " rec" : ""}`}>
+              <div className="pkg-top">
+                <h3>{hours} hours</h3>
+                {c?.rec && <span className="rec-flag">Recommended</span>}
+              </div>
+              <p className="pkg-price">{dollars(p.price)}</p>
+              <p className="pkg-tag">{c?.tag ?? p.name}</p>
+              <ul className="ticks">
+                {(c?.features ?? p.perks).map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+              <Link
+                className={`btn ${c?.rec ? "btn-lime" : "btn-ghost"}`}
+                to="/booking-gaming-trailer"
+                search={{ hours }}
+              >
+                Choose Package
+              </Link>
+            </article>
+          );
+        })}
+      </div>
+      <p className="fine">
+        Prices before travel and HST. Need more time? After 3 hours, gaming is +{dollars(extraHour)} per hour,
+        subject to availability.
+      </p>
+    </>
+  );
+}
+
+export function InclusionNote() {
+  return (
+    <div className="inclusion" id="included">
+      <div>
+        <h3>Three hours? Pick an activity on us.</h3>
+        <p>
+          Choose VR headset, Soccer Dart or Basketball inflatable as your one included activity, subject to
+          stock, site and supervision. You can also decline it; paid extras stay optional.
+        </p>
+      </div>
+      <Link className="btn btn-ghost btn-sm" to="/booking-gaming-trailer" search={{ hours: 3 }}>
+        Book 3 hours
+      </Link>
+    </div>
+  );
+}
+
+// ---------- rentals ----------
+/**
+ * His compact rental card. Partner items are quote-only (client rule), so the one action opens our
+ * real request form for that item rather than a multi-item quote list (that list is not built yet).
+ */
+export function PartnerCard({ l, cat }: { l: Listing; cat?: string | undefined }) {
+  const img = l.images[0] ?? "/iz/tent-3x2.webp";
+  return (
+    <article className="pcard">
+      <Link
+        className="pcard-img fit-cover"
+        to="/rentals/$slug"
+        params={{ slug: l.slug }}
+        tabIndex={-1}
+        aria-hidden="true"
+        style={{ ["--img" as string]: `url('${img}')` }}
+      >
+        <img src={img} alt="" loading="lazy" width={480} height={320} />
+      </Link>
+      {cat && <span className="pcard-badge">{cat}</span>}
+      <div className="pcard-b">
+        <h3>
+          <Link to="/rentals/$slug" params={{ slug: l.slug }}>
+            {l.name}
+          </Link>
+        </h3>
+        {l.short && <p className="pcard-use">{l.short}</p>}
+        <p className="pcard-price quote">Request a quote</p>
+        <Link className="btn btn-lime btn-sm btn-block pcard-add" to="/inquiry" search={{ product: l.slug }}>
+          <span className="sr">{l.name}: </span>Add to Event Quote
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+// ---------- FAQ ----------
+export type Faq = { id: string; q: string; a: string; cat?: string; home?: boolean };
+export const FAQS = content.faqs as Faq[];
+
+export function FaqList({ faqs }: { faqs: Faq[] }) {
+  return (
+    <div className="faq">
+      {faqs.map((f) => (
+        <details key={f.id} id={`faq-${f.id}`}>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+// ---------- photos ----------
+export function Lightbox({ src, alt, onClose }: { src: string | null; alt: string; onClose: () => void }) {
+  useEffect(() => {
+    if (!src) return;
+    document.body.classList.add("no-scroll");
+    const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", k);
+    return () => {
+      document.body.classList.remove("no-scroll");
+      window.removeEventListener("keydown", k);
+    };
+  }, [src, onClose]);
+  if (!src) return null;
+  return (
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label="Photo" onClick={onClose}>
+      <button type="button" className="lb-close" aria-label="Close photo" autoFocus onClick={onClose}>
+        ×
+      </button>
+      <img src={src} alt={alt} />
+    </div>
+  );
+}
+
+/** A video that loads only when the visitor presses play (his data-play behaviour). */
+export function OnDemandVideo({ poster, src, label }: { poster: string; src: string; label: string }) {
+  const [on, setOn] = useState(false);
+  return (
+    <>
+      <video
+        className="ondemand"
+        muted={!on}
+        loop
+        playsInline
+        preload="none"
+        poster={poster}
+        aria-label={label}
+        controls={on}
+        autoPlay={on}
+        {...(on ? { src } : {})}
+      />
+      {!on && (
+        <button type="button" className="playbtn" aria-label="Watch the walkthrough" onClick={() => setOn(true)}>
+          <PlayIcon />
+          <span>Watch the Walkthrough</span>
+        </button>
+      )}
+    </>
+  );
+}
+
+export function Bento() {
+  const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
+  const t = (f: string, cap: string, cls: string) => (
+    <figure className={`bt ${cls}`}>
+      <button
+        type="button"
+        className="zoom"
+        aria-label={`Enlarge photo: ${cap}`}
+        onClick={() => setZoom({ src: `/iz/${f}.webp`, alt: `${cap} inside a GameZone trailer` })}
+      >
+        <img
+          src={`/iz/${f}${cls === "bt-a" || cls === "bt-e" ? "" : "-sm"}.webp`}
+          alt={`${cap} inside a GameZone trailer`}
+          loading="lazy"
+          width={900}
+          height={600}
+        />
+      </button>
+      <figcaption>{cap}</figcaption>
+    </figure>
+  );
+  return (
+    <>
+      <div className="bento">
+        {t("t40-1", "Shared multiplayer games", "bt-a")}
+        {t("photo-back-wall", "Sports, racing and party games", "bt-b")}
+        {t("photo-lounge", "Climate-controlled seating", "bt-c")}
+        <figure className="bt bt-v">
+          <OnDemandVideo poster="/iz/reel.webp" src="/iz/reel.mp4" label="Trailer walkthrough video" />
+        </figure>
+        {t("photo-screens", "Wall-to-wall screens", "bt-d")}
+        {t("t40-2", "Room for the whole group", "bt-e")}
+        {t("photo-two-screens", "Plenty of game choices", "bt-f")}
+      </div>
+      <Lightbox src={zoom?.src ?? null} alt={zoom?.alt ?? ""} onClose={() => setZoom(null)} />
+    </>
+  );
+}
+
+const STAR = "m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z";
+export function Stars() {
+  return (
+    <span className="stars" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <svg key={i} viewBox="0 0 24 24">
+          <path d={STAR} />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+export function RatingBadge({ cls = "" }: { cls?: string }) {
+  return (
+    <div className={`rating-badge ${cls}`} role="img" aria-label="5-star rated on Google Reviews">
+      <span className="rb-tile">
+        <img src="/iz/google-g.svg" alt="" width={34} height={34} />
+      </span>
+      <span className="rb-txt">
+        <Stars />
+        <b>5-Star Rated</b>
+        <span>on Google Reviews</span>
+      </span>
+    </div>
+  );
+}
+
+// ---------- the "Build your event" planner (his plannerForm), saved as a lead ----------
+const OCCASIONS = ["Birthday", "School or camp", "Corporate event", "Graduation", "Youth group", "Community event", "Family celebration", "Other"];
+const BUDGETS = ["Not sure yet", "Under $500", "$500–$1,000", "$1,000–$2,500", "$2,500–$5,000", "$5,000+"];
+const INTERESTS = ["Gaming trailer", "Inflatables", "Interactive activities", "Concessions", "Tents, tables & chairs", "Owned extras (VR, karaoke, yard games)"];
+
+export function PlannerForm() {
+  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [err, setErr] = useState("");
+  const today = new Date().toISOString().slice(0, 10);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const s = (k: string) => String(f.get(k) ?? "");
+    setStatus("sending");
+    setErr("");
+    try {
+      const r = await saveAvailabilityQuote({
+        data: {
+          name: s("name"),
+          email: s("email"),
+          phone: s("phone"),
+          date: f.get("date_flexible") ? "Not sure yet" : s("event_date"),
+          eventType: s("event_type"),
+          address: s("city"),
+          interests: f.getAll("activities").map(String),
+          guests: s("guests"),
+          budget: s("budget"),
+          message: s("message"),
+          hp: s("website"),
+        },
+      });
+      if (r.ok) setStatus("done");
+      else {
+        setErr(r.error);
+        setStatus("error");
+      }
+    } catch {
+      setErr("Something went wrong. Please call 437-775-6910 or try again.");
+      setStatus("error");
+    }
+  }
+
+  if (status === "done")
+    return (
+      <div className="enq panel">
+        <div className="enq-ok" role="status">
+          <h3>Thanks, we’ve got your event details.</h3>
+          <p>Our team will check dates, delivery and setup and get back to you with a plan. No payment is taken until you approve a quote.</p>
+        </div>
+      </div>
+    );
+
+  return (
+    <form className="enq panel" id="build-event-form" onSubmit={submit}>
+      {err && (
+        <div className="err-summary" role="alert">
+          {err}
+        </div>
+      )}
+      <div className="formgrid">
+        <div className="field">
+          <label htmlFor="bf-type">Occasion</label>
+          <select id="bf-type" name="event_type">
+            {OCCASIONS.map((o) => (
+              <option key={o}>{o}</option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="bf-date">
+            Event date <span className="opt">(optional)</span>
+          </label>
+          <span className="date-row">
+            <input id="bf-date" name="event_date" type="date" min={today} />
+            <label className="check small">
+              <input type="checkbox" name="date_flexible" value="Not sure yet" /> Not sure yet
+            </label>
+          </span>
+        </div>
+        <div className="field">
+          <label htmlFor="bf-city">City</label>
+          <input id="bf-city" name="city" required aria-required="true" />
+        </div>
+        <div className="field">
+          <label htmlFor="bf-guests">
+            Approximate guests <span className="opt">(optional)</span>
+          </label>
+          <input id="bf-guests" name="guests" type="number" min={1} />
+        </div>
+        <fieldset className="field full checks">
+          <legend>What are you considering?</legend>
+          {INTERESTS.map((x) => (
+            <label key={x} className="check">
+              <input type="checkbox" name="activities" value={x} /> {x}
+            </label>
+          ))}
+        </fieldset>
+        <div className="field">
+          <label htmlFor="bf-budget">
+            Budget <span className="opt">(optional)</span>
+          </label>
+          <select id="bf-budget" name="budget">
+            {BUDGETS.map((o) => (
+              <option key={o}>{o}</option>
+            ))}
+          </select>
+        </div>
+        <div className="field full">
+          <label htmlFor="bf-msg">
+            Anything else we should know? <span className="opt">(optional)</span>
+          </label>
+          <textarea id="bf-msg" name="message" rows={3} maxLength={4000} placeholder="Venue, timing, indoor or outdoor…" />
+        </div>
+        <div className="field">
+          <label htmlFor="bf-name">Your name</label>
+          <input id="bf-name" name="name" autoComplete="name" required aria-required="true" />
+        </div>
+        <div className="field">
+          <label htmlFor="bf-email">Email</label>
+          <input id="bf-email" name="email" type="email" autoComplete="email" required aria-required="true" />
+        </div>
+        <div className="field">
+          <label htmlFor="bf-phone">Phone</label>
+          <input id="bf-phone" name="phone" type="tel" autoComplete="tel" required aria-required="true" />
+        </div>
+        <div className="hp" aria-hidden="true">
+          <label>
+            Leave this blank
+            <input name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+      </div>
+      <p className="form-actions">
+        <button className="btn btn-lime" type="submit" disabled={status === "sending"}>
+          {status === "sending" ? "Sending…" : "Request My Event Plan"}
+        </button>
+      </p>
+      <p className="fine">This sends an enquiry; it does not reserve equipment or take payment.</p>
+    </form>
+  );
+}

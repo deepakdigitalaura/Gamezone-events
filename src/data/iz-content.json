@@ -1,0 +1,524 @@
+{
+ "faqs": [
+  {
+   "id": "F01",
+   "cat": "Pricing & booking",
+   "q": "How much does a gaming party cost?",
+   "a": "Private gaming: $499 for 1.5 hours, $575 for 2 hours or $699 for 3 hours, before travel and HST. Your complete total appears before payment.",
+   "home": false
+  },
+  {
+   "id": "F02",
+   "cat": "Pricing & booking",
+   "q": "Do weekdays cost less?",
+   "a": "Eligible Monday–Thursday private events can save $50 with a weekday code, excluding holidays. Normal package prices remain the same.",
+   "home": false
+  },
+  {
+   "id": "F03",
+   "cat": "Pricing & booking",
+   "q": "What’s included?",
+   "a": "Your booked gaming time, a Game Coach, climate control and our power. Three-hour private bookings include one eligible activity, subject to suitability and stock.",
+   "home": true
+  },
+  {
+   "id": "F04",
+   "cat": "Pricing & booking",
+   "q": "How is travel charged?",
+   "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay.",
+   "home": true
+  },
+  {
+   "id": "F05",
+   "cat": "Pricing & booking",
+   "q": "Why does travel differ between nearby places?",
+   "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification.",
+   "home": false
+  },
+  {
+   "id": "F06",
+   "cat": "Pricing & booking",
+   "q": "Is there a saving if you’re already nearby?",
+   "a": "Any route-related concession needs a real operational saving and written approval. It is not an automatic travel discount.",
+   "home": false
+  },
+  {
+   "id": "F07",
+   "cat": "Pricing & booking",
+   "q": "Do you have budget options?",
+   "a": "We can discuss a shorter duration or a suitable scope. Only the approved offer on your quote applies; there is no automatic price matching.",
+   "home": false
+  },
+  {
+   "id": "F08",
+   "cat": "Pricing & booking",
+   "q": "Where do you travel?",
+   "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review.",
+   "home": false
+  },
+  {
+   "id": "F09",
+   "cat": "The experience",
+   "q": "How many players can play at once?",
+   "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns.",
+   "home": true
+  },
+  {
+   "id": "F10",
+   "cat": "The experience",
+   "q": "What if we have more guests than that?",
+   "a": "Tell us your total attendance and ages. We can plan rotations, longer time or additional verified setups through a scoped quote.",
+   "home": false
+  },
+  {
+   "id": "F11",
+   "cat": "The experience",
+   "q": "Can we choose a trailer?",
+   "a": "Request either unit. We guarantee a specific trailer only once it’s checked, assigned and listed in your final confirmation.",
+   "home": false
+  },
+  {
+   "id": "F12",
+   "cat": "The experience",
+   "q": "Can adults join in or watch?",
+   "a": "Adults can join within the agreed capacity. Tell us the total group; spectators and access must fit the safe event plan.",
+   "home": false
+  },
+  {
+   "id": "F13",
+   "cat": "The experience",
+   "q": "What ages is it suitable for?",
+   "a": "Share the age range so we can recommend suitable games. VR and outdoor activities have separate verified requirements.",
+   "home": false
+  },
+  {
+   "id": "F14",
+   "cat": "The experience",
+   "q": "Which consoles and games do you have?",
+   "a": "Available platforms and titles vary by assigned setup. Tell us your favourites; specific games, modes and connection needs require confirmation.",
+   "home": false
+  },
+  {
+   "id": "F15",
+   "cat": "The experience",
+   "q": "Can we play online?",
+   "a": "Online modes depend on the actual games, accounts and connectivity. Request them in advance; we can’t guarantee every online title or connection.",
+   "home": false
+  },
+  {
+   "id": "F16",
+   "cat": "The experience",
+   "q": "What does the Game Coach do?",
+   "a": "A Game Coach helps players and manages gameplay. The organizer remains responsible for the wider event and appropriate adult supervision.",
+   "home": false
+  },
+  {
+   "id": "F17",
+   "cat": "The experience",
+   "q": "Can you run a tournament?",
+   "a": "Ask us about formats. The exact game, staffing, rules, rights and any prizes must be confirmed before a tournament is offered.",
+   "home": false
+  },
+  {
+   "id": "F18",
+   "cat": "The experience",
+   "q": "Can a console be a birthday gift?",
+   "a": "A gift would be a separately confirmed purchase with an exact specification, condition, price and fulfilment terms; it does not depend on winning.",
+   "home": false
+  },
+  {
+   "id": "F19",
+   "cat": "Extras & help",
+   "q": "Do you have VR?",
+   "a": "VR is $149 per available headset, or one eligible three-hour included activity. We currently own one headset; suitability and supervision apply.",
+   "home": false
+  },
+  {
+   "id": "F20",
+   "cat": "Extras & help",
+   "q": "What other extras can we add?",
+   "a": "Soccer Dart and Basketball ($149), karaoke ($99), cornhole, Giant Connect 4 and foam axe throwing ($49 each), or the Yard Games ($99) and Complete ($348) bundles. Item-specific site and weather requirements apply.",
+   "home": true
+  },
+  {
+   "id": "F21",
+   "cat": "Extras & help",
+   "q": "Can we add bouncy castles, tents or other rentals?",
+   "a": "Select Add to Quote for partner attractions, tents or other rentals. We confirm actual availability, scope and price separately.",
+   "home": false
+  },
+  {
+   "id": "F22",
+   "cat": "Logistics",
+   "q": "How much parking do we need?",
+   "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review.",
+   "home": true
+  },
+  {
+   "id": "F23",
+   "cat": "Logistics",
+   "q": "Do we need venue permission?",
+   "a": "The organizer arranges venue and parking permission. Tell us about street, school, park or venue rules before booking so we can check feasibility.",
+   "home": false
+  },
+  {
+   "id": "F24",
+   "cat": "Logistics",
+   "q": "Do we need to supply electricity?",
+   "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements.",
+   "home": true
+  },
+  {
+   "id": "F25",
+   "cat": "Logistics",
+   "q": "Is the generator noisy?",
+   "a": "Tell us about venue or neighbourhood restrictions. We will check placement and a suitable power arrangement; please don’t assume generator use is permitted.",
+   "home": false
+  },
+  {
+   "id": "F26",
+   "cat": "Logistics",
+   "q": "What happens in rain or winter?",
+   "a": "Indoor gaming can run in ordinary weather where roads and access are safe. Unsafe conditions and outdoor activities require review under the accepted terms.",
+   "home": false
+  },
+  {
+   "id": "F27",
+   "cat": "Logistics",
+   "q": "What should we do before you arrive?",
+   "a": "Keep the agreed access clear, obtain permission and have the adult event contact available. Recheck any site or timing changes with us.",
+   "home": false
+  },
+  {
+   "id": "F28",
+   "cat": "Logistics",
+   "q": "When do you arrive and set up?",
+   "a": "Your confirmation gives your gaming times and the planned arrival and setup window. Setup is planned separately from paid gameplay; there is no universal early-arrival guarantee.",
+   "home": false
+  },
+  {
+   "id": "F29",
+   "cat": "Logistics",
+   "q": "Can we add more time?",
+   "a": "Ask early. After 3 hours, private gaming is +$175 per hour where available. A 2-hour to 3-hour upgrade uses the $699 package, not an extra-hour surcharge.",
+   "home": false
+  },
+  {
+   "id": "F30",
+   "cat": "Logistics",
+   "q": "Can we bring food and drinks?",
+   "a": "No food, candy, open cups or open drinks inside. Secure, sealed spill-proof drinks are permitted; plan eating and cake outside.",
+   "home": false
+  },
+  {
+   "id": "F31",
+   "cat": "Logistics",
+   "q": "Is there a washroom?",
+   "a": "There is no onboard washroom. Please arrange suitable home or venue access for your guests.",
+   "home": false
+  },
+  {
+   "id": "F32",
+   "cat": "Logistics",
+   "q": "Is the trailer accessible?",
+   "a": "Tell us your requirements privately before booking. We will check the actual entrance, layout and site; step-free access is not assumed.",
+   "home": false
+  },
+  {
+   "id": "F33",
+   "cat": "Payments & changes",
+   "q": "How do we reserve and pay?",
+   "a": "New standard bookings require 50% upfront, then the balance on arrival before gameplay. Eligible full payment is available; existing accepted terms stay the same.",
+   "home": true
+  },
+  {
+   "id": "F34",
+   "cat": "Payments & changes",
+   "q": "Can we pay by e-Transfer?",
+   "a": "Use the verified instructions on your accepted quote and include the booking reference. Staff reconcile receipt; never send card details by message.",
+   "home": false
+  },
+  {
+   "id": "F35",
+   "cat": "Payments & changes",
+   "q": "Is a paid booking confirmed?",
+   "a": "Verified payment produces a receipt. Final booking confirmation follows our crew, setup and route review. Those are separate statuses.",
+   "home": true
+  },
+  {
+   "id": "F36",
+   "cat": "Payments & changes",
+   "q": "When is the balance due?",
+   "a": "Your accepted quote shows the actual balance and due terms. New standard balances are due on arrival before gameplay; fully paid balances are $0.",
+   "home": false
+  },
+  {
+   "id": "F37",
+   "cat": "Payments & changes",
+   "q": "Do you provide receipts or invoices?",
+   "a": "We provide records showing the accepted total, travel, HST, payments and balance. Ask for any organization or PO details before the invoice is issued.",
+   "home": false
+  },
+  {
+   "id": "F38",
+   "cat": "Payments & changes",
+   "q": "What if there’s a problem with my payment?",
+   "a": "Keep your reference and contact us. An unknown payment must be checked before retrying; a screenshot alone does not verify receipt.",
+   "home": false
+  },
+  {
+   "id": "F39",
+   "cat": "Payments & changes",
+   "q": "Can we cancel or reschedule?",
+   "a": "For new standard private gaming, cancelling 14 or more days ahead converts the reservation portion to credit with one date change; under 14 days it is normally retained. Accepted terms govern.",
+   "home": false
+  },
+  {
+   "id": "F40",
+   "cat": "Payments & changes",
+   "q": "How do refunds and credits work?",
+   "a": "We confirm the approved remedy and record it. Fully paid cancellations do not automatically forfeit all payment. Timing follows the actual provider and process.",
+   "home": false
+  },
+  {
+   "id": "F41",
+   "cat": "Payments & changes",
+   "q": "What if you’re running late?",
+   "a": "We contact you with a verified ETA and session plan. Any change affecting later events or compensation needs staff review.",
+   "home": false
+  },
+  {
+   "id": "F42",
+   "cat": "Pricing & booking",
+   "q": "How much are corporate and school events?",
+   "a": "Corporate and school events start at $799 for 2 hours plus $250 per additional hour, before travel, HST and scoped extras. Send your attendance and schedule for a custom quote.",
+   "home": false
+  },
+  {
+   "id": "F43",
+   "cat": "Pricing & booking",
+   "q": "Can we book overnight or multi-day?",
+   "a": "These require a custom scope covering service hours, secure parking, staffing, power and delivery/collection. Standard private checkout does not promise them.",
+   "home": false
+  },
+  {
+   "id": "F44",
+   "cat": "Pricing & booking",
+   "q": "Can we book at short notice?",
+   "a": "Within 48 hours of the start, our team checks the crew, route and resources before payment. Submit your preferred details for review.",
+   "home": false
+  },
+  {
+   "id": "F45",
+   "cat": "Extras & help",
+   "q": "Do you take photos or video?",
+   "a": "Tell us your preferences. Advertising use needs appropriate separate permission; guests who prefer not to be filmed still receive the booked service.",
+   "home": false
+  },
+  {
+   "id": "F46",
+   "cat": "Extras & help",
+   "q": "Do you have repeat or referral offers?",
+   "a": "Only a currently approved offer applies. Rewards and referral credits are not automatic; ask us about available options.",
+   "home": false
+  },
+  {
+   "id": "F47",
+   "cat": "Extras & help",
+   "q": "How do we stop promotional emails?",
+   "a": "Use the unsubscribe link or tell us to stop. Necessary service updates for an active booking are handled separately.",
+   "home": false
+  },
+  {
+   "id": "F48",
+   "cat": "Extras & help",
+   "q": "How do we reach a person?",
+   "a": "Call 437-775-6910 or email info@gamezoneevents.ca. Urgent event matters should use the phone; please don’t rely on an automated chat.",
+   "home": false
+  },
+  {
+   "id": "F49",
+   "cat": "Extras & help",
+   "q": "What if our date looks full?",
+   "a": "We have two main trailers. Contact us about a suitable alternative or time; we will verify resources rather than promise hidden availability.",
+   "home": false
+  },
+  {
+   "id": "F50",
+   "cat": "Extras & help",
+   "q": "Can two families share a party?",
+   "a": "Two families can share a suitable private event through one organizer and invoice. Combined players and site requirements must fit the accepted plan.",
+   "home": false
+  },
+  {
+   "id": "F51",
+   "cat": "Payments & changes",
+   "q": "Do prices include HST?",
+   "a": "Advertised package and add-on prices are before travel and HST unless stated otherwise. Review shows the complete accepted total before payment.",
+   "home": false
+  },
+  {
+   "id": "F52",
+   "cat": "Payments & changes",
+   "q": "Do you price match or combine offers?",
+   "a": "Only the approved offer on your quote applies. There is no automatic price matching or stacking of monetary discounts. Eligible full payment requires at least 14 days.",
+   "home": false
+  }
+ ],
+ "faqCategories": [
+  "Pricing & booking",
+  "The experience",
+  "Logistics",
+  "Payments & changes",
+  "Extras & help"
+ ],
+ "policies": {
+  "refund-cancellation-policy": {
+   "title": "Refund & Cancellation Policy",
+   "meta": "How reservations, balances, cancellations, credits and refunds work for GameZone gaming bookings.",
+   "sections": [
+    [
+     "scope",
+     "Which bookings this covers",
+     "This policy applies to new standard private gaming bookings made on or after its effective date. Existing customer quotes, and separately scoped corporate, school, supplier and custom orders, keep the terms disclosed and accepted with them."
+    ],
+    [
+     "payment",
+     "Reserving and paying",
+     "New standard bookings are reserved with 50% of the final accepted total, including approved extras, travel and HST. The remaining balance is due on arrival, before gameplay starts. You can choose to pay in full instead; when you book and pay in full at least 14 days before your event, a $50 saving comes off the tax-inclusive total. Only one monetary offer applies per booking.\n\nVerified payment produces a receipt. Your booking is confirmed only after our team has checked the trailer, crew, route, site and extras and sent your final confirmation. Payment and confirmation are separate statuses."
+    ],
+    [
+     "cancel-14",
+     "Cancelling 14 or more days ahead",
+     "If you cancel 14 or more days before the booked start time (America/Toronto time), the 50% reservation portion converts to credit toward a future booking, with one complimentary date change subject to availability. Your confirmation shows the exact deadline."
+    ],
+    [
+     "cancel-under-14",
+     "Cancelling less than 14 days ahead",
+     "The reservation portion is normally retained. Our team may review the circumstances, for example if the slot is rebooked, but there is no automatic exception or refund."
+    ],
+    [
+     "paid-full",
+     "If you paid in full",
+     "We do not keep 100% of a full payment. When a fully paid booking is cancelled, we refund the amount above the 50% reservation portion unless you choose to keep it as credit, subject to the accepted scope and your applicable rights."
+    ],
+    [
+     "our-side",
+     "If we cannot deliver",
+     "If GameZone cannot deliver the booked service, we offer a refund for the unavailable service or an agreed reschedule or credit. Credit is never the only remedy for a service we did not deliver."
+    ],
+    [
+     "weather",
+     "Weather and site conditions",
+     "Ordinary rain is usually compatible with indoor gaming, but roads, access and site safety still matter, so we do not make an unconditional rain-or-shine promise. Outdoor extras and partner items have their own conditions, stated on your quote."
+    ],
+    [
+     "costs",
+     "Travel and partner costs",
+     "Unincurred travel and separately committed partner costs are reviewed against your accepted scope. Partner rentals follow the terms confirmed in their quote."
+    ],
+    [
+     "changes",
+     "Credits and changes",
+     "We record every credit with its original payment, value, use and remaining balance. Changes to the date, time, address or items are rechecked for resources and price before we accept them."
+    ],
+    [
+     "contact",
+     "Questions",
+     "Call 437-775-6910 or email info@gamezoneevents.ca with your booking reference."
+    ]
+   ]
+  },
+  "terms": {
+   "title": "Booking Terms",
+   "meta": "Terms for booking a GameZone Events mobile gaming trailer.",
+   "sections": [
+    [
+     "agreement",
+     "Your booking",
+     "These terms apply when you book a GameZone Events gaming trailer through this website or an accepted quote. Your quote and confirmation show your accepted scope, price, travel, HST, payments and balance. The rate and policy version you accepted are stored with your booking."
+    ],
+    [
+     "price",
+     "Prices and payment",
+     "Prices are in Canadian dollars and shown before travel and HST unless stated. The full total is shown before payment. New standard bookings require 50% upfront and the balance on arrival before gameplay, or payment in full. See the [Refund & Cancellation Policy](/refund-cancellation-policy)."
+    ],
+    [
+     "confirmation",
+     "Confirmation",
+     "A payment receipt is not a booking confirmation. We confirm your booking after checking the trailer, truck, crew, route, site and extras. A specific trailer is guaranteed only when it is named in your final confirmation."
+    ],
+    [
+     "site",
+     "Site, parking and permission",
+     "Allow approximately 3–5 car lengths of firm, level space for our truck and trailer together. You arrange venue and parking permission and tell us about slopes, gates, access or generator restrictions before booking. We provide power for gaming."
+    ],
+    [
+     "capacity",
+     "Players and supervision",
+     "Each trailer supports up to 24 simultaneous players with suitable games and layout; individual titles have lower limits and may use turns. Our Game Coach helps players and manages gameplay. The organizer remains responsible for the wider event and appropriate adult supervision."
+    ],
+    [
+     "inside",
+     "Inside the trailer",
+     "No food, candy, open cups or open drinks inside. Secure, sealed spill-proof drinks are permitted. There is no onboard washroom."
+    ],
+    [
+     "extras",
+     "Extras and partner items",
+     "Owned extras are gaming-session add-ons subject to stock, site, weather, age and supervision checks. Partner rentals are quoted and confirmed separately and are not reserved or charged until their quote is accepted."
+    ],
+    [
+     "changes",
+     "Changes",
+     "Changes to the date, time, address, players or items are requests. We recheck scope, resources and price before accepting them."
+    ],
+    [
+     "contact",
+     "Contact",
+     "GameZone Events · 437-775-6910 · info@gamezoneevents.ca"
+    ]
+   ]
+  },
+  "privacy": {
+   "title": "Privacy Policy",
+   "meta": "How GameZone Events collects, uses and protects your information.",
+   "sections": [
+    [
+     "collect",
+     "What we collect",
+     "The details you give us to plan and deliver your event: an adult organizer’s name, email and phone, the event date, address and requirements, group size and age range, and your booking and payment history. We do not need a child’s full name, birthday or gaming account."
+    ],
+    [
+     "use",
+     "How we use it",
+     "To answer enquiries, prepare quotes, schedule and deliver your booking, take and reconcile payments, and send necessary service messages about it. Saving your contact details with an enquiry is not permission to send marketing."
+    ],
+    [
+     "providers",
+     "Service providers",
+     "Card payments are processed by Stripe; we never see or store your full card number. Our website host, database and email-delivery provider process data on our behalf to run the service. We do not sell your information."
+    ],
+    [
+     "marketing",
+     "Marketing and media",
+     "Marketing emails are sent only with your permission, and you can unsubscribe at any time. Booking terms, marketing permission and photo/video permission are separate choices. We do not use identifiable images of children in advertising without appropriate permission."
+    ],
+    [
+     "access",
+     "Access and retention",
+     "Only staff who need your information to do their job can see it. We keep booking and payment records as long as needed for the service, accounting and legal obligations."
+    ],
+    [
+     "rights",
+     "Your choices",
+     "To see, correct or delete the information we hold about you, email info@gamezoneevents.ca."
+    ]
+   ]
+  }
+ },
+ "about": {
+  "title": "Built around great shared experiences",
+  "body": "GameZone Events brings hosted gaming and coordinated event options to birthdays, schools, companies and community gatherings across the GTA and selected Ontario areas.\n\nOur two gaming trailers—a 24-foot unit with six TVs and a 40-foot unit with eight—arrive with a Game Coach, climate control and our own power. We plan each event around your group, your site and your schedule, and we work with trusted partners when you want more than gaming."
+ }
+}
