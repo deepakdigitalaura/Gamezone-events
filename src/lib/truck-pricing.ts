@@ -79,11 +79,11 @@ export const CHECKOUT_DEFAULTS: CheckoutOptions = {
     "Your exact price, with travel fee and HST, is shown once you enter your party address.",
   corporateRates: [
     { hours: 2, price: 799 },
-    { hours: 4, price: 1099 },
-    { hours: 6, price: 1399 },
-    { hours: 8, price: 1699 },
+    { hours: 4, price: 1299 },
+    { hours: 6, price: 1799 },
+    { hours: 8, price: 2299 },
   ],
-  corporateExtraHour: 175,
+  corporateExtraHour: 250, // Ismail v2.8.1: $799 for 2 h + $250 each extra hour
   earlyPayment: { amount: 50, days: 28 },
 };
 

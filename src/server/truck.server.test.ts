@@ -595,8 +595,8 @@ describe("checkout options (admin)", () => {
   });
 
   it("corporate rates: default to the Dec 2 brief, saved sorted, bad hours refused", async () => {
-    expect(CHECKOUT_DEFAULTS.corporateRates.map((r) => r.price)).toEqual([799, 1099, 1399, 1699]);
-    expect(CHECKOUT_DEFAULTS.corporateExtraHour).toBe(175);
+    expect(CHECKOUT_DEFAULTS.corporateRates.map((r) => r.price)).toEqual([799, 1299, 1799, 2299]);
+    expect(CHECKOUT_DEFAULTS.corporateExtraHour).toBe(250);
     const saved = await options({
       corporateRates: [
         { hours: 4, price: 1099 },
