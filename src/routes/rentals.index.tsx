@@ -2,9 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useCatalog } from "@/lib/use-catalog";
 import { meta } from "@/components/site/PageHero";
+import izRentals from "@/data/iz-rentals.json";
 import { Crumbs, OwnedExtras, PartnerCard, SecHead } from "@/components/site/iz";
 
 // Ismail v2.8.1 rentals page (views/site.js rentals()).
+
+// His list order (lib/grandriver.js); anything not on it goes last.
+const IZ_ORDER = new Map(izRentals.map((r, i) => [r.name, i]));
+const izRank = (name: string) => IZ_ORDER.get(name) ?? IZ_ORDER.size;
 
 type Search = { cat?: string | undefined; q?: string | undefined };
 
@@ -26,7 +31,13 @@ function Rentals() {
   const { cat, q = "" } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { listings, categories } = useCatalog();
-  const rentals = useMemo(() => listings.filter((l) => l.category !== "gaming-trucks"), [listings]);
+  const rentals = useMemo(
+    () =>
+      listings
+        .filter((l) => l.category !== "gaming-trucks")
+        .sort((a, b) => izRank(a.name) - izRank(b.name)),
+    [listings],
+  );
   const cats = categories.filter((c) => rentals.some((l) => l.category === c.id));
   const catName = (id: string) => categories.find((c) => c.id === id)?.name;
   const results = rentals.filter(

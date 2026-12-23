@@ -146,12 +146,46 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+// Cursor spotlight on cards (Ismail site.js): sets --mx/--my that gamezone.css reads. Fine pointers only.
+function cardSpotlight() {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const sel = ".pkg, .xcard, .pcard, .unit, .rides";
+  let raf = 0;
+  let last: PointerEvent | null = null;
+  const move = (e: PointerEvent) => {
+    last = e;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const c = (last?.target as Element | null)?.closest?.<HTMLElement>(sel);
+      if (!c || !last) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--mx", `${last.clientX - r.left}px`);
+      c.style.setProperty("--my", `${last.clientY - r.top}px`);
+    });
+  };
+  const out = (e: PointerEvent) => {
+    const c = (e.target as Element | null)?.closest?.<HTMLElement>(sel);
+    if (c && !c.contains(e.relatedTarget as Node | null)) {
+      c.style.removeProperty("--mx");
+      c.style.removeProperty("--my");
+    }
+  };
+  document.addEventListener("pointermove", move, { passive: true });
+  document.addEventListener("pointerout", out);
+  return () => {
+    document.removeEventListener("pointermove", move);
+    document.removeEventListener("pointerout", out);
+  };
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const bare = isBarePath(path);
   const booking = isBookingPath(path);
   useEffect(captureAttribution, []);
+  useEffect(cardSpotlight, []);
 
   return (
     <QueryClientProvider client={queryClient}>
