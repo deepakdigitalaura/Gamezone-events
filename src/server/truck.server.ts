@@ -483,6 +483,8 @@ export const availabilityLeadInput = z.object({
   guests: z.string().trim().max(20).default(""),
   budget: z.string().trim().max(40).default(""),
   message: z.string().trim().max(4000).default(""),
+  /** Opted in to occasional offers and event ideas. */
+  marketing: z.boolean().default(false),
   hp: z.string().optional(),
 });
 

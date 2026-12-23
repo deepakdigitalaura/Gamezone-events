@@ -393,6 +393,7 @@ export function PlannerForm() {
           guests: s("guests"),
           budget: s("budget"),
           message: s("message"),
+          marketing: f.get("marketing") === "1",
           hp: s("website"),
         },
       });
@@ -429,7 +430,9 @@ export function PlannerForm() {
       )}
       <div className="formgrid">
         <div className="field">
-          <label htmlFor="bf-type">Occasion</label>
+          <label htmlFor="bf-type">
+            Occasion <span className="opt">(optional)</span>
+          </label>
           <select id="bf-type" name="event_type">
             {OCCASIONS.map((o) => (
               <option key={o}>{o}</option>
@@ -512,6 +515,12 @@ export function PlannerForm() {
             required
             aria-required="true"
           />
+        </div>
+        <div className="field full">
+          <label className="check">
+            <input type="checkbox" name="marketing" value="1" /> Send me occasional offers and event
+            ideas. <span className="opt">(optional)</span>
+          </label>
         </div>
         <div className="hp" aria-hidden="true">
           <label>

@@ -14,7 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import { CartProvider } from "../lib/cart";
 import { captureAttribution } from "../lib/attribution";
 import { liveListingsQuery } from "../lib/catalog.functions";
-import { Header } from "../components/site/Header";
+import { BookingFooter, BookingHeader, Header } from "../components/site/Header";
 import { FloatCall } from "../components/site/FloatCall";
 import { CtaBand } from "../components/site/CtaBand";
 import { Footer } from "../components/site/Footer";
@@ -142,7 +142,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const bare = useRouterState({ select: (s) => isBarePath(s.location.pathname) });
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const bare = isBarePath(path);
+  const booking = /^\/(booking-gaming-trailer|book)(\/|$)/.test(path);
   useEffect(captureAttribution, []);
 
   return (
@@ -153,12 +155,12 @@ function RootComponent() {
           <Outlet />
         ) : (
           <>
-            <Header />
+            {booking ? <BookingHeader /> : <Header />}
             <main id="main">
               <Outlet />
             </main>
             <CtaBand />
-            <Footer />
+            {booking ? <BookingFooter /> : <Footer />}
             <FloatCall />
           </>
         )}

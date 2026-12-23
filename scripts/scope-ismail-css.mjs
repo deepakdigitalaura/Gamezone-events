@@ -38,6 +38,8 @@ fs.appendFileSync(
 :where(body.gz) :where(.field){width:auto;border:0;border-radius:0;background:none;padding:0;color:inherit;font-size:inherit}
 /* his glass-panel rule (position:relative) comes after .bk-summary's sticky/fixed and cancels it */
 body.gz .bk-summary{position:sticky}
+/* his header lists backdrop-filter before -webkit-; the minifier keeps only the prefixed one and Chrome ignores it */
+body.gz .site-head{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 @media (max-width:980px){body.gz .bk-summary{position:fixed}}
 /* our form-row wrapper (.gzfield) = his .field wrapper */
 body.gz .gzfield{display:flex;flex-direction:column;gap:6px;min-width:0;font-weight:700;font-size:.92rem}

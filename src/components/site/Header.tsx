@@ -31,7 +31,9 @@ export function Header() {
   useEffect(() => {
     if (open) {
       setShown(true);
-      const id = requestAnimationFrame(() => panel.current?.querySelector<HTMLElement>("a,button")?.focus());
+      const id = requestAnimationFrame(() =>
+        panel.current?.querySelector<HTMLElement>("a,button")?.focus(),
+      );
       document.body.classList.add("no-scroll");
       return () => cancelAnimationFrame(id);
     }
@@ -109,7 +111,12 @@ export function Header() {
           </button>
           <nav aria-label="Mobile">
             {[...nav, ...more].map((n) => (
-              <Link key={n.label} to={n.to} params={("params" in n ? n.params : {}) as never} onClick={close}>
+              <Link
+                key={n.label}
+                to={n.to}
+                params={("params" in n ? n.params : {}) as never}
+                onClick={close}
+              >
                 {n.label}
               </Link>
             ))}
@@ -130,5 +137,52 @@ export function Header() {
         </div>
       </div>
     </header>
+  );
+}
+
+/** Ismail's booking layout: logo + "Need help?" contacts instead of the full nav. */
+export function BookingHeader() {
+  return (
+    <header className="bk-head">
+      <div className="wrap bk-head-in">
+        <Link className="logo" to="/">
+          <img
+            src="/iz/logo-mark.webp"
+            srcSet="/iz/logo-mark.webp 1x, /iz/logo-mark@2x.webp 2x"
+            alt="GameZone Events home"
+            width={71}
+            height={45}
+          />
+        </Link>
+        <p className="bk-help">
+          <span className="lbl">Need help?</span>{" "}
+          <a href="tel:+14377756910">
+            <span aria-hidden="true">☎</span> (437) 775-6910
+          </a>
+          <a className="hide-sm" href="mailto:info@gamezoneevents.ca">
+            info@gamezoneevents.ca
+          </a>
+        </p>
+      </div>
+    </header>
+  );
+}
+
+export function BookingFooter() {
+  return (
+    <footer className="bk-foot">
+      <div className="wrap">
+        <span>© {new Date().getFullYear()} GameZone Events</span>
+        <span>
+          <Link to="/terms" target="_blank">
+            Terms
+          </Link>{" "}
+          ·{" "}
+          <Link to="/privacy" target="_blank">
+            Privacy
+          </Link>
+        </span>
+      </div>
+    </footer>
   );
 }
