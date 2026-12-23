@@ -486,7 +486,13 @@ export async function saveContactLead(db: Db, raw: z.input<typeof contactInput>)
 export const availabilityLeadInput = z.object({
   name: z.string().trim().min(1, "Please enter your name."),
   email: z.string().trim().email("Please enter a valid email address."),
-  phone: z.string().trim().min(7, "Please enter your phone number."),
+  // Optional on Ismail's planner form; checked only when given.
+  phone: z
+    .string()
+    .trim()
+    .max(40)
+    .default("")
+    .refine((v) => !v || v.length >= 7, "Please enter a valid phone number."),
   date: z.string().trim().max(20).default(""),
   eventType: z.string().trim().max(60).default(""),
   address: z.string().trim().max(200).default(""),

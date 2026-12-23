@@ -513,15 +513,10 @@ export function PlannerForm() {
           />
         </div>
         <div className="field">
-          <label htmlFor="bf-phone">Phone</label>
-          <input
-            id="bf-phone"
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            required
-            aria-required="true"
-          />
+          <label htmlFor="bf-phone">
+            Phone <span className="opt">(optional)</span>
+          </label>
+          <input id="bf-phone" name="phone" type="tel" autoComplete="tel" />
         </div>
         <div className="field full">
           <label className="check">
