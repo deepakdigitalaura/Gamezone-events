@@ -85,6 +85,8 @@ type Slot = Extract<Awaited<ReturnType<typeof getTruckSlots>>, { ok: true }>["sl
 const EVENT_STEP = 0;
 /** Extra-time add-ons start from the 3-hour package (owner rule, Dec 14 2026). */
 const EXTRA_TIME_FROM_MINUTES = 180;
+/** Travel shown in the estimate when the address can't be priced (his fallback). */
+const TRAVEL_FALLBACK = 75;
 const ADDON_STEP = 1;
 const PARTNER_STEP = 2;
 const VENUE_STEP = 3;
@@ -2253,7 +2255,9 @@ function Summary({
     const t = setTimeout(() => {
       getDeliveryQuote({ data: { listingIds: [listingId], address: where, city: where } })
         .catch(() => null)
-        .then((q) => live && q && setTravel(q.delivery));
+        // His v2.8.1: a place we can't price still shows the base travel fee as the estimate.
+        // ponytail: fixed $75, read the tariff minimum from the catalog if it ever changes.
+        .then((q) => live && setTravel(q ? q.delivery : TRAVEL_FALLBACK));
     }, 400);
     return () => {
       live = false;
