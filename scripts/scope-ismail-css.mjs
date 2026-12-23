@@ -39,5 +39,12 @@ fs.appendFileSync(
 /* his glass-panel rule (position:relative) comes after .bk-summary's sticky/fixed and cancels it */
 body.gz .bk-summary{position:sticky}
 @media (max-width:980px){body.gz .bk-summary{position:fixed}}
+/* our form-row wrapper (.gzfield) = his .field wrapper */
+body.gz .gzfield{display:flex;flex-direction:column;gap:6px;min-width:0;font-weight:700;font-size:.92rem}
+body.gz .formgrid .gzfield.full{grid-column:1/-1}
+/* our date picker / Radix select triggers are <button class=field>: give them his input look */
+body.gz button.field{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;background:#0b0e18;border:1.5px solid var(--line2);border-radius:6px;padding:11px 14px;color:var(--text);font-weight:400;font-size:1rem;text-align:left;transition:border-color .15s}
+body.gz button.field:hover{border-color:rgba(255,255,255,.3)}
+body.gz button.field:focus-visible{outline:0;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(27,120,251,.25)}
 `,
 );
