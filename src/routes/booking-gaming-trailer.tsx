@@ -117,6 +117,7 @@ function TruckCheckout() {
   const [cat, setCat] = useState<Catalog | null>(null);
   const [loadError, setLoadError] = useState("");
   const [step, setStep] = useState(0);
+  const [sumOpen, setSumOpen] = useState(false);
   const [err, setErr] = useState("");
 
   const [contact, setContact] = useState({
@@ -293,7 +294,7 @@ function TruckCheckout() {
   if (loadError)
     return (
       <Shell>
-        <div className="gzb-panel" style={{ textAlign: "center" }}>
+        <div className="bk-pane" style={{ textAlign: "center" }}>
           <p className="font-semibold">{loadError}</p>
           <p className="mt-2 text-muted-foreground">
             You can always book by phone at {phone}.
@@ -318,7 +319,7 @@ function TruckCheckout() {
   if (productId && !product)
     return (
       <Shell>
-        <div className="gzb-panel" style={{ textAlign: "center" }}>
+        <div className="bk-pane" style={{ textAlign: "center" }}>
           <p className="font-semibold">That product can&apos;t be booked online right now.</p>
           <p className="mt-2 text-muted-foreground">Call us at {phone} and we&apos;ll help.</p>
         </div>
@@ -327,15 +328,14 @@ function TruckCheckout() {
 
   const review = step === REVIEW_STEP;
   return (
-    <Shell staff={staff}>
+    <Shell staff={staff} {...(product && { title: `Book the ${product.name}` })}>
       <Progress
         step={step}
         hide={hidden}
-        labels={product ? { [PKG_STEP]: "Length", [PARTNER_STEP]: "Add more" } : {}}
         go={(i) => i < step && (review ? leaveReview(i) : go(i))}
       />
-      <div className="cartlayout">
-        <div className="min-w-0">
+      <div className="bk-layout">
+        <div className="bk-main">
           {step === CONTACT_STEP && (
             <ContactStep contact={contact} set={setContact} staff={staff} />
           )}
@@ -350,8 +350,8 @@ function TruckCheckout() {
             />
           )}
           {step === DATE_STEP && pkg && (
-            <section className="gzb-panel">
-              <h1 className="text-2xl font-bold">When is your party?</h1>
+            <section className="bk-pane">
+              <h2 className="text-2xl font-bold">When is your party?</h2>
               <div className="mt-4 max-w-xs">
                 <DateField
                   value={date}
@@ -432,8 +432,8 @@ function TruckCheckout() {
             />
           )}
           {step === ADDRESS_STEP && (
-            <section className="gzb-panel formgrid">
-              <h1 className="text-2xl font-bold sm:col-span-2">Where's the party?</h1>
+            <section className="bk-pane formgrid">
+              <h2 className="text-2xl font-bold sm:col-span-2">Where's the party?</h2>
               <Field label="Party address" wide>
                 <AddressInput
                   value={place.address}
@@ -550,26 +550,40 @@ function TruckCheckout() {
             </p>
           )}
           {!review && (
-            <div className="gzb-actions" style={{ marginTop: 24 }}>
-              <button onClick={() => go(step - 1)} disabled={step === 0} className="btn btn-ghost">
-                Back
-              </button>
+            <div className="bk-nav">
+              {step > 0 && (
+                <button onClick={() => go(step - 1)} className="btn btn-ghost">
+                  Back
+                </button>
+              )}
               <button onClick={next} className="btn btn-lime">
                 {step === CONTACT_STEP ? "Continue to review" : "Next"}
               </button>
             </div>
           )}
           {review && (
-            <button
-              onClick={() => leaveReview(CONTACT_STEP)}
-              className="btn btn-ghost gzb-actions"
-              style={{ marginTop: 24 }}
-            >
-              Back
-            </button>
+            <p className="bk-nav">
+              <button onClick={() => leaveReview(CONTACT_STEP)} className="btn btn-ghost">
+                Back
+              </button>
+            </p>
           )}
         </div>
-        <aside>
+        <aside className={`bk-summary${sumOpen ? " open" : ""}`} aria-label="Your party">
+          <h2 className="sum-title">Your party</h2>
+          <button
+            type="button"
+            className="sum-toggle"
+            aria-expanded={sumOpen}
+            onClick={() => setSumOpen((o) => !o)}
+          >
+            <span>
+              Step {step + 1 - hidden.filter((h) => h < step).length} of{" "}
+              {STEPS.length - hidden.length}
+              <small>View details</small>
+            </span>
+            <b>{pkg ? hours(pkg.minutes) : STEPS[step]}</b>
+          </button>
           <Summary
             pkg={pkg}
             what={product?.name ?? "gaming trailer"}
@@ -581,29 +595,6 @@ function TruckCheckout() {
             city={place.city || contact.city}
           />
         </aside>
-      </div>
-      {/* Mobile: sticky bar with the running price and the next action. */}
-      <div className="gzb-mobilebar">
-        {step > 0 && (
-          <button
-            onClick={() => (review ? leaveReview(CONTACT_STEP) : go(step - 1))}
-            className="btn btn-ghost"
-          >
-            Back
-          </button>
-        )}
-        <div style={{ minWidth: 0, flex: 1 }}>
-          <p className="meta" style={{ margin: 0 }}>
-            Step {step + 1 - hidden.filter((h) => h < step).length} of{" "}
-            {STEPS.length - hidden.length}
-          </p>
-          <b>{pkg ? `${hours(pkg.minutes)} ${product ? product.name : "package"}` : STEPS[step]}</b>
-        </div>
-        {!review && (
-          <button onClick={next} className="btn btn-lime btn-sm">
-            Next
-          </button>
-        )}
       </div>
     </Shell>
   );
@@ -623,52 +614,62 @@ const nameOf = (cat: Catalog, id: string) =>
   cat.partnerListings?.find((l) => l.id === id)?.name ??
   id;
 
-function Shell({ children, staff }: { children: React.ReactNode; staff?: boolean }) {
+function Shell({
+  children,
+  staff,
+  title = "Book a gaming trailer",
+}: {
+  children: React.ReactNode;
+  staff?: boolean;
+  title?: string;
+}) {
   return (
-    <section className="sec" style={{ paddingBottom: 140 }}>
-      <div className="wrap">
-        {staff && (
-          <p className="woocommerce-info">
-            Staff booking: all packages, any start time, no minimum notice. Availability is still
-            checked.
-          </p>
-        )}
-        {children}
-      </div>
-    </section>
+    <div className="wrap bk">
+      <h1 className="bk-title">{title}</h1>
+      {staff && (
+        <p className="woocommerce-info">
+          Staff booking: all packages, any start time, no minimum notice. Availability is still
+          checked.
+        </p>
+      )}
+      {children}
+    </div>
   );
 }
 
-function Progress({
-  step,
-  hide,
-  labels,
-  go,
-}: {
-  step: number;
-  hide: number[];
-  labels: Record<number, string>;
-  go: (i: number) => void;
-}) {
-  const shown = STEPS.map((s, i) => [labels[i] ?? s, i] as const).filter(
-    ([, i]) => !hide.includes(i),
-  );
+/** Ismail's 4-step bar; our 8 steps are grouped under it. */
+const GROUPS = [
+  ["Event & Time", [PKG_STEP, ADDRESS_STEP, DATE_STEP, TIME_STEP]],
+  ["Optional Extras", [ADDON_STEP, PARTNER_STEP]],
+  ["Your Details", [CONTACT_STEP]],
+  ["Review & Payment", [REVIEW_STEP]],
+] as const;
+
+function Progress({ step, hide, go }: { step: number; hide: number[]; go: (i: number) => void }) {
+  const shown = GROUPS.map(
+    ([label, steps]) => [label, steps.filter((i) => !hide.includes(i))] as const,
+  ).filter(([, steps]) => steps.length);
   return (
-    <ol className="wizsteps" aria-label="Booking steps" style={{ listStyle: "none", padding: 0 }}>
-      {shown.map(([s, i], n) => (
-        <li key={s} aria-current={i === step ? "step" : undefined} style={{ display: "contents" }}>
-          <span
-            className={i < step ? "done" : i === step ? "on" : undefined}
-            onClick={() => i < step && go(i)}
-            role={i < step ? "button" : undefined}
-            tabIndex={i < step ? 0 : undefined}
-            onKeyDown={(e) => i < step && e.key === "Enter" && go(i)}
-            style={i < step ? { cursor: "pointer" } : undefined}
+    <ol className="bk-steps" aria-label="Booking progress">
+      {shown.map(([label, steps], n) => {
+        const first = steps[0]!;
+        const on = (steps as readonly number[]).includes(step);
+        const done = !on && first < step;
+        return (
+          <li
+            key={label}
+            aria-current={on ? "step" : undefined}
+            className={done ? "done" : undefined}
+            onClick={() => done && go(first)}
+            onKeyDown={(e) => done && e.key === "Enter" && go(first)}
+            role={done ? "button" : undefined}
+            tabIndex={done ? 0 : undefined}
+            style={done ? { cursor: "pointer" } : undefined}
           >
-            {n + 1}. {s}
-          </span>
-        </li>
-      ))}
+            <span>{n + 1}</span> {label}
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -704,9 +705,9 @@ function ContactStep({
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => set({ ...contact, [k]: e.target.value }),
   });
   return (
-    <section className="gzb-panel formgrid">
+    <section className="bk-pane formgrid">
       <div className="sm:col-span-2">
-        <h1 className="text-2xl font-bold">Who should we contact?</h1>
+        <h2 className="text-2xl font-bold">Who should we contact?</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           The adult booking the party. We use these details only for this booking: your receipt,
           confirmation and event-day contact. No account needed.
@@ -770,7 +771,7 @@ function PackageStep({
 }) {
   return (
     <section>
-      <h1 className="text-2xl font-bold">{title ?? "Choose your package"}</h1>
+      <h2 className="text-2xl font-bold">{title ?? "Choose your package"}</h2>
       {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
       <div className="pkgs" style={{ marginTop: 20 }} role="radiogroup" aria-label="Packages">
         {packages.map((p) => {
@@ -875,8 +876,8 @@ function TimeStep({
 
   const allNotice = slots?.length && slots.every((s) => !s.free && s.reason !== "taken");
   return (
-    <section className="gzb-panel">
-      <h1 className="text-2xl font-bold">Pick a start time</h1>
+    <section className="bk-pane">
+      <h2 className="text-2xl font-bold">Pick a start time</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         {fmtDate(date)} · {hours(pkg.minutes)}
       </p>
@@ -1059,12 +1060,12 @@ function AddonStep(p: {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Customize your party</h1>
+        <h2 className="text-2xl font-bold">Customize your party</h2>
         {p.removedNote && <p className="mt-2 text-sm text-warning-foreground">{p.removedNote}</p>}
       </div>
 
       {p.upgradeMode && (
-        <div className="gzb-panel" style={{ display: "grid", gap: 16, borderColor: "var(--lime)" }}>
+        <div className="bk-pane" style={{ display: "grid", gap: 16, borderColor: "var(--lime)" }}>
           <p className="flex items-center gap-2 font-bold">
             <Gift className="h-5 w-5 text-primary" /> Your party upgrades
           </p>
@@ -1222,10 +1223,10 @@ function PartnerStep({
       : [];
 
   return (
-    <section className="gzb-panel">
-      <h1 className="text-2xl font-bold">
+    <section className="bk-pane">
+      <h2 className="text-2xl font-bold">
         {listings.length === 0 ? "Anything else for the party?" : "Add more rentals"}
-      </h1>
+      </h2>
       {/* The bookable intro promises same-booking pricing, which is wrong when only quotes exist. */}
       {intro && listings.length > 0 && (
         <p className="mt-2 text-sm text-muted-foreground">{intro}</p>
@@ -1466,8 +1467,8 @@ function ReviewStep({
   const expired = !!hold && left === 0;
   if (!hold)
     return (
-      <section className="gzb-panel">
-        <h1 className="text-2xl font-bold">Review & book</h1>
+      <section className="bk-pane">
+        <h2 className="text-2xl font-bold">Review & book</h2>
         {busy && (
           <p className="mt-4 text-muted-foreground">Holding your time and pricing your party…</p>
         )}
@@ -1498,9 +1499,9 @@ function ReviewStep({
   const mm = Math.floor(left / 60_000);
   const ss = String(Math.floor((left % 60_000) / 1000)).padStart(2, "0");
   return (
-    <section className="gzb-panel" style={{ display: "grid", gap: 20 }}>
+    <section className="bk-pane" style={{ display: "grid", gap: 20 }}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Review & book</h1>
+        <h2 className="text-2xl font-bold">Review & book</h2>
         <p
           className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${expired ? "bg-destructive/10 text-destructive" : "bg-primary/10"}`}
           aria-live="polite"
@@ -1733,8 +1734,7 @@ function Summary({
 }) {
   const picks = [...upgrades, ...addons];
   return (
-    <div className="summary">
-      <h3>Your party</h3>
+    <div className="sum-body">
       {!pkg && <p style={{ color: "var(--gzmuted)" }}>Pick a package to start.</p>}
       {pkg && (
         <>
