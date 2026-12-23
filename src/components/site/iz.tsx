@@ -145,7 +145,7 @@ export function PartnerCard({ l, cat }: { l: Listing; cat?: string | undefined }
             {l.name}
           </Link>
         </h3>
-        {l.short && <p className="pcard-use">{l.short}</p>}
+        {l.description && <p className="pcard-use">{l.description}</p>}
         <p className="pcard-price quote">Request a quote</p>
         <Link className="btn btn-lime btn-sm btn-block pcard-add" to="/inquiry" search={{ product: l.slug }}>
           <span className="sr">{l.name}: </span>Add to Event Quote

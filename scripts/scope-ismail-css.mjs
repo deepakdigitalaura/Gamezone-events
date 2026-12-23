@@ -31,6 +31,8 @@ fs.appendFileSync(
   "src/styles/gamezone.css",
   `
 /* ---- resets for our Tailwind utilities that share his class names (added by the script) ---- */
+/* his layout sets <meta name=color-scheme content=dark>: native checkboxes/date pickers render dark */
+:where(body.gz){color-scheme:dark}
 :where(body.gz) :where(.btn){border-radius:0}
 :where(body.gz) :where(.btn:hover){transform:none}
 :where(body.gz) :where(.field){width:auto;border:0;border-radius:0;background:none;padding:0;color:inherit;font-size:inherit}
