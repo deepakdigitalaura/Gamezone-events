@@ -7,19 +7,20 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { format, parseISO } from "date-fns";
-import { Check, Clock, Gift, Lock, Phone, Sparkles, Star } from "lucide-react";
+import { Check, Clock, Gift, Lock, Phone, Star } from "lucide-react";
 import { AddressInput } from "@/components/site/AddressInput";
-import { DateField } from "@/components/site/DateField";
 import { dollars, PKG_COPY } from "@/components/site/iz";
 import { meta } from "@/components/site/PageHero";
 import { money } from "@/lib/pricing";
 import {
   addonCharges,
+  moneyTotals,
   CHECKOUT_DEFAULTS,
   dateClosed,
   type AddonRules,
   type CheckoutOptions,
 } from "@/lib/truck-pricing";
+import { getDeliveryQuote } from "@/lib/booking.functions";
 import { slotLabel } from "@/lib/truck-slots";
 import {
   cancelTruckHold,
@@ -165,7 +166,9 @@ function TruckCheckout() {
         if (!r.ok) return setLoadError(r.error);
         setCat(r);
         // Only ids that are actually bookable right now; anything unknown is ignored.
-        const p = r.packages.find((p) => p.minutes === (hoursParam ?? 0) * 60);
+        const p =
+          r.packages.find((p) => p.minutes === (hoursParam ?? 0) * 60) ??
+          r.packages.find((p) => PKG_COPY[p.minutes]?.rec);
         if (p) setPkgId(p.id);
         const ok = new Set((r.partnerListings ?? []).map((l) => l.id));
         setPartnerItems((items ?? "").split(",").filter((id) => ok.has(id)));
@@ -265,7 +268,10 @@ function TruckCheckout() {
 
   const opts = cat?.settings.checkout ?? CHECKOUT_DEFAULTS;
   const phone = opts.phone;
-  const hidden = [...(product ? [ADDON_STEP] : []), ...(opts.partnerStep ? [] : [PARTNER_STEP])];
+  // Trailers: extra rentals live in the extras step's "Want more attractions?" fold-out (Ismail).
+  const hidden = product
+    ? [ADDON_STEP, ...(opts.partnerStep ? [] : [PARTNER_STEP])]
+    : [PARTNER_STEP];
   const go = (n: number) => {
     while (hidden.includes(n)) n += step < n ? 1 : -1;
     setErr("");
@@ -360,7 +366,7 @@ function TruckCheckout() {
         go={(i) => i < step && (review ? leaveReview(i) : go(i))}
       />
       <div className="bk-layout">
-        <div className={`bk-main${step === EVENT_STEP ? " bk-pane" : ""}`}>
+        <div className={`bk-main${step === EVENT_STEP || step === ADDON_STEP ? " bk-pane" : ""}`}>
           {step === EVENT_STEP && (
             <EventStep
               contact={contact}
@@ -427,13 +433,49 @@ function TruckCheckout() {
               setUpgrades={setUpgrades}
               preview={preview}
               removedNote={removedNote}
-              skip={() => {
-                setAddons([]);
-                setUpgrades([]);
-                go(PARTNER_STEP);
-              }}
             />
           )}
+          {step === ADDON_STEP &&
+            ((cat.quoteListings ?? []).length > 0 || (cat.partnerListings ?? []).length > 0) && (
+              <details className="more-attr" open={quoteItems.length + partnerItems.length > 0}>
+                <summary>Want more attractions?</summary>
+                <p className="muted">
+                  {(cat.partnerListings ?? []).length > 0
+                    ? "Items with a price are added to your booking. Anything else goes on a separate quote; it isn’t charged or reserved today."
+                    : "Tick anything you’re interested in. We’ll add it to a separate quote; it isn’t charged or reserved today."}
+                </p>
+                <div className="chips">
+                  {(cat.partnerListings ?? []).map((l) => (
+                    <label key={l.id} className="chip">
+                      <input
+                        type="checkbox"
+                        checked={partnerItems.includes(l.id)}
+                        onChange={() =>
+                          setPartnerItems((prev) =>
+                            prev.includes(l.id) ? prev.filter((x) => x !== l.id) : [...prev, l.id],
+                          )
+                        }
+                      />{" "}
+                      {l.name} (+{dollars(l.price)})
+                    </label>
+                  ))}
+                  {(cat.quoteListings ?? []).map((l) => (
+                    <label key={l.id} className="chip">
+                      <input
+                        type="checkbox"
+                        checked={quoteItems.includes(l.id)}
+                        onChange={() =>
+                          setQuoteItems((prev) =>
+                            prev.includes(l.id) ? prev.filter((x) => x !== l.id) : [...prev, l.id],
+                          )
+                        }
+                      />{" "}
+                      {l.name}
+                    </label>
+                  ))}
+                </div>
+              </details>
+            )}
           {step === PARTNER_STEP && (
             <PartnerStep
               listings={(cat.partnerListings ?? []).filter((l) => l.id !== product?.id)}
@@ -566,9 +608,20 @@ function TruckCheckout() {
                     ? "Review Booking"
                     : step === PARTNER_STEP || hidden.includes(PARTNER_STEP)
                       ? "Continue to Venue Details"
-                      : "Next"}
+                      : "Continue"}
               </button>
             </div>
+          )}
+          {step === ADDON_STEP && !addons.length && !upgrades.length && (
+            <p className="skip-row">
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => go(hidden.includes(PARTNER_STEP) ? VENUE_STEP : PARTNER_STEP)}
+              >
+                Skip extras for now
+              </button>
+            </p>
           )}
           {step === EVENT_STEP && !timesShown && (
             <p className="fine">
@@ -584,33 +637,25 @@ function TruckCheckout() {
             </p>
           )}
         </div>
-        <aside className={`bk-summary${sumOpen ? " open" : ""}`} aria-label="Your party">
-          <h2 className="sum-title">Estimated total</h2>
-          <button
-            type="button"
-            className="sum-toggle"
-            aria-expanded={sumOpen}
-            onClick={() => setSumOpen((o) => !o)}
-          >
-            <span>
-              Step {GROUPS.findIndex(([, g]) => (g as readonly number[]).includes(step)) + 1} of{" "}
-              {GROUPS.length}
-              <small>View details</small>
-            </span>
-            <b>{pkg ? hours(pkg.minutes + extraMinutes) : GROUPS[0][0]}</b>
-          </button>
-          <Summary
-            pkg={pkg}
-            minutes={(pkg?.minutes ?? 0) + extraMinutes}
-            what={product?.name ?? "gaming trailer"}
-            date={date}
-            time={time}
-            catalog={cat}
-            addons={addons}
-            upgrades={upgrades}
-            city={place.city || contact.city}
-          />
-        </aside>
+        <Summary
+          open={sumOpen}
+          setOpen={setSumOpen}
+          final={review}
+          pkg={pkg}
+          date={date}
+          time={time}
+          catalog={cat}
+          city={place.city || contact.city}
+          listingId={bookedId}
+          extraHours={extraHours}
+          hourAddon={hourAddon}
+          charges={preview}
+          bundles={rules?.bundles ?? []}
+          partnerItems={partnerItems}
+          taxRate={opts.taxRate}
+          taxLabel={opts.taxLabel}
+          deposit={!product && opts.depositEnabled ? cat.settings.deposit : 0}
+        />
       </div>
     </Shell>
   );
@@ -814,12 +859,20 @@ function EventStep(p: {
           </div>
           <div className="field">
             <label htmlFor="bDate">Event date</label>
-            <DateField
+            <input
+              id="bDate"
+              type="date"
+              required
               value={p.date}
-              onChange={p.setDate}
               min={p.minDate}
-              isClosed={p.isClosed}
-              aria-label="Event date"
+              onChange={(e) => {
+                const v = e.target.value;
+                e.target.setCustomValidity(
+                  v && p.isClosed?.(v) ? "We are closed that day. Please pick another date." : "",
+                );
+                e.target.reportValidity();
+                p.setDate(v);
+              }}
             />
           </div>
           <div className="field">
@@ -1246,7 +1299,6 @@ function AddonStep(p: {
   setUpgrades: (u: string[]) => void;
   preview: { savings: number; label: string | null } | null;
   removedNote: string;
-  skip: () => void;
 }) {
   const { catalog, rules, addons, upgrades } = p;
   const [taken, setTaken] = useState<string[]>([]);
@@ -1278,38 +1330,6 @@ function AddonStep(p: {
         )
       : p.setAddons([...addons, id]);
 
-  const row = (id: string) => {
-    const a = byId(id);
-    if (!a) return null;
-    const need = needs(id);
-    const out = blocked(id);
-    const on = addons.includes(id);
-    return (
-      <label
-        key={id}
-        className={`flex items-center gap-3 rounded-lg border p-3 text-sm ${on ? "border-primary bg-primary/5" : "border-border"} ${need || out ? "opacity-50" : "cursor-pointer"}`}
-      >
-        <input
-          type="checkbox"
-          className="h-4 w-4 accent-primary"
-          checked={on}
-          disabled={!on && (!!need || out)}
-          onChange={() => toggle(id)}
-        />
-        <span className="flex-1">
-          {a.name}
-          {need && (
-            <em className="ml-1 text-xs text-muted-foreground">(needs {byId(need)?.name})</em>
-          )}
-          {out && (
-            <em className="ml-1 text-xs text-muted-foreground">(already booked at this time)</em>
-          )}
-        </span>
-        <b className="whitespace-nowrap">+{money(priceOf(id))}</b>
-      </label>
-    );
-  };
-
   // Owner rule (Dec 14): extra gaming hours only after the 3-hour package; the server enforces it.
   const allowed = catalog.addons.filter(
     (a) => !a.extraMinutes || p.minutes >= EXTRA_TIME_FROM_MINUTES,
@@ -1332,13 +1352,44 @@ function AddonStep(p: {
     ]);
   };
 
-  return (
-    <section className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold">Customize your party</h2>
-        {p.removedNote && <p className="mt-2 text-sm text-warning-foreground">{p.removedNote}</p>}
-      </div>
+  // Ismail's selector: one bundle at a time; its items leave the list below.
+  const bundle = rules.bundles.find((b) => b.items.every((k) => addons.includes(k)));
+  const covered = bundle?.items ?? [];
+  const pickBundle = (label: string) => {
+    const next = rules.bundles.find((b) => b.label === label);
+    const rest = addons.filter((k) => !covered.includes(k));
+    prune(next ? [...new Set([...rest, ...next.items])] : rest, upgrades);
+  };
+  const list = (p.upgradeMode ? extras : allowed.map((a) => a.id)).filter(
+    (id) => !byId(id)?.extraMinutes && !covered.includes(id),
+  );
+  const row = (id: string) => {
+    const a = byId(id)!;
+    const need = needs(id);
+    const out = blocked(id);
+    const on = addons.includes(id);
+    const off = !on && (!!need || out);
+    return (
+      <label key={id} className={`extra-opt${on ? " on" : ""}${off ? " off" : ""}`}>
+        <input type="checkbox" checked={on} disabled={off} onChange={() => toggle(id)} />
+        <span className="eo-main">
+          <b>{a.name}</b>
+          <small>
+            {out ? "Not available at this time" : need ? `Needs ${byId(need)?.name}` : a.blurb}
+          </small>
+        </span>
+        <span className="eo-price">+{dollars(priceOf(id))}</span>
+      </label>
+    );
+  };
 
+  return (
+    <>
+      <h2>Optional extras</h2>
+      <p className="muted">
+        Nothing extra is selected unless you choose it. You can skip this step.
+      </p>
+      {p.removedNote && <p className="mt-2 text-sm text-warning-foreground">{p.removedNote}</p>}
       {p.upgradeMode && (
         <div className="bk-pane" style={{ display: "grid", gap: 16, borderColor: "var(--lime)" }}>
           <p className="flex items-center gap-2 font-bold">
@@ -1383,67 +1434,60 @@ function AddonStep(p: {
       )}
 
       {!p.upgradeMode && rules.bundles.length > 0 && (
-        <div>
-          <p className="flex items-center gap-2 font-bold">
-            <Sparkles className="h-5 w-5 text-primary" /> Best value bundles
-            <span className="text-sm font-normal text-muted-foreground">
-              : mix and save automatically
-            </span>
-          </p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <fieldset>
+          <legend>Keep it gaming-only or add more</legend>
+          <div className="bundle-row" role="radiogroup">
+            <label className={`bopt${!bundle ? " on" : ""}`}>
+              <input type="radio" name="bundle" checked={!bundle} onChange={() => pickBundle("")} />
+              <b>{addons.length ? "No bundle" : "No extras"}</b>
+              <small>$0 added</small>
+            </label>
             {rules.bundles.map((b) => {
-              const on = b.items.every((k) => addons.includes(k));
-              const applied = on && p.preview?.label === b.label;
-              const out = b.items.some(blocked);
+              const on = bundle?.label === b.label;
+              const out = !on && b.items.some(blocked);
               return (
-                <button
-                  key={b.label}
-                  type="button"
-                  aria-pressed={on}
-                  disabled={out && !on}
-                  onClick={() =>
-                    on
-                      ? prune(
-                          addons.filter((k) => !b.items.includes(k)),
-                          upgrades,
-                        )
-                      : p.setAddons([...new Set([...addons, ...b.items])])
-                  }
-                  className="bundle"
-                  style={{
-                    textAlign: "left",
-                    width: "100%",
-                    ...((applied || on) && { borderColor: "var(--lime)" }),
-                  }}
-                >
-                  <p className="font-bold">{b.label}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {b.items.map((k) => byId(k)?.name).join(" + ")}
-                  </p>
-                  {out && !on && <p className="text-xs">Part of it is booked at this time</p>}
-                </button>
+                <label key={b.label} className={`bopt${on ? " on" : ""}${out ? " off" : ""}`}>
+                  <input
+                    type="radio"
+                    name="bundle"
+                    checked={on}
+                    disabled={out}
+                    onChange={() => pickBundle(b.label)}
+                  />
+                  <b>{b.label}</b>
+                  <small>{out ? "Unavailable" : `+${dollars(b.price)}`}</small>
+                </label>
               );
             })}
           </div>
-          {p.preview?.label && p.preview.savings > 0 && (
-            <p className="mt-3 rounded-lg bg-primary/10 p-3 text-sm font-medium">
-              🎉 {p.preview.label} applied: your saving shows on the review step
-            </p>
+          {bundle && (
+            <div className="bundle-inc" aria-live="polite">
+              <p>
+                <b>Included in your selection:</b>{" "}
+                {bundle.items.map((k) => byId(k)?.name).join(", ")}.
+              </p>
+            </div>
           )}
-        </div>
+        </fieldset>
       )}
 
-      <div className="space-y-2">
-        <p className="font-bold">{p.upgradeMode ? "More add-ons" : "Add-ons"}</p>
-        {(p.upgradeMode ? extras : allowed.map((a) => a.id)).map(row)}
-      </div>
-
-      <div className="flex justify-end">
-        <button type="button" onClick={p.skip} className="text-sm text-primary underline">
-          No thanks, skip add-ons
-        </button>
-      </div>
-    </section>
+      <fieldset>
+        <legend>
+          {p.upgradeMode
+            ? "More add-ons"
+            : bundle
+              ? "Other optional activities"
+              : "Individual activities"}
+        </legend>
+        <div className="extra-list">
+          {list.length ? (
+            list.map(row)
+          ) : (
+            <p className="muted">Everything else is already in your selection.</p>
+          )}
+        </div>
+      </fieldset>
+    </>
   );
 }
 
@@ -1995,66 +2039,174 @@ function Line({ label, value, strong }: { label: string; value: number; strong?:
   );
 }
 
+// Ismail's renderSummary (v2.8.1 booking.js), on our prices. Display only: the review hold
+// reprices everything on the server.
+const hoursText = (m: number) => `${m / 60} hour${m === 60 ? "" : "s"}`;
+const timeText = (t: string) => {
+  const [h = 0, m = 0] = t.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "a.m." : "p.m."}`;
+};
+
 function Summary({
+  open,
+  setOpen,
+  final,
   pkg,
-  minutes,
-  what,
   date,
   time,
   catalog,
-  addons,
-  upgrades,
   city,
+  listingId,
+  extraHours,
+  hourAddon,
+  charges,
+  bundles,
+  partnerItems,
+  taxRate,
+  taxLabel,
+  deposit,
 }: {
+  open: boolean;
+  setOpen: (f: (o: boolean) => boolean) => void;
+  final: boolean;
   pkg: Pkg | undefined;
-  minutes: number;
-  what: string;
   date: string;
   time: string;
   catalog: Catalog;
-  addons: string[];
-  upgrades: string[];
   city: string;
+  listingId: string | undefined;
+  extraHours: number;
+  hourAddon: { name: string; price: number } | undefined;
+  charges: {
+    lines: { listingId: string; charge: number }[];
+    savings: number;
+    label: string | null;
+  } | null;
+  bundles: { label: string; items: string[] }[];
+  partnerItems: string[];
+  taxRate: number;
+  taxLabel: string;
+  /** Fraction of the total due today (0.5 = 50%); 0 = pay in full. */
+  deposit: number;
 }) {
-  const picks = [...upgrades, ...addons];
+  const [travel, setTravel] = useState<number | null>(null);
+  useEffect(() => {
+    setTravel(null);
+    const where = city.trim();
+    if (!listingId || where.length < 3) return;
+    let live = true;
+    const t = setTimeout(() => {
+      getDeliveryQuote({ data: { listingIds: [listingId], address: where, city: where } })
+        .catch(() => null)
+        .then((q) => live && q && setTravel(q.delivery));
+    }, 400);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [listingId, city]);
+
+  const bundle = charges?.label ? bundles.find((b) => b.label === charges.label) : undefined;
+  const lines: [string, number][] = [];
+  if (pkg) {
+    lines.push([`Gaming — ${hoursText(pkg.minutes)}`, pkg.price]);
+    const extras = charges?.lines ?? [];
+    if (bundle) {
+      const inB = extras.filter((l) => bundle.items.includes(l.listingId));
+      lines.push([
+        `${bundle.label} bundle`,
+        inB.reduce((s, l) => s + l.charge, 0) - (charges?.savings ?? 0),
+      ]);
+    }
+    for (const l of extras)
+      if (!bundle?.items.includes(l.listingId))
+        lines.push([nameOf(catalog, l.listingId), l.charge]);
+    if (extraHours && hourAddon)
+      lines.push([`${hourAddon.name} × ${extraHours}`, hourAddon.price * extraHours]);
+    for (const id of partnerItems) {
+      const l = catalog.partnerListings?.find((x) => x.id === id);
+      if (l) lines.push([l.name, l.price]);
+    }
+  }
+  const quote =
+    pkg && travel !== null
+      ? (() => {
+          const subtotal = lines.reduce((s, [, v]) => s + v, 0);
+          const t = moneyTotals({ subtotal, discount: 0, delivery: travel, taxRate });
+          const dueNow = deposit > 0 ? Math.ceil(t.total * deposit * 100) / 100 : t.total;
+          return { ...t, dueNow, balance: Math.round((t.total - dueNow) * 100) / 100 };
+        })()
+      : null;
+  const label = quote && final ? "Final total" : "Estimated total";
+
   return (
-    <div className="sum-body">
-      {!pkg && (
-        <p style={{ color: "var(--gzmuted)" }}>
-          Choose a gaming time and enter your city to see your estimate.
-        </p>
-      )}
-      {pkg && (
-        <>
-          <b>
-            {hours(minutes)} {what}
-          </b>
-          {date && (
-            <p className="meta">
-              {format(parseISO(date), "EEE, MMM d")}
-              {time && ` · ${slotLabel(time)}`}
-              {city && ` · ${city}`}
-            </p>
-          )}
-          {picks.length > 0 && (
-            <ul style={{ listStyle: "none", padding: 0, margin: "12px 0 0" }}>
-              {picks.map((id) => (
-                <li key={id} className="srow">
-                  + {nameOf(catalog, id)}
-                </li>
-              ))}
-            </ul>
-          )}
-          {catalog.settings.checkout.priceHiddenNote && (
-            <p
-              className="meta"
-              style={{ borderTop: "1px solid var(--line)", paddingTop: 14, marginTop: 14 }}
-            >
-              {catalog.settings.checkout.priceHiddenNote}
-            </p>
-          )}
-        </>
-      )}
-    </div>
+    <aside className={`bk-summary${open ? " open" : ""}`} aria-label="Price summary">
+      <h2 className="sum-title">{label}</h2>
+      <button
+        type="button"
+        className="sum-toggle"
+        aria-expanded={open}
+        aria-controls="bSummary"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span>
+          <span>{label}</span>
+          <small>View breakdown</small>
+        </span>
+        <b>{quote ? money(quote.total) : "—"}</b>
+      </button>
+      <div className="sum-body" id="bSummary">
+        {!quote ? (
+          <p className="muted">Choose a gaming time and enter your city to see your estimate.</p>
+        ) : (
+          <>
+            {date && (
+              <p className="sum-when">
+                {fmtDate(date)}
+                {time && pkg && (
+                  <>
+                    <br />
+                    {timeText(time)} · {hoursText(pkg.minutes)}
+                  </>
+                )}
+              </p>
+            )}
+            {lines.map(([l, v]) => (
+              <div key={l} className="srow">
+                <span>{l}</span>
+                <b>{money(v)}</b>
+              </div>
+            ))}
+            <div className="srow">
+              <span>Travel</span>
+              <b>{money(travel!)}</b>
+            </div>
+            <div className="srow">
+              <span>
+                {taxLabel} ({Math.round(taxRate * 100)}%)
+              </span>
+              <b>{money(quote.tax)}</b>
+            </div>
+            <div className="srow total">
+              <span>Total (CAD)</span>
+              <b>{money(quote.total)}</b>
+            </div>
+            <div className="srow now">
+              <span>{quote.balance > 0 ? "Deposit due today" : "Due today"}</span>
+              <b>{money(quote.dueNow)}</b>
+            </div>
+            {quote.balance > 0 && (
+              <>
+                <div className="srow later">
+                  <span>Balance on arrival</span>
+                  <b>{money(quote.balance)}</b>
+                </div>
+                <p className="fine">The deposit is part of the total, not the full event price.</p>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </aside>
   );
 }

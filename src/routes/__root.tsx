@@ -119,12 +119,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 // The staff and vendor areas are full-screen Tailwind apps, not public pages.
 const isBarePath = (pathname: string) => /^\/(admin|vendor)/.test(pathname);
+const isBookingPath = (pathname: string) => /^\/(booking-gaming-trailer|book)(\/|$)/.test(pathname);
 
 function RootShell({ children }: { children: ReactNode }) {
   // `gz` switches on the approved public redesign (src/styles/gamezone.css).
   // Scoped to the body class so the theme's .grid/.card/.badge rules can never
   // reach /admin and /vendor, where those names are Tailwind utilities.
-  const bare = useRouterState({ select: (s) => isBarePath(s.location.pathname) });
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const bare = isBarePath(path);
   return (
     <html lang="en">
       <head>
@@ -132,7 +134,11 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       {/* `dark` keeps the Tailwind-styled public pages (cart, checkout, product) in the same
           dark palette as the redesign until each one is ported to the gz classes. */}
-      <body className={bare ? "gzadmin dark" : "gz dark has-mbar"}>
+      <body
+        className={
+          bare ? "gzadmin dark" : `gz dark has-mbar${isBookingPath(path) ? " is-booking" : ""}`
+        }
+      >
         {children}
         <Scripts />
       </body>
@@ -144,7 +150,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const bare = isBarePath(path);
-  const booking = /^\/(booking-gaming-trailer|book)(\/|$)/.test(path);
+  const booking = isBookingPath(path);
   useEffect(captureAttribution, []);
 
   return (

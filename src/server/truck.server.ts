@@ -38,7 +38,13 @@ import {
   settings,
   vendors,
 } from "./db/schema";
+import { TRUCK_ADDONS } from "./db/seed";
 import { enqueue } from "./outbox.server";
+
+const addonRank = (id: string) => {
+  const i = TRUCK_ADDONS.findIndex((a) => a.id === id);
+  return i < 0 ? TRUCK_ADDONS.length : i;
+};
 
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
@@ -85,8 +91,10 @@ export async function truckCatalog(db: Db, staff: boolean) {
         price: l.price,
         minNoticeHours: l.minNoticeHours,
       })),
+    // Seed order is Ismail's display order; add-ons made in Admin follow, by price.
     addons: rows
       .filter((l) => l.categoryId === TRUCK_ADDON_CATEGORY)
+      .sort((a, b) => addonRank(a.id) - addonRank(b.id))
       .map((l) => ({
         id: l.id,
         name: l.name,
