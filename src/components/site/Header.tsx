@@ -189,6 +189,10 @@ export function BookingFooter() {
             Terms
           </Link>{" "}
           ·{" "}
+          <Link to="/refund-cancellation-policy" target="_blank">
+            Cancellation
+          </Link>{" "}
+          ·{" "}
           <Link to="/privacy" target="_blank">
             Privacy
           </Link>

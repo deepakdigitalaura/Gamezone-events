@@ -1,0 +1,145 @@
+{
+  "refund-cancellation-policy": {
+    "title": "Refund & Cancellation Policy",
+    "meta": "How reservations, balances, cancellations, credits and refunds work for GameZone gaming bookings.",
+    "sections": [
+      [
+        "scope",
+        "Which bookings this covers",
+        "This policy applies to new standard private gaming bookings made on or after its effective date. Existing customer quotes, and separately scoped corporate, school, supplier and custom orders, keep the terms disclosed and accepted with them."
+      ],
+      [
+        "payment",
+        "Reserving and paying",
+        "New standard bookings are reserved with 50% of the final accepted total, including approved extras, travel and HST. The remaining balance is due on arrival, before gameplay starts. You can choose to pay in full instead; when you book and pay in full at least 14 days before your event, a $50 saving comes off the tax-inclusive total. Only one monetary offer applies per booking.\n\nVerified payment produces a receipt. Your booking is confirmed only after our team has checked the trailer, crew, route, site and extras and sent your final confirmation. Payment and confirmation are separate statuses."
+      ],
+      [
+        "cancel-14",
+        "Cancelling 14 or more days ahead",
+        "If you cancel 14 or more days before the booked start time (America/Toronto time), the 50% reservation portion converts to credit toward a future booking, with one complimentary date change subject to availability. Your confirmation shows the exact deadline."
+      ],
+      [
+        "cancel-under-14",
+        "Cancelling less than 14 days ahead",
+        "The reservation portion is normally retained. Our team may review the circumstances, for example if the slot is rebooked, but there is no automatic exception or refund."
+      ],
+      [
+        "paid-full",
+        "If you paid in full",
+        "We do not keep 100% of a full payment. When a fully paid booking is cancelled, we refund the amount above the 50% reservation portion unless you choose to keep it as credit, subject to the accepted scope and your applicable rights."
+      ],
+      [
+        "our-side",
+        "If we cannot deliver",
+        "If GameZone cannot deliver the booked service, we offer a refund for the unavailable service or an agreed reschedule or credit. Credit is never the only remedy for a service we did not deliver."
+      ],
+      [
+        "weather",
+        "Weather and site conditions",
+        "Ordinary rain is usually compatible with indoor gaming, but roads, access and site safety still matter, so we do not make an unconditional rain-or-shine promise. Outdoor extras and partner items have their own conditions, stated on your quote."
+      ],
+      [
+        "costs",
+        "Travel and partner costs",
+        "Unincurred travel and separately committed partner costs are reviewed against your accepted scope. Partner rentals follow the terms confirmed in their quote."
+      ],
+      [
+        "changes",
+        "Credits and changes",
+        "We record every credit with its original payment, value, use and remaining balance. Changes to the date, time, address or items are rechecked for resources and price before we accept them."
+      ],
+      [
+        "contact",
+        "Questions",
+        "Call 437-775-6910 or email info@gamezoneevents.ca with your booking reference."
+      ]
+    ]
+  },
+  "terms": {
+    "title": "Booking Terms",
+    "meta": "Terms for booking a GameZone Events mobile gaming trailer.",
+    "sections": [
+      [
+        "agreement",
+        "Your booking",
+        "These terms apply when you book a GameZone Events gaming trailer through this website or an accepted quote. Your quote and confirmation show your accepted scope, price, travel, HST, payments and balance. The rate and policy version you accepted are stored with your booking."
+      ],
+      [
+        "price",
+        "Prices and payment",
+        "Prices are in Canadian dollars and shown before travel and HST unless stated. The full total is shown before payment. New standard bookings require 50% upfront and the balance on arrival before gameplay, or payment in full. See the [Refund & Cancellation Policy](/refund-cancellation-policy)."
+      ],
+      [
+        "confirmation",
+        "Confirmation",
+        "A payment receipt is not a booking confirmation. We confirm your booking after checking the trailer, truck, crew, route, site and extras. A specific trailer is guaranteed only when it is named in your final confirmation."
+      ],
+      [
+        "site",
+        "Site, parking and permission",
+        "Allow approximately 3–5 car lengths of firm, level space for our truck and trailer together. You arrange venue and parking permission and tell us about slopes, gates, access or generator restrictions before booking. We provide power for gaming."
+      ],
+      [
+        "capacity",
+        "Players and supervision",
+        "Each trailer supports up to 24 simultaneous players with suitable games and layout; individual titles have lower limits and may use turns. Our Game Coach helps players and manages gameplay. The organizer remains responsible for the wider event and appropriate adult supervision."
+      ],
+      [
+        "inside",
+        "Inside the trailer",
+        "No food, candy, open cups or open drinks inside. Secure, sealed spill-proof drinks are permitted. There is no onboard washroom."
+      ],
+      [
+        "extras",
+        "Extras and partner items",
+        "Owned extras are gaming-session add-ons subject to stock, site, weather, age and supervision checks. Partner rentals are quoted and confirmed separately and are not reserved or charged until their quote is accepted."
+      ],
+      [
+        "changes",
+        "Changes",
+        "Changes to the date, time, address, players or items are requests. We recheck scope, resources and price before accepting them."
+      ],
+      [
+        "contact",
+        "Contact",
+        "GameZone Events · 437-775-6910 · info@gamezoneevents.ca"
+      ]
+    ]
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "meta": "How GameZone Events collects, uses and protects your information.",
+    "sections": [
+      [
+        "collect",
+        "What we collect",
+        "The details you give us to plan and deliver your event: an adult organizer’s name, email and phone, the event date, address and requirements, group size and age range, and your booking and payment history. We do not need a child’s full name, birthday or gaming account."
+      ],
+      [
+        "use",
+        "How we use it",
+        "To answer enquiries, prepare quotes, schedule and deliver your booking, take and reconcile payments, and send necessary service messages about it. Saving your contact details with an enquiry is not permission to send marketing."
+      ],
+      [
+        "providers",
+        "Service providers",
+        "Card payments are processed by Stripe; we never see or store your full card number. Our website host, database and email-delivery provider process data on our behalf to run the service. We do not sell your information."
+      ],
+      [
+        "marketing",
+        "Marketing and media",
+        "Marketing emails are sent only with your permission, and you can unsubscribe at any time. Booking terms, marketing permission and photo/video permission are separate choices. We do not use identifiable images of children in advertising without appropriate permission."
+      ],
+      [
+        "access",
+        "Access and retention",
+        "Only staff who need your information to do their job can see it. We keep booking and payment records as long as needed for the service, accounting and legal obligations."
+      ],
+      [
+        "rights",
+        "Your choices",
+        "To see, correct or delete the information we hold about you, email info@gamezoneevents.ca."
+      ]
+    ]
+  }
+}

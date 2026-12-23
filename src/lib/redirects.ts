@@ -11,7 +11,10 @@ export const REDIRECTS: Record<string, string> = {
   "/church-youth-group-party": "/events/youth-groups",
   "/video-tournaments": "/groups", // placeholder target, client to confirm
   "/terms-conditions": "/terms",
-  "/refund-returns": "/terms", // placeholder: refund policy must live in /terms
+  "/refund-returns": "/refund-cancellation-policy",
+  "/refund-policy": "/refund-cancellation-policy",
+  "/cancellation-policy": "/refund-cancellation-policy",
+  "/booking-terms": "/terms",
   "/privacy-policy": "/privacy",
   "/checkout": "/cart",
   "/my-account": "/",

@@ -200,7 +200,9 @@ function RootComponent() {
               <Outlet />
             </main>
             {/* Ismail's quote page has no CTA band (views/site.js cart(): cta: false). */}
-            {!["/inquiry", "/privacy"].includes(path) && <CtaBand />}
+            {!["/inquiry", "/privacy", "/terms", "/refund-cancellation-policy"].includes(path) && (
+              <CtaBand />
+            )}
             {booking ? <BookingFooter /> : <Footer />}
             <FloatCall />
           </>

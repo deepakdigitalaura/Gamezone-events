@@ -28,6 +28,7 @@ import { Route as LocationsRouteImport } from './routes/locations'
 import { Route as PackagesRouteImport } from './routes/packages'
 import { Route as PartyPackagesRouteImport } from './routes/party-packages'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundCancellationPolicyRouteImport } from './routes/refund-cancellation-policy'
 import { Route as SchoolsCampsRouteImport } from './routes/schools-camps'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -141,6 +142,12 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RefundCancellationPolicyRoute =
+  RefundCancellationPolicyRouteImport.update({
+    id: '/refund-cancellation-policy',
+    path: '/refund-cancellation-policy',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SchoolsCampsRoute = SchoolsCampsRouteImport.update({
   id: '/schools-camps',
   path: '/schools-camps',
@@ -247,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/packages': typeof PackagesRoute
   '/party-packages': typeof PartyPackagesRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-cancellation-policy': typeof RefundCancellationPolicyRoute
   '/schools-camps': typeof SchoolsCampsRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -285,6 +293,7 @@ export interface FileRoutesByTo {
   '/packages': typeof PackagesRoute
   '/party-packages': typeof PartyPackagesRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-cancellation-policy': typeof RefundCancellationPolicyRoute
   '/schools-camps': typeof SchoolsCampsRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -324,6 +333,7 @@ export interface FileRoutesById {
   '/packages': typeof PackagesRoute
   '/party-packages': typeof PartyPackagesRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-cancellation-policy': typeof RefundCancellationPolicyRoute
   '/schools-camps': typeof SchoolsCampsRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -364,6 +374,7 @@ export interface FileRouteTypes {
     | '/packages'
     | '/party-packages'
     | '/privacy'
+    | '/refund-cancellation-policy'
     | '/schools-camps'
     | '/shop'
     | '/sitemap.xml'
@@ -402,6 +413,7 @@ export interface FileRouteTypes {
     | '/packages'
     | '/party-packages'
     | '/privacy'
+    | '/refund-cancellation-policy'
     | '/schools-camps'
     | '/shop'
     | '/sitemap.xml'
@@ -440,6 +452,7 @@ export interface FileRouteTypes {
     | '/packages'
     | '/party-packages'
     | '/privacy'
+    | '/refund-cancellation-policy'
     | '/schools-camps'
     | '/shop'
     | '/sitemap.xml'
@@ -479,6 +492,7 @@ export interface RootRouteChildren {
   PackagesRoute: typeof PackagesRoute
   PartyPackagesRoute: typeof PartyPackagesRoute
   PrivacyRoute: typeof PrivacyRoute
+  RefundCancellationPolicyRoute: typeof RefundCancellationPolicyRoute
   SchoolsCampsRoute: typeof SchoolsCampsRoute
   ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -633,6 +647,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/refund-cancellation-policy': {
+      id: '/refund-cancellation-policy'
+      path: '/refund-cancellation-policy'
+      fullPath: '/refund-cancellation-policy'
+      preLoaderRoute: typeof RefundCancellationPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/schools-camps': {
       id: '/schools-camps'
       path: '/schools-camps'
@@ -775,6 +796,7 @@ const rootRouteChildren: RootRouteChildren = {
   PackagesRoute: PackagesRoute,
   PartyPackagesRoute: PartyPackagesRoute,
   PrivacyRoute: PrivacyRoute,
+  RefundCancellationPolicyRoute: RefundCancellationPolicyRoute,
   SchoolsCampsRoute: SchoolsCampsRoute,
   ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

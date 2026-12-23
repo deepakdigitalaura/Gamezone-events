@@ -18,6 +18,7 @@ const STATIC = [
   "/contact",
   "/terms",
   "/privacy",
+  "/refund-cancellation-policy",
   "/locations",
   "/blog",
 ];

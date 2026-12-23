@@ -100,9 +100,7 @@ export function Footer() {
                 <Link to="/terms">Booking Terms</Link>
               </li>
               <li>
-                <Link to="/terms" hash="cancellation">
-                  Refund &amp; Cancellation
-                </Link>
+                <Link to="/refund-cancellation-policy">Refund &amp; Cancellation</Link>
               </li>
               <li>
                 <Link to="/privacy">Privacy</Link>
