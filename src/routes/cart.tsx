@@ -7,13 +7,13 @@ import { money } from "@/lib/pricing";
 import { OrderSummary } from "@/components/site/OrderSummary";
 import { ProductCard } from "@/components/site/ProductCard";
 import { meta } from "@/components/site/PageHero";
+import { Crumbs, SecHead } from "@/components/site/iz";
 
-// Layout, classes and copy follow the client's approved redesign (.bk-layout/.cartrow in
-// src/styles/gamezone.css). No design reference page exists for the cart — the client's
-// WooCommerce cart is still "coming soon" — so this is hand-built from the same system.
+// Ismail v2.8.1 cart() look (crumbs, .quote-layout, .qhead count, .empty-state). His cart is a
+// quote request; ours stays the paid own-supply cart -> /book (partner items go via /inquiry).
 
 export const Route = createFileRoute("/cart")({
-  head: () => meta("Your Cart", "Review the rentals in your party before booking."),
+  head: () => meta("Your Event Quote", "Review the rentals in your party before booking."),
   component: Cart,
 });
 
@@ -22,26 +22,37 @@ function Cart() {
   const { lines, setQty, remove } = useCart();
   const suggestions = useSuggestions(3);
   return (
-    <section className="sec">
+    <section className="sec tight">
       <div className="wrap">
-        <div className="sec-head">
-          <p className="eyebrow">Your cart</p>
-          <h1 style={{ fontSize: "clamp(1.9rem,4vw,3rem)" }}>Your party</h1>
-          <p>One cart, one checkout — gaming trucks and rentals delivered together.</p>
-        </div>
+        <Crumbs
+          list={[
+            ["/", "Home"],
+            ["/rentals", "Inflatables & Event Rentals"],
+            ["", "Your event quote"],
+          ]}
+        />
+        <SecHead
+          h1
+          title="Your event quote"
+          lead="Review your items, then pick your date and address. Travel and HST are shown before payment."
+        />
 
-        <div className="bk-layout">
-          <div>
+        <div className="quote-layout">
+          <div className="quote-side">
+            <h2 className="qhead">
+              Selected items <span className="qcount">{lines.length}</span>
+            </h2>
             {lines.length === 0 && (
-              <div className="empty">
-                <p>Your cart is empty.</p>
-                <Link
-                  to="/booking-gaming-trailer"
-                  className="btn btn-lime"
-                  style={{ marginTop: 16 }}
-                >
-                  Start with a gaming truck
-                </Link>
+              <div className="empty-state">
+                <p>Your quote is empty. Add one rental or several. A gaming trailer is optional.</p>
+                <div className="row-actions">
+                  <Link to="/rentals" className="btn btn-lime btn-sm">
+                    Browse Rentals
+                  </Link>
+                  <Link to="/booking-gaming-trailer" className="btn btn-ghost btn-sm">
+                    Book a Gaming Trailer
+                  </Link>
+                </div>
               </div>
             )}
             {lines.map((ln) => {
@@ -87,6 +98,13 @@ function Cart() {
                 </div>
               );
             })}
+            {lines.length > 0 && (
+              <p className="row-actions">
+                <Link to="/rentals" className="btn btn-text btn-sm">
+                  + Add more rentals
+                </Link>
+              </p>
+            )}
           </div>
           <OrderSummary
             cta={
