@@ -36,7 +36,7 @@ export function clearErrors(scope: ParentNode | null) {
     .querySelectorAll("[aria-invalid=true]")
     .forEach((i) => i.setAttribute("aria-invalid", "false"));
   scope.querySelectorAll(".has-err").forEach((w) => w.classList.remove("has-err"));
-  scope.querySelectorAll<HTMLElement>(".err-summary[data-auto]").forEach((s) => (s.hidden = true));
+  scope.querySelectorAll(".err-summary[data-auto]").forEach((s) => s.remove());
 }
 
 /** Clears old errors in `scope`, marks each field, shows the summary box. True when nothing failed. */

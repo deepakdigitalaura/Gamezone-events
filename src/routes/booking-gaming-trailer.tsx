@@ -159,6 +159,9 @@ function TruckCheckout() {
   const [timesShown, setTimesShown] = useState(false);
   /** The live review hold, so "Back" can release it. */
   const holdRef = useRef<string | undefined>(undefined);
+  /** The review step's server-priced hold; the side summary shows it as the final total. */
+  const [held, setHeld] = useState<TruckHold | null>(null);
+  const [consent, setConsent] = useState({ marketing: false, media: false });
 
   useEffect(() => {
     getTruckCatalog({ data: { staff } })
@@ -262,6 +265,7 @@ function TruckCheckout() {
             ages: event.ages,
             extraHours,
             ...venue,
+            ...consent,
           },
         },
       }).catch(() => undefined);
@@ -618,6 +622,13 @@ function TruckCheckout() {
                 else void navigate({ to: "/confirmation" });
               }}
               leadId={leadId}
+              rows={reviewRows()}
+              edit={(n) => leaveReview(n)}
+              onBack={() => leaveReview(VENUE_STEP)}
+              onHold={setHeld}
+              consent={consent}
+              setConsent={setConsent}
+              beforeBook={() => track("review")}
             />
           )}
 
@@ -665,13 +676,6 @@ function TruckCheckout() {
               charged.
             </p>
           )}
-          {review && (
-            <p className="bk-nav">
-              <button onClick={() => leaveReview(VENUE_STEP)} className="btn btn-ghost">
-                Back
-              </button>
-            </p>
-          )}
         </div>
         <Summary
           open={sumOpen}
@@ -691,13 +695,73 @@ function TruckCheckout() {
           taxRate={opts.taxRate}
           taxLabel={opts.taxLabel}
           deposit={!product && opts.depositEnabled ? cat.settings.deposit : 0}
+          held={review ? held : null}
         />
       </div>
     </Shell>
   );
 
+  /** Ismail's renderReview rows: [label, value, step its Edit goes back to]. */
+  function reviewRows(): [string, React.ReactNode, number][] {
+    const yn = (x: string) => (x === "unsure" ? "not sure" : x);
+    const extras = [...addons, ...upgrades, ...partnerItems].map((id) => nameOf(cat!, id));
+    if (extraHours && hourAddon) extras.push(`${hourAddon.name} × ${extraHours}`);
+    return [
+      [
+        "Event",
+        <>
+          {event.type || "Private party"} · {fmtDate(date)}
+          <br />
+          {timeText(time)} · {hoursText(pkg!.minutes + extraMinutes)}
+        </>,
+        EVENT_STEP,
+      ],
+      [
+        "Trailer",
+        [
+          "Any suitable trailer",
+          event.players && `${event.players} players at once`,
+          event.attendees && `${event.attendees} guests`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        EVENT_STEP,
+      ],
+      [
+        "Extras",
+        extras.length ? extras.map((x, i) => (i ? [<br key={i} />, x] : x)) : "Gaming only",
+        ADDON_STEP,
+      ],
+      [
+        "Location",
+        <>
+          {place.address}
+          {venue.unit && `, ${venue.unit}`}
+          <br />
+          {place.city} {venue.postal.toUpperCase()}
+        </>,
+        VENUE_STEP,
+      ],
+      [
+        "Site",
+        `Parking: ${yn(venue.parking)} · Generator restrictions: ${yn(venue.generator)}`,
+        VENUE_STEP,
+      ],
+      [
+        "Contact",
+        <>
+          {contact.name}
+          <br />
+          {contact.email} · {contact.phone}
+        </>,
+        EVENT_STEP,
+      ],
+    ];
+  }
+
   /** Leaving review frees the held trailer at once instead of in 10 minutes. */
   function leaveReview(to: number) {
+    setHeld(null);
     const id = holdRef.current;
     holdRef.current = undefined;
     if (id) void cancelTruckHold({ data: { bookingId: id } }).catch(() => undefined);
@@ -1730,7 +1794,21 @@ function ReviewStep({
   holdRef: ref,
   onBooked,
   leadId,
+  rows,
+  edit,
+  onBack,
+  onHold,
+  consent,
+  setConsent,
+  beforeBook,
 }: {
+  rows: [string, React.ReactNode, number][];
+  edit: (step: number) => void;
+  onBack: () => void;
+  onHold: (h: TruckHold) => void;
+  consent: { marketing: boolean; media: boolean };
+  setConsent: React.Dispatch<React.SetStateAction<{ marketing: boolean; media: boolean }>>;
+  beforeBook: () => void;
   catalog: Catalog;
   opts: CheckoutOptions;
   staff: boolean;
@@ -1781,6 +1859,7 @@ function ReviewStep({
     plan.current = h.paymentPlan as "full" | "deposit";
     deadline.current = Date.now() + (Date.parse(h.holdExpiresAt ?? h.now) - Date.parse(h.now));
     setHold(h);
+    onHold(h);
   };
 
   useEffect(() => {
@@ -1809,11 +1888,19 @@ function ReviewStep({
     if (!r.ok) return setNote(r.error);
     plan.current = r.paymentPlan as "full" | "deposit";
     setHold({ ...hold, ...r });
+    onHold({ ...hold, ...r });
   };
 
   const book = async () => {
     if (!hold) return;
-    if (!agree) return setError("Please accept the rental terms.");
+    if (
+      !showErrors(
+        document.querySelector<HTMLElement>(".bk-main"),
+        agree ? [] : [["bAgree", "Accept the booking terms and cancellation policy to continue."]],
+      )
+    )
+      return;
+    beforeBook();
     setBusy(true);
     const r = await confirmTruckHold({
       data: { bookingId: hold.id, ...(leadId && { leadId }) },
@@ -1827,26 +1914,32 @@ function ReviewStep({
   const expired = !!hold && left === 0;
   if (!hold)
     return (
-      <section className="bk-pane">
-        <h2 className="text-2xl font-bold">Review & book</h2>
-        {busy && (
-          <p className="mt-4 text-muted-foreground">Holding your time and pricing your party…</p>
-        )}
+      <section className="bk-pane" aria-labelledby="h4s">
+        <h2 id="h4s">Review &amp; Payment</h2>
+        {busy && <p className="muted">Holding your time and pricing your party…</p>}
         {error && (
-          <div className="mt-4 space-y-3">
-            <p role="alert" className="font-medium text-destructive">
-              {error}
+          <div className="err-summary" role="alert">
+            <p>
+              <b>{error}</b>
             </p>
-            <button onClick={place} className="btn btn-ghost">
-              Try again
-            </button>
-            <p className="text-sm text-muted-foreground">Or call us at {opts.phone}.</p>
+            <p className="retry-row">
+              <button type="button" onClick={place} className="btn btn-ghost btn-sm">
+                Try Again
+              </button>{" "}
+              <a className="btn btn-text btn-sm" href={`tel:${opts.phone.replace(/\D/g, "")}`}>
+                Call {opts.phone}
+              </a>
+            </p>
           </div>
         )}
+        <p className="bk-nav">
+          <button type="button" className="btn btn-ghost" onClick={onBack}>
+            Back
+          </button>
+        </p>
       </section>
     );
 
-  const eventDay = Math.round((hold.total - hold.depositDue) * 100) / 100;
   // A preview only, before the customer picks a plan — the server reprices the real deposit
   // on selection (reterms) and at booking time either way.
   // The early full-payment saving is full-payment only, so the deposit is a share of the total
@@ -1858,148 +1951,148 @@ function ReviewStep({
     : deposit;
   const mm = Math.floor(left / 60_000);
   const ss = String(Math.floor((left % 60_000) / 1000)).padStart(2, "0");
+  const srow = (label: string, v: number, cls = "") => (
+    <div key={label} className={`srow${cls ? ` ${cls}` : ""}`}>
+      <span>{label}</span>
+      <b>{v < 0 ? `−${money(-v)}` : money(v)}</b>
+    </div>
+  );
+  // Ismail v2.8.1 renderReview + #bPayWrap / .promo / .consents markup, on our server hold.
   return (
-    <section className="bk-pane" style={{ display: "grid", gap: 20 }}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold">Review & book</h2>
-        <p
-          className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${expired ? "bg-destructive/10 text-destructive" : "bg-primary/10"}`}
-          aria-live="polite"
-        >
-          <Clock className="h-4 w-4" />
-          {expired ? "Hold expired" : `Held for you: ${mm}:${ss}`}
-        </p>
-      </div>
-      {expired && (
-        <div className="rounded-lg border border-destructive/40 p-4 text-sm">
-          Your {opts.holdMinutes}-minute hold ran out, so the time may have been taken.{" "}
-          <button onClick={place} className="font-semibold text-primary underline">
-            Check again
-          </button>
+    <section className="bk-pane" aria-labelledby="h4s">
+      <h2 id="h4s">Review &amp; Payment</h2>
+      {error && (
+        <div className="err-summary" role="alert">
+          <p>
+            <b>{error}</b>
+          </p>
         </div>
       )}
-
-      <p className="text-sm text-muted-foreground">
-        {new Date(hold.eventStart).toLocaleString("en-CA", {
-          timeZone: "America/Toronto",
-          weekday: "long",
-          month: "long",
-          day: "numeric",
-          hour: "numeric",
-          minute: "2-digit",
-        })}{" "}
-        to{" "}
-        {new Date(hold.eventEnd).toLocaleTimeString("en-CA", {
-          timeZone: "America/Toronto",
-          hour: "numeric",
-          minute: "2-digit",
-        })}
-      </p>
-
-      <table className="w-full text-sm">
-        <tbody>
-          {hold.lines.map((l) => (
-            <tr key={l.listingId} className="border-b border-border/60">
-              <td className="py-2">
-                {nameOf(catalog, l.listingId)}
-                {l.qty > 1 && ` × ${l.qty}`}
-              </td>
-              <td className="py-2 text-right">
-                {l.lineTotal < l.unitPrice * l.qty && (
-                  <span className="mr-2 text-muted-foreground line-through">
-                    {money(l.unitPrice * l.qty)}
-                  </span>
-                )}
-                {l.lineTotal === 0 ? "FREE" : money(l.lineTotal)}
-              </td>
-            </tr>
-          ))}
-          <Line label="Subtotal" value={hold.subtotal} />
-          {hold.discount - hold.couponDiscount > 0 && (
-            <Line
-              label={hold.bundleLabel ?? "Bundle saving"}
-              value={-(hold.discount - hold.couponDiscount)}
-            />
-          )}
-          {hold.couponDiscount > 0 && (
-            <Line label={`Coupon ${hold.couponCode}`} value={-hold.couponDiscount} />
-          )}
-          <Line label="Travel fee" value={hold.delivery} />
-          <Line
-            label={`${opts.taxLabel} (${Math.round(opts.taxRate * 10_000) / 100}%)`}
-            value={hold.tax}
-          />
-          <Line label="Total" value={hold.total} strong />
-        </tbody>
-      </table>
-
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-semibold">How would you like to pay?</legend>
-        {(
-          [
-            [
-              "full",
-              "Full payment",
-              earlyOff > 0
-                ? `${money(hold.total)} now · includes the ${money(earlyOff)} early full-payment saving`
-                : `${money(hold.total)} now`,
-            ],
-            [
-              "deposit",
-              depositIsPercent
-                ? `Deposit ${money(depositPreview)} now`
-                : `Deposit ${money(depositPreview)} + tax`,
-              "the balance on arrival, before gameplay",
-            ],
-          ] as const
-        )
-          .filter(([v]) => v === "full" || deposit > 0 || hold.paymentPlan === v)
-          .map(([v, label, sub]) => (
-            <label
-              key={v}
-              className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm ${hold.paymentPlan === v ? "border-primary bg-primary/5" : "border-border"}`}
+      <div className="review">
+        {rows.map(([k, v, to]) => (
+          <div key={k} className="rv-row">
+            <span className="rv-k">{k}</span>
+            <span className="rv-v">{v}</span>
+            <button
+              type="button"
+              className="btn-link"
+              aria-label={`Edit ${k.toLowerCase()}`}
+              onClick={() => edit(to)}
             >
-              <input
-                type="radio"
-                name="plan"
-                className="mt-0.5 accent-primary"
-                checked={hold.paymentPlan === v}
-                disabled={busy || expired}
-                onChange={() => void reterms({ plan: v })}
-              />
-              <span>
-                <strong>{label}</strong>
-                <span className="block text-muted-foreground">{sub}</span>
-              </span>
-            </label>
-          ))}
-      </fieldset>
-      {hold.paymentPlan === "deposit" && (
-        <div className="grid grid-cols-2 gap-3 rounded-lg bg-secondary p-4 text-sm">
-          <p>
-            Due now
-            <strong className="block text-lg">{money(hold.depositDue)}</strong>
-          </p>
-          <p>
-            Due on event day
-            <strong className="block text-lg">{money(eventDay)}</strong>
-          </p>
+              Edit
+            </button>
+          </div>
+        ))}
+        <div className="rv-price">
+          {hold.lines.map((l) =>
+            srow(`${nameOf(catalog, l.listingId)}${l.qty > 1 ? ` × ${l.qty}` : ""}`, l.lineTotal),
+          )}
+          {hold.discount - hold.couponDiscount > 0 &&
+            srow(
+              hold.bundleLabel ?? "Bundle saving",
+              -(hold.discount - hold.couponDiscount),
+              "save",
+            )}
+          {hold.couponDiscount > 0 &&
+            srow(`Promo (${hold.couponCode})`, -hold.couponDiscount, "save")}
+          {srow("Travel", hold.delivery)}
+          {srow(`${opts.taxLabel} (${Math.round(opts.taxRate * 10_000) / 100}%)`, hold.tax)}
+          {srow("Total (CAD)", hold.total, "total")}
+        </div>
+      </div>
+
+      <p className="fine" aria-live="polite">
+        {expired ? (
+          <>
+            Your {opts.holdMinutes}-minute hold ran out, so the time may have been taken.{" "}
+            <button type="button" className="btn-link" onClick={place}>
+              Check again
+            </button>
+          </>
+        ) : (
+          `Your time is held for ${mm}:${ss} while you finish.`
+        )}
+      </p>
+      {opts.paymentNotice && (
+        <div className="note warn" style={{ whiteSpace: "pre-line" }}>
+          {opts.paymentNotice}
         </div>
       )}
 
-      <div>
-        <p className="text-sm font-semibold">Coupon code</p>
-        <div className="mt-1 flex gap-2">
+      {(deposit > 0 || hold.paymentPlan === "deposit") && (
+        <fieldset id="bPayWrap">
+          <legend>Payment</legend>
+          <label className="radio-card">
+            <input
+              type="radio"
+              name="pay"
+              checked={hold.paymentPlan === "deposit"}
+              disabled={busy || expired}
+              onChange={() => void reterms({ plan: "deposit" })}
+            />
+            <span>
+              <b>
+                {depositIsPercent
+                  ? `Pay ${Math.round(deposit * 100)}% now`
+                  : `Pay ${money(depositPreview)} + tax now`}
+              </b>{" "}
+              — balance on arrival before gameplay.
+            </span>
+          </label>
+          <label className="radio-card">
+            <input
+              type="radio"
+              name="pay"
+              checked={hold.paymentPlan === "full"}
+              disabled={busy || expired}
+              onChange={() => void reterms({ plan: "full" })}
+            />
+            <span>
+              <b>
+                Pay in full ·{" "}
+                {money(hold.paymentPlan === "full" ? hold.total : hold.total - earlyOff)}
+              </b>{" "}
+              {earlyOff > 0 && (
+                <span className="muted">
+                  Includes the {money(earlyOff)} early full-payment saving.
+                </span>
+              )}
+            </span>
+          </label>
+        </fieldset>
+      )}
+
+      <details className="promo" open={!!initialCoupon || !!hold.couponCode}>
+        <summary>Have a promo code?</summary>
+        <div className="promo-row">
+          <label htmlFor="bPromo" className="sr">
+            Promo code
+          </label>
           <input
-            className="field uppercase"
+            id="bPromo"
+            maxLength={40}
+            autoCapitalize="characters"
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
-            placeholder="GZE50"
-            aria-label="Coupon code"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && code.trim()) {
+                e.preventDefault();
+                void reterms({ coupon: code.trim() });
+              }
+            }}
           />
-          {hold.couponCode ? (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={busy || expired || !code.trim()}
+            onClick={() => void reterms({ coupon: code.trim() })}
+          >
+            Apply
+          </button>
+          {hold.couponCode && (
             <button
-              className="btn btn-ghost"
+              type="button"
+              className="btn btn-text btn-sm"
               disabled={busy || expired}
               onClick={() => {
                 setCode("");
@@ -2008,71 +2101,77 @@ function ReviewStep({
             >
               Remove
             </button>
-          ) : (
-            <button
-              className="btn btn-ghost"
-              disabled={busy || expired || !code.trim()}
-              onClick={() => void reterms({ coupon: code.trim() })}
-            >
-              Apply
-            </button>
           )}
         </div>
-      </div>
-      {note && (
-        <p role="status" className="text-sm font-medium text-destructive">
-          {note}
+        <p
+          className={`promo-msg${note ? " err" : hold.couponCode ? " ok" : ""}`}
+          aria-live="polite"
+        >
+          {note ||
+            (hold.couponCode ? `${hold.couponCode} applied: −${money(hold.couponDiscount)}.` : "")}
         </p>
-      )}
+      </details>
 
-      {opts.paymentNotice && (
-        <div className="whitespace-pre-line rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm">
-          {opts.paymentNotice}
+      <fieldset className="consents">
+        <legend className="sr">Agreements</legend>
+        <div className="field">
+          <label className="check">
+            <input
+              type="checkbox"
+              id="bAgree"
+              checked={agree}
+              onChange={(e) => setAgree(e.target.checked)}
+            />{" "}
+            <span>
+              I agree to the{" "}
+              <a href={opts.termsUrl} target="_blank" rel="noopener noreferrer">
+                booking terms
+              </a>{" "}
+              and cancellation policy.
+            </span>
+          </label>
         </div>
-      )}
-      <label className="flex items-start gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="mt-1 accent-primary"
-          checked={agree}
-          onChange={(e) => setAgree(e.target.checked)}
-        />
-        <span>
-          I agree to the{" "}
-          <a
-            href={opts.termsUrl}
-            className="text-primary underline"
-            target="_blank"
-            rel="noreferrer"
-          >
-            rental terms
-          </a>
-          .
-        </span>
-      </label>
-      {error && (
-        <p role="alert" className="text-sm font-medium text-destructive">
-          {error}
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={consent.marketing}
+            onChange={(e) => setConsent((c) => ({ ...c, marketing: e.target.checked }))}
+          />{" "}
+          <span>
+            Send me occasional offers and event ideas. <span className="opt">(optional)</span>
+          </span>
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={consent.media}
+            onChange={(e) => setConsent((c) => ({ ...c, media: e.target.checked }))}
+          />{" "}
+          <span>
+            GameZone may use photos or video of our setup at my event in its marketing.{" "}
+            <span className="opt">(optional)</span>
+          </span>
+        </label>
+      </fieldset>
+      <p className="bk-nav">
+        <button type="button" className="btn btn-ghost" onClick={onBack}>
+          Back
+        </button>
+        <button type="button" onClick={book} disabled={busy || expired} className="btn btn-lime">
+          {busy
+            ? "Working…"
+            : opts.paymentNotice
+              ? `Book Now · ${money(hold.depositDue)} due`
+              : `Pay ${money(hold.depositDue)} Securely`}
+        </button>
+      </p>
+      {!opts.paymentNotice && (
+        <p className="fine">
+          Your payment receipt is followed by our team’s final booking confirmation. Payments are
+          processed securely by Stripe.
         </p>
       )}
-      <button
-        onClick={book}
-        disabled={busy || expired}
-        className="btn btn-lime"
-        style={{ width: "100%" }}
-      >
-        {busy ? "Working…" : `Book now · ${money(hold.depositDue)} due`}
-      </button>
     </section>
-  );
-}
-
-function Line({ label, value, strong }: { label: string; value: number; strong?: boolean }) {
-  return (
-    <tr className={strong ? "text-base font-bold" : ""}>
-      <td className="pt-2">{label}</td>
-      <td className="pt-2 text-right">{value < 0 ? `−${money(-value)}` : money(value)}</td>
-    </tr>
   );
 }
 
@@ -2102,6 +2201,7 @@ function Summary({
   taxRate,
   taxLabel,
   deposit,
+  held,
 }: {
   open: boolean;
   setOpen: (f: (o: boolean) => boolean) => void;
@@ -2125,6 +2225,7 @@ function Summary({
   taxLabel: string;
   /** Fraction of the total due today (0.5 = 50%); 0 = pay in full. */
   deposit: number;
+  held?: TruckHold | null;
 }) {
   const [travel, setTravel] = useState<number | null>(null);
   useEffect(() => {
@@ -2165,8 +2266,20 @@ function Summary({
       if (l) lines.push([l.name, l.price]);
     }
   }
-  const quote =
-    pkg && travel !== null
+  if (held) {
+    lines.length = 0;
+    for (const l of held.lines)
+      lines.push([`${nameOf(catalog, l.listingId)}${l.qty > 1 ? ` × ${l.qty}` : ""}`, l.lineTotal]);
+    if (held.discount > 0) lines.push(["Savings", -held.discount]);
+  }
+  const quote = held
+    ? {
+        tax: held.tax,
+        total: held.total,
+        dueNow: held.depositDue,
+        balance: Math.round((held.total - held.depositDue) * 100) / 100,
+      }
+    : pkg && travel !== null
       ? (() => {
           const subtotal = lines.reduce((s, [, v]) => s + v, 0);
           const t = moneyTotals({ subtotal, discount: 0, delivery: travel, taxRate });
@@ -2209,14 +2322,14 @@ function Summary({
               </p>
             )}
             {lines.map(([l, v]) => (
-              <div key={l} className="srow">
+              <div key={l} className={`srow${v < 0 ? " save" : ""}`}>
                 <span>{l}</span>
-                <b>{money(v)}</b>
+                <b>{v < 0 ? `−${money(-v)}` : money(v)}</b>
               </div>
             ))}
             <div className="srow">
               <span>Travel</span>
-              <b>{money(travel!)}</b>
+              <b>{money(held ? held.delivery : travel!)}</b>
             </div>
             <div className="srow">
               <span>
