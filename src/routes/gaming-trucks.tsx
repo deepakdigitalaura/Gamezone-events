@@ -1,210 +1,270 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import tourPoster from "@/assets/gz/trailer-tour-poster.jpg";
-import tourVideo from "@/assets/gz/trailer-tour.mp4";
-import truckNeon from "@/assets/gz/trailer-a-wide.jpg";
-import truckVolt from "@/assets/gz/trailer-b-wide.jpg";
-import { meta } from "@/components/site/PageHero";
-import { money } from "@/lib/pricing";
+import { useState } from "react";
+import {
+  Crumbs,
+  dollars,
+  FAQS,
+  FaqList,
+  InclusionNote,
+  Lightbox,
+  PackageCards,
+  SecHead,
+} from "@/components/site/iz";
 import { getTruckCatalog } from "@/lib/truck.functions";
 
-// Layout and copy follow the client's approved redesign (gamezoneevent.xo.je/gaming-trucks/).
-// Packages and add-ons are the live ones from the database, not the design's sample prices.
+// Ismail's approved v2.8.1 trailers page (views/site.js trailers()), on our URL and live data:
+// packages, add-ons and player capacity come from the trailer catalogue in the database.
 
 export const Route = createFileRoute("/gaming-trucks")({
-  head: () =>
-    meta(
-      "Gaming Trailers",
-      "Two climate-controlled gaming trailers, 24 ft and 40 ft, with our own power and a Game Coach on every booking.",
-    ),
+  loader: () => getTruckCatalog({ data: {} }),
+  head: () => ({
+    meta: [
+      { title: "Gaming Trailer Parties in Ontario | GameZone Events" },
+      {
+        name: "description",
+        content:
+          "Two hosted gaming trailers (6 or 8 TVs, up to 24 players at once) with a Game Coach and supplied power. From $499 before travel and HST.",
+      },
+      { property: "og:title", content: "Gaming Trailer Parties in Ontario | GameZone Events" },
+      { property: "og:image", content: "/iz/t40-1.webp" },
+    ],
+  }),
   component: GamingTrucks,
 });
 
-type Catalog = Extract<Awaited<ReturnType<typeof getTruckCatalog>>, { ok: true }>;
-
-// The two real units (owner facts, Dec 16 2026). "XL" is the larger trailer, not a third unit.
-// ponytail: which interior photo shows which trailer is inferred (8-screen black interior =
-// larger); swap the imports if the owner says otherwise. No exterior photos supplied yet.
-const trucks = [
+// His fleet records (lib/defaults.js). Capacity is replaced by the staff-editable setting.
+const UNITS = [
   {
-    name: "Smaller trailer",
-    sub: "— 24 ft · 6 TVs",
-    img: truckVolt,
-    alt: "Inside the smaller gaming trailer: bench seating facing the screens",
-    text: "Up to {CAP} players gaming at one time. We provide our own power.",
+    name: "24-foot Gaming Trailer",
+    length: 24,
+    tvs: 6,
+    img: "/iz/photo-screens-sm.webp",
+    desc: "Six TVs and up to {CAP} simultaneous players with suitable games and layout. Game Coach, climate control and our own power.",
   },
   {
-    name: "Larger trailer",
-    sub: "— 40 ft · 8 TVs",
-    img: truckNeon,
-    alt: "Inside the larger gaming trailer: a wall of screens with kids playing",
-    text: "Up to {CAP} players gaming at one time. We provide our own power.",
+    name: "40-foot Gaming Trailer",
+    length: 40,
+    tvs: 8,
+    img: "/iz/t40-1-sm.webp",
+    desc: "Eight TVs for more game choices and up to {CAP} simultaneous players with suitable games and layout. Game Coach, climate control and our own power.",
   },
 ];
 
-/**
- * The client's own phone footage of the trailer interior. It is portrait (576x1024), so it
- * gets a portrait frame rather than being cropped into one of the page's wide boxes — at this
- * size the source is never upscaled. Audio was stripped: autoplay has to be muted anyway.
- */
-function TrailerTour() {
-  const ref = useRef<HTMLVideoElement>(null);
-  // Starts false and is driven only by the element's own play/pause events: a browser that
-  // refuses autoplay (or reduced motion below) must not leave the button saying "Pause".
-  const [playing, setPlaying] = useState(false);
-  useEffect(() => {
-    // WCAG 2.2.2: a 9s clip on loop is auto-moving content, so it must be stoppable — and it
-    // must not start at all for anyone who asked for a still interface.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) ref.current?.pause();
-  }, []);
-  const toggle = () => {
-    const v = ref.current;
-    if (!v) return;
-    if (v.paused) void v.play();
-    else v.pause();
-  };
-  return (
-    <div className="tour">
-      <div className="tour-frame">
-        <video
-          ref={ref}
-          src={tourVideo}
-          poster={tourPoster}
-          aria-label="Walkthrough of the gaming trailer interior"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-        />
-        <button type="button" className="tour-toggle" onClick={toggle}>
-          {playing ? "⏸ Pause" : "▶ Play"}
-        </button>
-      </div>
-      <div className="tour-copy">
-        <h2>Step inside the trailer</h2>
-        <p>
-          A walk down the length of the trailer: the wall of screens, the gaming stations and the
-          seating. This is the room that comes to your event.
-        </p>
-        <Link className="btn btn-lime" to="/booking-gaming-trailer">
-          Check availability
-        </Link>
-      </div>
-    </div>
-  );
-}
+const GALLERY = [
+  ["photo-group", "Shared multiplayer games"],
+  ["photo-back-wall", "Sports, racing and party games"],
+  ["photo-lounge", "Climate-controlled seating"],
+  ["photo-screens", "Wall-to-wall screens"],
+  ["photo-wide", "Room to spread out"],
+  ["photo-two-screens", "Plenty of game choices"],
+] as const;
+
+// His extras icons, picked by add-on name since our add-ons are database rows.
+const XI: [RegExp, string][] = [
+  [
+    /soccer/i,
+    '<circle cx="12" cy="12" r="9"/><path d="M12 8.5l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"/><path d="M12 8.5V3M15.3 10.9l5.3-1.7M14 14.8l3.3 4.5M10 14.8l-3.3 4.5M8.7 10.9 3.4 9.2"/>',
+  ],
+  [
+    /basket/i,
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/><path d="M5.6 5.6c2 2 3.2 4 3.2 6.4s-1.2 4.4-3.2 6.4M18.4 5.6c-2 2-3.2 4-3.2 6.4s1.2 4.4 3.2 6.4"/>',
+  ],
+  [
+    /vr|virtual/i,
+    '<path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3l-2.2-2.4a2.4 2.4 0 0 0-3.6 0L8 17H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z"/><circle cx="7.5" cy="12" r="1.5"/><circle cx="16.5" cy="12" r="1.5"/>',
+  ],
+  [
+    /karaoke/i,
+    '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  ],
+  [
+    /cornhole/i,
+    '<path d="M8 3h8l4 15H4z"/><circle cx="12" cy="7.5" r="1.8"/><path d="M6 18l-1 3M18 18l1 3"/>',
+  ],
+  [/connect/i, '<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M6 18v3M18 18v3"/>'],
+  [/axe/i, '<path d="M15 9 4 20"/><path d="M11 6l3.5-3.5a8 8 0 0 1 7 7L18 13z"/>'],
+];
+const BUNDLE =
+  '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13"/><path d="M12 8c-.8-2.6-2.5-4-4-4a2 2 0 0 0 0 4M12 8c.8-2.6 2.5-4 4-4a2 2 0 0 1 0 4"/>';
+const xicon = (name: string) => XI.find(([re]) => re.test(name))?.[1] ?? BUNDLE;
+
+const FAQ_WORDS = ["players", "parking", "electricity", "trailer", "consoles"];
 
 function GamingTrucks() {
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
-  useEffect(() => {
-    getTruckCatalog({ data: {} }).then((r) => {
-      if (r.ok) setCatalog(r);
-    });
-  }, []);
-  const packages = catalog?.packages ?? [];
-  const addons = catalog?.addons ?? [];
-  const from = packages.length ? Math.min(...packages.map((p) => p.price)) : null;
-  // Staff-editable (Admin → Trailer checkout); both trucks share this value for now.
-  const capacity = catalog?.settings.playerCapacity ?? 24;
+  const r = Route.useLoaderData();
+  const catalog = r.ok ? r : null;
+  const cap = catalog?.settings.playerCapacity ?? 24;
+  const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
+  const faqs = FAQS.filter((f) => FAQ_WORDS.some((w) => f.q.toLowerCase().includes(w))).slice(0, 6);
 
   return (
-    <section className="sec">
-      <div className="wrap">
-        <div className="sec-head">
-          <p className="eyebrow">Gaming Trucks</p>
-          <h1 style={{ fontSize: "clamp(1.9rem,4vw,3rem)" }}>Two gaming trailers</h1>
-          <p>
-            Both trailers are climate-controlled, use our own power and come with a Game Coach.
-            Individual games have smaller player limits and use turns; for larger groups we plan
-            rotations, extra time or a second trailer. Please allow approximately 3–5 car lengths of
-            clear, accessible parking for our truck and trailer together. Requirements vary by the
-            assigned setup and location, so tell us about tight access, slopes or parking
-            restrictions and we'll confirm suitability before the event.
+    <>
+      <section className="page-hero">
+        <div className="wrap">
+          <Crumbs
+            list={[
+              ["/", "Home"],
+              ["/gaming-trucks", "Gaming Trailers"],
+            ]}
+          />
+          <h1>Your gaming party, delivered.</h1>
+          <p className="lead">
+            Choose your gaming time, tell us where you’re celebrating and we’ll check a suitable
+            trailer and crew.
           </p>
+          <div className="row-actions">
+            <Link className="btn btn-lime" to="/booking-gaming-trailer">
+              Book a Gaming Trailer
+            </Link>
+            <a className="btn btn-ghost" href="#packages">
+              View Packages
+            </a>
+          </div>
         </div>
+      </section>
 
-        <div className="trucks">
-          {trucks.map((t) => (
-            <div className="truck" key={t.name}>
-              <img src={t.img} alt={t.alt} loading="lazy" />
-              <div className="ov">
-                <h3>
-                  {t.name} <span>{t.sub}</span>
-                </h3>
-                <p>{t.text.replace("{CAP}", String(capacity))}</p>
-                {from !== null && (
-                  <Link className="price-from" to="/booking-gaming-trailer">
-                    From {money(from)} — book now →
-                  </Link>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <TrailerTour />
-
-        <div className="sec-head" id="packages">
-          <h2 style={{ fontSize: "1.8rem" }}>Packages — before tax</h2>
-          <p>
-            All packages include a Game Coach, console gaming, a climate-controlled trailer and up
-            to {capacity} players gaming at one time. Travel is calculated from your event address
-            and shown before you pay. Extra hours can be added to the 3-hour package at $175 per
-            hour, subject to availability.
-          </p>
-        </div>
-        <div className="pkgs">
-          {packages.map((p) => {
-            const popular = p.minutes === 120;
-            return (
-              <article key={p.id} className={`pkg${popular ? " pop" : ""}`}>
-                {popular && <span className="popflag">Recommended for birthdays</span>}
-                <h3>{p.name}</h3>
-                <p className="tag">{p.label || p.blurb}</p>
-                <div className="amt">{money(p.price)}</div>
-                <p className="per">
-                  {p.minutes / 60} hours of gaming · up to {capacity} players
-                </p>
-                <span className="beforetax">Before tax · + travel fee</span>
-                <ul>
-                  {p.perks.map((k) => (
-                    <li key={k}>{k}</li>
-                  ))}
-                </ul>
-                <Link
-                  className={`btn ${popular ? "btn-lime" : "btn-cyan"}`}
-                  to="/booking-gaming-trailer"
-                >
-                  Book {p.name}
+      <section className="sec">
+        <div className="wrap">
+          <SecHead
+            title="Two trailers. Room for your whole group."
+            lead="Both include a Game Coach and supplied power. More screens offer more game choices; not every title supports the same number of players."
+          />
+          <div className="units">
+            {UNITS.map((u) => (
+              <article className="unit" key={u.name}>
+                <Link className="unit-img" to="/booking-gaming-trailer">
+                  <img
+                    src={u.img}
+                    alt={`Inside the ${u.name}`}
+                    loading="lazy"
+                    width={800}
+                    height={450}
+                  />
                 </Link>
-              </article>
-            );
-          })}
-        </div>
-
-        {addons.length > 0 && (
-          <>
-            <div className="sec-head" style={{ marginTop: 56 }}>
-              <h2 style={{ fontSize: "1.8rem" }}>Add-ons</h2>
-              <p>Pick these in step 2 of the booking form.</p>
-            </div>
-            <div className="gzgrid">
-              {addons.map((a) => (
-                <div className="card" key={a.id}>
-                  <div className="b">
-                    <h3>{a.name}</h3>
-                    {a.blurb && <div className="meta">{a.blurb}</div>}
-                    <div className="price">{money(a.price)}</div>
+                <div className="unit-b">
+                  <h3>{u.name}</h3>
+                  <dl className="specs">
+                    <div>
+                      <dt>TVs</dt>
+                      <dd>{u.tvs}</dd>
+                    </div>
+                    <div>
+                      <dt>Players at once</dt>
+                      <dd>Up to {cap}</dd>
+                    </div>
+                    <div>
+                      <dt>Length</dt>
+                      <dd>{u.length} ft</dd>
+                    </div>
+                  </dl>
+                  <p className="muted">{u.desc.replace("{CAP}", String(cap))}</p>
+                  <div className="row-actions">
+                    <Link className="btn btn-lime btn-sm" to="/booking-gaming-trailer">
+                      Check Availability
+                    </Link>
                   </div>
                 </div>
+              </article>
+            ))}
+          </div>
+          <div className="note-box">
+            <h3>Plenty of choice for smaller parties, too</h3>
+            <p>
+              Smaller groups can spread out across different screens, and adults can join within the
+              agreed capacity. Tell us your group size and favourite games so we can plan suitable
+              options. More than {cap} players at once?{" "}
+              <Link to="/groups">Plan a larger event</Link>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec alt">
+        <div className="wrap">
+          <SecHead title="Inside the trailers" />
+          <div className="gallery">
+            {GALLERY.map(([f, c]) => (
+              <figure key={f}>
+                <button
+                  type="button"
+                  className="zoom"
+                  aria-label={`Enlarge photo: ${c}`}
+                  onClick={() =>
+                    setZoom({ src: `/iz/${f}.webp`, alt: `${c} inside a GameZone trailer` })
+                  }
+                >
+                  <img
+                    src={`/iz/${f}-sm.webp`}
+                    alt={`${c} inside a GameZone trailer`}
+                    loading="lazy"
+                    width={640}
+                    height={427}
+                  />
+                </button>
+                <figcaption>{c}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <Lightbox src={zoom?.src ?? null} alt={zoom?.alt ?? ""} onClose={() => setZoom(null)} />
+        </div>
+      </section>
+
+      <section className="sec fx fx-1">
+        <div className="wrap">
+          <SecHead title="Choose your gaming time" />
+          <PackageCards packages={catalog?.packages ?? []} />
+          <InclusionNote />
+        </div>
+      </section>
+
+      {catalog && catalog.addons.length > 0 && (
+        <section className="sec alt">
+          <div className="wrap">
+            <SecHead title="Optional extras" />
+            <div className="xgrid">
+              {catalog.addons.map((a) => (
+                <article className="xcard" key={a.id}>
+                  <span className="xicon-wrap">
+                    <svg
+                      className="xicon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                      dangerouslySetInnerHTML={{ __html: xicon(a.name) }}
+                    />
+                  </span>
+                  <h3>{a.name}</h3>
+                  <p className="xprice">{dollars(a.price)}</p>
+                  {a.blurb && <p className="xdesc">{a.blurb}</p>}
+                  <Link className="btn btn-ghost btn-sm btn-block" to="/booking-gaming-trailer">
+                    Configure Upgrade
+                  </Link>
+                </article>
               ))}
             </div>
-          </>
-        )}
-      </div>
-    </section>
+          </div>
+        </section>
+      )}
+
+      <section className="sec">
+        <div className="wrap split">
+          <div className="logistics">
+            <h2>A little space, a lot of gaming</h2>
+            <p>
+              Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about
+              slopes, gates, access or generator restrictions so we can check the site. We provide
+              gaming power; you arrange venue and parking permission.
+            </p>
+          </div>
+          <div>
+            <FaqList faqs={faqs} />
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
