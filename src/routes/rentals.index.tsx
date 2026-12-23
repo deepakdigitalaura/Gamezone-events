@@ -4,8 +4,7 @@ import { useCatalog } from "@/lib/use-catalog";
 import { meta } from "@/components/site/PageHero";
 import { Crumbs, OwnedExtras, PartnerCard, SecHead } from "@/components/site/iz";
 
-// Ismail v2.8.1 rentals page (views/site.js rentals()). His "our partner ..." footnote is left out
-// on purpose: customers never see the supplier (feedback_no_partner_visible).
+// Ismail v2.8.1 rentals page (views/site.js rentals()).
 
 type Search = { cat?: string | undefined; q?: string | undefined };
 

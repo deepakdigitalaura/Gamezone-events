@@ -286,8 +286,8 @@ function Index() {
               </Link>
             </p>
             <p className="fine center">
-              Attractions are quoted with your event. Nothing is reserved or charged until you
-              accept your quote.
+              Attractions are supplied by our partner Grand River Party Rentals and quoted with your
+              event. Nothing is reserved or charged until you accept your quote.
             </p>
           </div>
         </section>
@@ -322,7 +322,7 @@ function Index() {
               lead="Tell us your date, location and what you have in mind. We’ll help put together a suitable plan. No need to know every detail yet."
             />
             <ul className="ticks">
-              <li>One enquiry for gaming and event rentals</li>
+              <li>One enquiry for gaming and partner rentals</li>
               <li>We check dates, delivery and setup together</li>
               <li>No payment until you approve a quote</li>
             </ul>
