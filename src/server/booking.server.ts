@@ -596,7 +596,13 @@ export async function createHold(
         throw new BookingRefused("Deposits are turned off. Please pick full payment.");
       if (
         !deps.staff &&
-        (!slotTimes(set, date, pkg.listingId, listing.includedMinutes ?? 0).includes(time) ||
+        (!slotTimes(
+          set,
+          date,
+          pkg.listingId,
+          (listing.includedMinutes ?? 0) +
+            addonLines.reduce((m, l) => m + extraOf(l.listingId) * l.qty, 0),
+        ).includes(time) ||
           torontoTime(date, time).getTime() !== input.start.getTime())
       )
         throw new BookingRefused("Please pick one of the listed start times");

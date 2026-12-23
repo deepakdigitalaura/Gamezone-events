@@ -277,7 +277,13 @@ const summary = (b: Awaited<ReturnType<typeof retermsHold>>): Summary => ({
 
 export type TruckHold = Summary & {
   bundleLabel: string | null;
-  lines: { listingId: string; unitPrice: number; lineTotal: number; approval: string }[];
+  lines: {
+    listingId: string;
+    qty: number;
+    unitPrice: number;
+    lineTotal: number;
+    approval: string;
+  }[];
 };
 
 /** Review step: a real 10-minute hold priced by the server. */
@@ -295,6 +301,7 @@ export const holdTruck = createServerFn({ method: "POST" })
         bundleLabel: first.bundleLabel,
         lines: first.items.map((i) => ({
           listingId: i.listingId,
+          qty: i.qty,
           unitPrice: i.unitPrice,
           lineTotal: i.lineTotal,
           approval: i.approval,

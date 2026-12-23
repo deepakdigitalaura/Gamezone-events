@@ -30,7 +30,9 @@ export function slotTimes(
 ) {
   const own = s.packageSlots?.[listingId];
   const daily = own?.length ? own : s.hours ? gridTimes(s.hours, minutes) : s.startSlots;
-  return [...new Set([...daily, ...(s.extraSlots[date] ?? [])])].sort();
+  // Nothing that would run past closing (matters for long bookings with extra hours).
+  const fits = (t: string) => !s.hours || toMin(t) + minutes <= closeMin(s.hours.close);
+  return [...new Set([...daily, ...(s.extraSlots[date] ?? [])])].filter(fits).sort();
 }
 
 /** "13:30" -> "1:30 PM". */

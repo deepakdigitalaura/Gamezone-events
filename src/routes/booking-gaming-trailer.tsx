@@ -1819,11 +1819,14 @@ function ReviewStep({
         <tbody>
           {hold.lines.map((l) => (
             <tr key={l.listingId} className="border-b border-border/60">
-              <td className="py-2">{nameOf(catalog, l.listingId)}</td>
+              <td className="py-2">
+                {nameOf(catalog, l.listingId)}
+                {l.qty > 1 && ` × ${l.qty}`}
+              </td>
               <td className="py-2 text-right">
-                {l.lineTotal < l.unitPrice && (
+                {l.lineTotal < l.unitPrice * l.qty && (
                   <span className="mr-2 text-muted-foreground line-through">
-                    {money(l.unitPrice)}
+                    {money(l.unitPrice * l.qty)}
                   </span>
                 )}
                 {l.lineTotal === 0 ? "FREE" : money(l.lineTotal)}

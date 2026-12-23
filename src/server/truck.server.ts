@@ -285,13 +285,15 @@ export async function slotAvailability(
   const trailer = listing.categoryId === TRUCK_PACKAGE_CATEGORY;
   // Trailers: their fixed start times. Other products: every 30 min inside the product's hours
   // (else the trailer opening hours, else 9 AM–9 PM), for the length the customer picked.
-  const minutes = trailer ? (listing.includedMinutes ?? 0) : (q.minutes ?? 60);
+  // Trailers with extra gaming hours: offer and check only starts that fit the whole booking.
+  const minutes = trailer
+    ? Math.max(listing.includedMinutes ?? 0, q.minutes ?? 0)
+    : (q.minutes ?? 60);
   const times = trailer
     ? slotTimes(s, q.date, listing.id, minutes)
     : gridTimes({ ...(hoursOf(listing) ?? s.hours ?? DAY_HOURS), step: 30 }, minutes);
   if (!times.length) return [];
-  // Trailers with extra gaming hours: check the whole booking, not just the package.
-  const len = (trailer ? Math.max(minutes, q.minutes ?? 0) : minutes) * MIN;
+  const len = minutes * MIN;
   const starts = times.map((t) => torontoTime(q.date, t));
   const { comps, res, membersOf } = await resourcesOf(db, [listing.id]);
   const active = res.filter((r) => r.active);
