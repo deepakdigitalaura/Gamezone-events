@@ -120,7 +120,7 @@ export function AvailabilityModal({
     // Trucks are GameZone's own fleet and come first — route there unless the
     // customer picked only other rental categories to check instead.
     if (interests.length && !interests.includes("gaming-trucks")) {
-      navigate({ to: "/rentals", search: { category: interests[0] } });
+      navigate({ to: "/rentals", search: { cat: interests[0] } });
     } else {
       // Carry the date and location forward so the customer doesn't type them twice.
       navigate({

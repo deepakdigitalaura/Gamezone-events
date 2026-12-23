@@ -265,9 +265,11 @@ function Index() {
                   All
                 </Link>
                 {categories
-                  .filter((c) => c.id !== "gaming-trucks" && listings.some((l) => l.category === c.id))
+                  .filter(
+                    (c) => c.id !== "gaming-trucks" && listings.some((l) => l.category === c.id),
+                  )
                   .map((c) => (
-                    <Link key={c.id} className="chip" to="/rentals" search={{ cat: c.id } as never}>
+                    <Link key={c.id} className="chip" to="/rentals" search={{ cat: c.id }}>
                       {c.name}
                     </Link>
                   ))}
@@ -284,8 +286,8 @@ function Index() {
               </Link>
             </p>
             <p className="fine center">
-              Attractions are quoted with your event. Nothing is reserved or charged until you accept your
-              quote.
+              Attractions are quoted with your event. Nothing is reserved or charged until you
+              accept your quote.
             </p>
           </div>
         </section>
@@ -332,10 +334,19 @@ function Index() {
       <section className="sec">
         <div className="wrap route-cards">
           <Link className="route-card" to="/rentals">
-            <img src="/iz/rentals/dragon-castle-combo.jpg" alt="" loading="lazy" width={600} height={400} />
+            <img
+              src="/iz/rentals/dragon-castle-combo.jpg"
+              alt=""
+              loading="lazy"
+              width={600}
+              height={400}
+            />
             <span>
               <h3>Inflatables &amp; Event Rentals</h3>
-              <p>Mechanical bull, climbing wall, obstacle courses, bouncers and more for your event quote.</p>
+              <p>
+                Mechanical bull, climbing wall, obstacle courses, bouncers and more for your event
+                quote.
+              </p>
               <b>Browse rentals</b>
             </span>
           </Link>
