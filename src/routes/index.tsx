@@ -90,6 +90,12 @@ function Index() {
         .flatMap((r) => listings.filter((l) => norm(l.name) === norm(r.name)).slice(0, 1));
     return [pick(1), pick(2)];
   }, [listings]);
+  // His famCat: the category with the most family rentals.
+  const famCat = useMemo(() => {
+    const n: Record<string, number> = {};
+    fam.forEach((l) => (n[l.category] = (n[l.category] ?? 0) + 1));
+    return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0];
+  }, [fam]);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -245,13 +251,13 @@ function Index() {
                 title="Large attractions for bigger events"
                 lead="From company family days and school fairs to community festivals and larger celebrations, choose one attraction or build a complete event. A gaming trailer is optional."
               />
-              <Link className="btn btn-ghost hide-sm" to="/rentals">
+              <Link className="btn btn-ghost hide-sm" to="/rentals" hash="catalogue">
                 View All Attractions
               </Link>
             </div>
             <div className="chips-scroll">
               <div className="chips" role="group" aria-label="Rental categories">
-                <Link className="chip" to="/rentals">
+                <Link className="chip" to="/rentals" hash="catalogue">
                   All
                 </Link>
                 {categories
@@ -259,7 +265,13 @@ function Index() {
                     (c) => c.id !== "gaming-trucks" && listings.some((l) => l.category === c.id),
                   )
                   .map((c) => (
-                    <Link key={c.id} className="chip" to="/rentals" search={{ cat: c.id }}>
+                    <Link
+                      key={c.id}
+                      className="chip"
+                      to="/rentals"
+                      search={{ cat: c.id }}
+                      hash="catalogue"
+                    >
                       {c.name}
                     </Link>
                   ))}
@@ -271,7 +283,7 @@ function Index() {
               ))}
             </div>
             <p className="center-actions">
-              <Link className="btn btn-lime" to="/rentals">
+              <Link className="btn btn-lime" to="/rentals" hash="catalogue">
                 View All Attractions
               </Link>
             </p>
@@ -291,7 +303,12 @@ function Index() {
                 title="Family party rentals"
                 lead="Bounce combos, toddler play and party extras for smaller celebrations. Rent one on its own or add it to a gaming party."
               />
-              <Link className="btn btn-ghost hide-sm" to="/rentals">
+              <Link
+                className="btn btn-ghost hide-sm"
+                to="/rentals"
+                search={famCat ? { cat: famCat } : {}}
+                hash="catalogue"
+              >
                 View Family Rentals
               </Link>
             </div>
@@ -300,6 +317,16 @@ function Index() {
                 <PartnerCard key={l.slug} l={l} cat={catName(l.category)} />
               ))}
             </div>
+            <p className="center-actions show-sm">
+              <Link
+                className="btn btn-ghost"
+                to="/rentals"
+                search={famCat ? { cat: famCat } : {}}
+                hash="catalogue"
+              >
+                View Family Rentals
+              </Link>
+            </p>
           </div>
         </section>
       )}
