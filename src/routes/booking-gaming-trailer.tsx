@@ -180,10 +180,17 @@ function TruckCheckout() {
         if (!r.ok) return setLoadError(r.error);
         setCat(r);
         // Only ids that are actually bookable right now; anything unknown is ignored.
+        // Longer than the 3-hour package (home "More time (4+ hours)") = 3 h + extra hours, his way.
+        const extra = Math.min(
+          MAX_EXTRA_HOURS,
+          Math.max(0, Math.round((hoursParam ?? 0) - EXTRA_TIME_FROM_MINUTES / 60)),
+        );
         const p =
-          r.packages.find((p) => p.minutes === (hoursParam ?? 0) * 60) ??
-          r.packages.find((p) => PKG_COPY[p.minutes]?.rec);
+          r.packages.find(
+            (p) => p.minutes === (extra ? EXTRA_TIME_FROM_MINUTES : (hoursParam ?? 0) * 60),
+          ) ?? r.packages.find((p) => PKG_COPY[p.minutes]?.rec);
         if (p) setPkgId(p.id);
+        if (extra && p?.minutes === EXTRA_TIME_FROM_MINUTES) setExtraHours(extra);
         const ok = new Set((r.partnerListings ?? []).map((l) => l.id));
         setPartnerItems((items ?? "").split(",").filter((id) => ok.has(id)));
       });
