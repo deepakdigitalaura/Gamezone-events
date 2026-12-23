@@ -49,7 +49,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/party-packages">Party Packages</Link>
+                <Link to="/partner-gaming">Partner Gaming</Link>
               </li>
             </ul>
           </div>
@@ -66,7 +66,7 @@ export function Footer() {
                 <Link to="/schools-camps">Schools &amp; Camps</Link>
               </li>
               <li>
-                <Link to="/inquiry">Build Your Event</Link>
+                <Link to="/build-your-event" search={{}}>Build Your Event</Link>
               </li>
               <li>
                 <Link to="/events">All events</Link>

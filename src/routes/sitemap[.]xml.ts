@@ -18,6 +18,8 @@ const STATIC = [
   "/contact",
   "/terms",
   "/privacy",
+  "/partner-gaming",
+  "/build-your-event",
   "/refund-cancellation-policy",
   "/locations",
   "/blog",

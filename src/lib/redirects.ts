@@ -10,6 +10,11 @@ export const REDIRECTS: Record<string, string> = {
   "/graduation-party": "/events/graduations",
   "/church-youth-group-party": "/events/youth-groups",
   "/video-tournaments": "/groups", // placeholder target, client to confirm
+  // Ismail v2.8.1 URLs (his footer/nav) -> our routes.
+  "/birthdays": "/events/birthdays",
+  "/service-areas": "/locations",
+  "/gaming-trailers": "/gaming-trucks",
+  "/corporate-schools": "/groups",
   "/terms-conditions": "/terms",
   "/refund-returns": "/refund-cancellation-policy",
   "/refund-policy": "/refund-cancellation-policy",

@@ -16,6 +16,7 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as BookingGamingTrailerRouteImport } from './routes/booking-gaming-trailer'
+import { Route as BuildYourEventRouteImport } from './routes/build-your-event'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -26,6 +27,7 @@ import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as InquiryRouteImport } from './routes/inquiry'
 import { Route as LocationsRouteImport } from './routes/locations'
 import { Route as PackagesRouteImport } from './routes/packages'
+import { Route as PartnerGamingRouteImport } from './routes/partner-gaming'
 import { Route as PartyPackagesRouteImport } from './routes/party-packages'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundCancellationPolicyRouteImport } from './routes/refund-cancellation-policy'
@@ -82,6 +84,11 @@ const BookingGamingTrailerRoute = BookingGamingTrailerRouteImport.update({
   path: '/booking-gaming-trailer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BuildYourEventRoute = BuildYourEventRouteImport.update({
+  id: '/build-your-event',
+  path: '/build-your-event',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
@@ -130,6 +137,11 @@ const LocationsRoute = LocationsRouteImport.update({
 const PackagesRoute = PackagesRouteImport.update({
   id: '/packages',
   path: '/packages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnerGamingRoute = PartnerGamingRouteImport.update({
+  id: '/partner-gaming',
+  path: '/partner-gaming',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PartyPackagesRoute = PartyPackagesRouteImport.update({
@@ -242,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/book': typeof BookRoute
   '/booking-gaming-trailer': typeof BookingGamingTrailerRoute
+  '/build-your-event': typeof BuildYourEventRoute
   '/cart': typeof CartRoute
   '/confirmation': typeof ConfirmationRoute
   '/contact': typeof ContactRoute
@@ -252,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/inquiry': typeof InquiryRoute
   '/locations': typeof LocationsRoute
   '/packages': typeof PackagesRoute
+  '/partner-gaming': typeof PartnerGamingRoute
   '/party-packages': typeof PartyPackagesRoute
   '/privacy': typeof PrivacyRoute
   '/refund-cancellation-policy': typeof RefundCancellationPolicyRoute
@@ -281,6 +295,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/book': typeof BookRoute
   '/booking-gaming-trailer': typeof BookingGamingTrailerRoute
+  '/build-your-event': typeof BuildYourEventRoute
   '/cart': typeof CartRoute
   '/confirmation': typeof ConfirmationRoute
   '/contact': typeof ContactRoute
@@ -291,6 +306,7 @@ export interface FileRoutesByTo {
   '/inquiry': typeof InquiryRoute
   '/locations': typeof LocationsRoute
   '/packages': typeof PackagesRoute
+  '/partner-gaming': typeof PartnerGamingRoute
   '/party-packages': typeof PartyPackagesRoute
   '/privacy': typeof PrivacyRoute
   '/refund-cancellation-policy': typeof RefundCancellationPolicyRoute
@@ -321,6 +337,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/book': typeof BookRoute
   '/booking-gaming-trailer': typeof BookingGamingTrailerRoute
+  '/build-your-event': typeof BuildYourEventRoute
   '/cart': typeof CartRoute
   '/confirmation': typeof ConfirmationRoute
   '/contact': typeof ContactRoute
@@ -331,6 +348,7 @@ export interface FileRoutesById {
   '/inquiry': typeof InquiryRoute
   '/locations': typeof LocationsRoute
   '/packages': typeof PackagesRoute
+  '/partner-gaming': typeof PartnerGamingRoute
   '/party-packages': typeof PartyPackagesRoute
   '/privacy': typeof PrivacyRoute
   '/refund-cancellation-policy': typeof RefundCancellationPolicyRoute
@@ -362,6 +380,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/book'
     | '/booking-gaming-trailer'
+    | '/build-your-event'
     | '/cart'
     | '/confirmation'
     | '/contact'
@@ -372,6 +391,7 @@ export interface FileRouteTypes {
     | '/inquiry'
     | '/locations'
     | '/packages'
+    | '/partner-gaming'
     | '/party-packages'
     | '/privacy'
     | '/refund-cancellation-policy'
@@ -401,6 +421,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/book'
     | '/booking-gaming-trailer'
+    | '/build-your-event'
     | '/cart'
     | '/confirmation'
     | '/contact'
@@ -411,6 +432,7 @@ export interface FileRouteTypes {
     | '/inquiry'
     | '/locations'
     | '/packages'
+    | '/partner-gaming'
     | '/party-packages'
     | '/privacy'
     | '/refund-cancellation-policy'
@@ -440,6 +462,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/book'
     | '/booking-gaming-trailer'
+    | '/build-your-event'
     | '/cart'
     | '/confirmation'
     | '/contact'
@@ -450,6 +473,7 @@ export interface FileRouteTypes {
     | '/inquiry'
     | '/locations'
     | '/packages'
+    | '/partner-gaming'
     | '/party-packages'
     | '/privacy'
     | '/refund-cancellation-policy'
@@ -480,6 +504,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   BookRoute: typeof BookRoute
   BookingGamingTrailerRoute: typeof BookingGamingTrailerRoute
+  BuildYourEventRoute: typeof BuildYourEventRoute
   CartRoute: typeof CartRoute
   ConfirmationRoute: typeof ConfirmationRoute
   ContactRoute: typeof ContactRoute
@@ -490,6 +515,7 @@ export interface RootRouteChildren {
   InquiryRoute: typeof InquiryRoute
   LocationsRoute: typeof LocationsRoute
   PackagesRoute: typeof PackagesRoute
+  PartnerGamingRoute: typeof PartnerGamingRoute
   PartyPackagesRoute: typeof PartyPackagesRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundCancellationPolicyRoute: typeof RefundCancellationPolicyRoute
@@ -563,6 +589,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookingGamingTrailerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/build-your-event': {
+      id: '/build-your-event'
+      path: '/build-your-event'
+      fullPath: '/build-your-event'
+      preLoaderRoute: typeof BuildYourEventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cart': {
       id: '/cart'
       path: '/cart'
@@ -631,6 +664,13 @@ declare module '@tanstack/react-router' {
       path: '/packages'
       fullPath: '/packages'
       preLoaderRoute: typeof PackagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partner-gaming': {
+      id: '/partner-gaming'
+      path: '/partner-gaming'
+      fullPath: '/partner-gaming'
+      preLoaderRoute: typeof PartnerGamingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/party-packages': {
@@ -784,6 +824,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   BookRoute: BookRoute,
   BookingGamingTrailerRoute: BookingGamingTrailerRoute,
+  BuildYourEventRoute: BuildYourEventRoute,
   CartRoute: CartRoute,
   ConfirmationRoute: ConfirmationRoute,
   ContactRoute: ContactRoute,
@@ -794,6 +835,7 @@ const rootRouteChildren: RootRouteChildren = {
   InquiryRoute: InquiryRoute,
   LocationsRoute: LocationsRoute,
   PackagesRoute: PackagesRoute,
+  PartnerGamingRoute: PartnerGamingRoute,
   PartyPackagesRoute: PartyPackagesRoute,
   PrivacyRoute: PrivacyRoute,
   RefundCancellationPolicyRoute: RefundCancellationPolicyRoute,

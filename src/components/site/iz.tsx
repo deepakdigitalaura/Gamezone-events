@@ -375,9 +375,10 @@ const INTERESTS = [
   "Owned extras (VR, karaoke, yard games)",
 ];
 
-export function PlannerForm() {
+export function PlannerForm({ occasion = "" }: { occasion?: string } = {}) {
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [err, setErr] = useState("");
+  const [ref, setRef] = useState("");
   const today = new Date().toISOString().slice(0, 10);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -404,8 +405,10 @@ export function PlannerForm() {
           hp: s("website"),
         },
       });
-      if (r.ok) setStatus("done");
-      else {
+      if (r.ok) {
+        setRef(`GZE-${r.id.slice(0, 8).toUpperCase()}`);
+        setStatus("done");
+      } else {
         setErr(r.error);
         setStatus("error");
       }
@@ -420,6 +423,11 @@ export function PlannerForm() {
       <div className="enq panel">
         <div className="enq-ok" role="status">
           <h3>Thanks, we’ve got your event details.</h3>
+          {ref && (
+            <p>
+              Your reference: <strong>{ref}</strong>
+            </p>
+          )}
           <p>
             Our team will check dates, delivery and setup and get back to you with a plan. No
             payment is taken until you approve a quote.
@@ -440,7 +448,7 @@ export function PlannerForm() {
           <label htmlFor="bf-type">
             Occasion <span className="opt">(optional)</span>
           </label>
-          <select id="bf-type" name="event_type">
+          <select id="bf-type" name="event_type" defaultValue={occasion}>
             {OCCASIONS.map((o) => (
               <option key={o}>{o}</option>
             ))}
