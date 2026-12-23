@@ -45,11 +45,21 @@ export type Pkg = { id: string; name: string; minutes: number; price: number; pe
 const PKG_COPY: Record<number, { tag: string; features: string[]; rec?: true }> = {
   90: {
     tag: "A shorter gaming celebration.",
-    features: ["1.5 hours of gaming", "Game Coach included", "Climate-controlled trailer", "We supply the power"],
+    features: [
+      "1.5 hours of gaming",
+      "Game Coach included",
+      "Climate-controlled trailer",
+      "We supply the power",
+    ],
   },
   120: {
     tag: "More time to settle in and enjoy the games.",
-    features: ["2 hours of gaming", "Game Coach included", "Climate-controlled trailer", "We supply the power"],
+    features: [
+      "2 hours of gaming",
+      "Game Coach included",
+      "Climate-controlled trailer",
+      "We supply the power",
+    ],
     rec: true,
   },
   180: {
@@ -63,7 +73,13 @@ const PKG_COPY: Record<number, { tag: string; features: string[]; rec?: true }> 
   },
 };
 
-export function PackageCards({ packages, extraHour = 175 }: { packages: Pkg[]; extraHour?: number }) {
+export function PackageCards({
+  packages,
+  extraHour = 175,
+}: {
+  packages: Pkg[];
+  extraHour?: number;
+}) {
   return (
     <>
       <div className="pkgs" id="packages">
@@ -95,8 +111,8 @@ export function PackageCards({ packages, extraHour = 175 }: { packages: Pkg[]; e
         })}
       </div>
       <p className="fine">
-        Prices before travel and HST. Need more time? After 3 hours, gaming is +{dollars(extraHour)} per hour,
-        subject to availability.
+        Prices before travel and HST. Need more time? After 3 hours, gaming is +{dollars(extraHour)}{" "}
+        per hour, subject to availability.
       </p>
     </>
   );
@@ -108,8 +124,9 @@ export function InclusionNote() {
       <div>
         <h3>Three hours? Pick an activity on us.</h3>
         <p>
-          Choose VR headset, Soccer Dart or Basketball inflatable as your one included activity, subject to
-          stock, site and supervision. You can also decline it; paid extras stay optional.
+          Choose VR headset, Soccer Dart or Basketball inflatable as your one included activity,
+          subject to stock, site and supervision. You can also decline it; paid extras stay
+          optional.
         </p>
       </div>
       <Link className="btn btn-ghost btn-sm" to="/booking-gaming-trailer" search={{ hours: 3 }}>
@@ -147,7 +164,11 @@ export function PartnerCard({ l, cat }: { l: Listing; cat?: string | undefined }
         </h3>
         {l.description && <p className="pcard-use">{l.description}</p>}
         <p className="pcard-price quote">Request a quote</p>
-        <Link className="btn btn-lime btn-sm btn-block pcard-add" to="/inquiry" search={{ product: l.slug }}>
+        <Link
+          className="btn btn-lime btn-sm btn-block pcard-add"
+          to="/inquiry"
+          search={{ product: l.slug }}
+        >
           <span className="sr">{l.name}: </span>Add to Event Quote
         </Link>
       </div>
@@ -173,7 +194,15 @@ export function FaqList({ faqs }: { faqs: Faq[] }) {
 }
 
 // ---------- photos ----------
-export function Lightbox({ src, alt, onClose }: { src: string | null; alt: string; onClose: () => void }) {
+export function Lightbox({
+  src,
+  alt,
+  onClose,
+}: {
+  src: string | null;
+  alt: string;
+  onClose: () => void;
+}) {
   useEffect(() => {
     if (!src) return;
     document.body.classList.add("no-scroll");
@@ -187,7 +216,13 @@ export function Lightbox({ src, alt, onClose }: { src: string | null; alt: strin
   if (!src) return null;
   return (
     <div className="lightbox" role="dialog" aria-modal="true" aria-label="Photo" onClick={onClose}>
-      <button type="button" className="lb-close" aria-label="Close photo" autoFocus onClick={onClose}>
+      <button
+        type="button"
+        className="lb-close"
+        aria-label="Close photo"
+        autoFocus
+        onClick={onClose}
+      >
         ×
       </button>
       <img src={src} alt={alt} />
@@ -196,7 +231,15 @@ export function Lightbox({ src, alt, onClose }: { src: string | null; alt: strin
 }
 
 /** A video that loads only when the visitor presses play (his data-play behaviour). */
-export function OnDemandVideo({ poster, src, label }: { poster: string; src: string; label: string }) {
+export function OnDemandVideo({
+  poster,
+  src,
+  label,
+}: {
+  poster: string;
+  src: string;
+  label: string;
+}) {
   const [on, setOn] = useState(false);
   return (
     <>
@@ -213,7 +256,12 @@ export function OnDemandVideo({ poster, src, label }: { poster: string; src: str
         {...(on ? { src } : {})}
       />
       {!on && (
-        <button type="button" className="playbtn" aria-label="Watch the walkthrough" onClick={() => setOn(true)}>
+        <button
+          type="button"
+          className="playbtn"
+          aria-label="Watch the walkthrough"
+          onClick={() => setOn(true)}
+        >
           <PlayIcon />
           <span>Watch the Walkthrough</span>
         </button>
@@ -250,7 +298,11 @@ export function Bento() {
         {t("photo-back-wall", "Sports, racing and party games", "bt-b")}
         {t("photo-lounge", "Climate-controlled seating", "bt-c")}
         <figure className="bt bt-v">
-          <OnDemandVideo poster="/iz/reel.webp" src="/iz/reel.mp4" label="Trailer walkthrough video" />
+          <OnDemandVideo
+            poster="/iz/reel.webp"
+            src="/iz/reel.mp4"
+            label="Trailer walkthrough video"
+          />
         </figure>
         {t("photo-screens", "Wall-to-wall screens", "bt-d")}
         {t("t40-2", "Room for the whole group", "bt-e")}
@@ -290,9 +342,32 @@ export function RatingBadge({ cls = "" }: { cls?: string }) {
 }
 
 // ---------- the "Build your event" planner (his plannerForm), saved as a lead ----------
-const OCCASIONS = ["Birthday", "School or camp", "Corporate event", "Graduation", "Youth group", "Community event", "Family celebration", "Other"];
-const BUDGETS = ["Not sure yet", "Under $500", "$500–$1,000", "$1,000–$2,500", "$2,500–$5,000", "$5,000+"];
-const INTERESTS = ["Gaming trailer", "Inflatables", "Interactive activities", "Concessions", "Tents, tables & chairs", "Owned extras (VR, karaoke, yard games)"];
+const OCCASIONS = [
+  "Birthday",
+  "School or camp",
+  "Corporate event",
+  "Graduation",
+  "Youth group",
+  "Community event",
+  "Family celebration",
+  "Other",
+];
+const BUDGETS = [
+  "Not sure yet",
+  "Under $500",
+  "$500–$1,000",
+  "$1,000–$2,500",
+  "$2,500–$5,000",
+  "$5,000+",
+];
+const INTERESTS = [
+  "Gaming trailer",
+  "Inflatables",
+  "Interactive activities",
+  "Concessions",
+  "Tents, tables & chairs",
+  "Owned extras (VR, karaoke, yard games)",
+];
 
 export function PlannerForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -337,7 +412,10 @@ export function PlannerForm() {
       <div className="enq panel">
         <div className="enq-ok" role="status">
           <h3>Thanks, we’ve got your event details.</h3>
-          <p>Our team will check dates, delivery and setup and get back to you with a plan. No payment is taken until you approve a quote.</p>
+          <p>
+            Our team will check dates, delivery and setup and get back to you with a plan. No
+            payment is taken until you approve a quote.
+          </p>
         </div>
       </div>
     );
@@ -401,7 +479,13 @@ export function PlannerForm() {
           <label htmlFor="bf-msg">
             Anything else we should know? <span className="opt">(optional)</span>
           </label>
-          <textarea id="bf-msg" name="message" rows={3} maxLength={4000} placeholder="Venue, timing, indoor or outdoor…" />
+          <textarea
+            id="bf-msg"
+            name="message"
+            rows={3}
+            maxLength={4000}
+            placeholder="Venue, timing, indoor or outdoor…"
+          />
         </div>
         <div className="field">
           <label htmlFor="bf-name">Your name</label>
@@ -409,11 +493,25 @@ export function PlannerForm() {
         </div>
         <div className="field">
           <label htmlFor="bf-email">Email</label>
-          <input id="bf-email" name="email" type="email" autoComplete="email" required aria-required="true" />
+          <input
+            id="bf-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            aria-required="true"
+          />
         </div>
         <div className="field">
           <label htmlFor="bf-phone">Phone</label>
-          <input id="bf-phone" name="phone" type="tel" autoComplete="tel" required aria-required="true" />
+          <input
+            id="bf-phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            required
+            aria-required="true"
+          />
         </div>
         <div className="hp" aria-hidden="true">
           <label>
@@ -429,5 +527,188 @@ export function PlannerForm() {
       </p>
       <p className="fine">This sends an enquiry; it does not reserve equipment or take payment.</p>
     </form>
+  );
+}
+
+// ---------- gaming trailers (his lib/defaults.js fleet) ----------
+export const UNITS = [
+  {
+    slug: "24-foot",
+    name: "24-foot Gaming Trailer",
+    length: 24,
+    tvs: 6,
+    capacity: 24,
+    img: "/iz/photo-screens.webp",
+    gallery: ["/iz/photo-screens.webp", "/iz/photo-group.webp", "/iz/photo-back-wall.webp"],
+    parking: "approximately 3–5 car lengths for truck and trailer together",
+    desc: "Six TVs and up to 24 simultaneous players with suitable games and layout. Game Coach, climate control and our own power.",
+  },
+  {
+    slug: "40-foot",
+    name: "40-foot Gaming Trailer",
+    length: 40,
+    tvs: 8,
+    capacity: 24,
+    img: "/iz/t40-1.webp",
+    gallery: [
+      "/iz/t40-1.webp",
+      "/iz/t40-2.webp",
+      "/iz/t40-3.webp",
+      "/iz/t40-4.webp",
+      "/iz/t40-5.webp",
+    ],
+    parking: "approximately 3–5 car lengths for truck and trailer together",
+    desc: "Eight TVs for more game choices and up to 24 simultaneous players with suitable games and layout. Game Coach, climate control and our own power.",
+  },
+];
+export type Unit = (typeof UNITS)[number];
+export const sm = (p: string) => p.replace(/\.webp$/, "-sm.webp");
+
+// His extras + bundles (lib/defaults.js) and icons (views/site.js XI), verbatim.
+const XI: Record<string, string> = {
+  soccer:
+    '<circle cx="12" cy="12" r="9"/><path d="M12 8.5l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"/><path d="M12 8.5V3M15.3 10.9l5.3-1.7M14 14.8l3.3 4.5M10 14.8l-3.3 4.5M8.7 10.9 3.4 9.2"/>',
+  basketball:
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18"/><path d="M5.6 5.6c2 2 3.2 4 3.2 6.4s-1.2 4.4-3.2 6.4M18.4 5.6c-2 2-3.2 4-3.2 6.4s1.2 4.4 3.2 6.4"/>',
+  vr: '<path d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3l-2.2-2.4a2.4 2.4 0 0 0-3.6 0L8 17H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z"/><circle cx="7.5" cy="12" r="1.5"/><circle cx="16.5" cy="12" r="1.5"/>',
+  karaoke:
+    '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  cornhole:
+    '<path d="M8 3h8l4 15H4z"/><circle cx="12" cy="7.5" r="1.8"/><path d="M6 18l-1 3M18 18l1 3"/>',
+  connect4:
+    '<rect x="3" y="5" width="18" height="13" rx="2"/><circle cx="7.5" cy="9.5" r="1.1" fill="currentColor"/><circle cx="12" cy="9.5" r="1.1" fill="currentColor"/><circle cx="16.5" cy="9.5" r="1.1" fill="currentColor"/><circle cx="7.5" cy="13.5" r="1.1" fill="currentColor"/><circle cx="12" cy="13.5" r="1.1" fill="currentColor"/><circle cx="16.5" cy="13.5" r="1.1" fill="currentColor"/><path d="M6 18v3M18 18v3"/>',
+  axe: '<path d="M15 9 4 20"/><path d="M11 6l3.5-3.5a8 8 0 0 1 7 7L18 13z"/>',
+  bundle:
+    '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13"/><path d="M12 8c-.8-2.6-2.5-4-4-4a2 2 0 0 0 0 4M12 8c.8-2.6 2.5-4 4-4a2 2 0 0 1 0 4"/>',
+};
+const XIcon = ({ k }: { k: string }) => (
+  <svg
+    className="xicon"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    dangerouslySetInnerHTML={{ __html: XI[k] ?? XI["bundle"] ?? "" }}
+  />
+);
+const EXTRAS = [
+  {
+    key: "soccer",
+    label: "Soccer Dart",
+    price: 149,
+    outdoor: true,
+    desc: "An active soccer target challenge. Needs a flat, open outdoor area.",
+  },
+  {
+    key: "basketball",
+    label: "Basketball inflatable",
+    price: 149,
+    outdoor: true,
+    desc: "An inflatable basketball shoot-out. Needs a flat, open outdoor area.",
+  },
+  {
+    key: "vr",
+    label: "VR headset",
+    price: 149,
+    outdoor: false,
+    desc: "A VR session with one headset. Suitability and supervision apply.",
+  },
+  {
+    key: "karaoke",
+    label: "Karaoke",
+    price: 99,
+    outdoor: false,
+    desc: "A karaoke system with microphones.",
+  },
+  {
+    key: "cornhole",
+    label: "Cornhole",
+    price: 49,
+    outdoor: true,
+    desc: "A cornhole set for guests between games.",
+  },
+  {
+    key: "connect4",
+    label: "Giant Connect 4",
+    price: 49,
+    outdoor: true,
+    desc: "An oversized Connect 4 for all ages.",
+  },
+  {
+    key: "axe",
+    label: "Foam axe throwing",
+    price: 49,
+    outdoor: true,
+    desc: "A foam axe-throwing target.",
+  },
+];
+const INCLUDED = ["vr", "soccer", "basketball"];
+const BUNDLES = [
+  {
+    key: "yard",
+    name: "Yard Games",
+    price: 99,
+    desc: "Cornhole, Giant Connect 4 and foam axe throwing.",
+  },
+  {
+    key: "complete",
+    name: "Complete",
+    price: 348,
+    desc: "Soccer Dart, Basketball and all three yard games. VR and karaoke are separate.",
+  },
+];
+
+export function OwnedExtras() {
+  return (
+    <>
+      <div className="xgrid">
+        {EXTRAS.map((a) => (
+          <article className="xcard" key={a.key}>
+            <span className="xicon-wrap">
+              <XIcon k={a.key} />
+            </span>
+            <h3>{a.label}</h3>
+            <p className="xprice">
+              {dollars(a.price)}
+              <small>{a.key === "vr" ? " per headset" : " per session"}</small>
+            </p>
+            <p className="xdesc">{a.desc}</p>
+            <div className="xmeta">
+              {a.outdoor ? (
+                <span className="xtag">Outdoor</span>
+              ) : (
+                <span className="xtag in">Indoor</span>
+              )}
+              {INCLUDED.includes(a.key) && <span className="xtag inc">Free with 3 h</span>}
+            </div>
+            <Link className="btn btn-ghost btn-sm btn-block" to="/booking-gaming-trailer">
+              Configure Upgrade
+            </Link>
+          </article>
+        ))}
+        <article className="xcard xbundle">
+          <span className="xicon-wrap">
+            <XIcon k="bundle" />
+          </span>
+          <h3>Save with a bundle</h3>
+          {BUNDLES.map((x) => (
+            <Link className="xb-row" to="/booking-gaming-trailer" key={x.key}>
+              <span>
+                <b>{x.name}</b>
+                <small>{x.desc}</small>
+              </span>
+              <span className="xprice">+{dollars(x.price)}</span>
+            </Link>
+          ))}
+        </article>
+      </div>
+      <p className="fine">
+        Gaming-session add-ons, checked against our stock for your date and time. Outdoor items need
+        a flat, open area.
+      </p>
+    </>
   );
 }
