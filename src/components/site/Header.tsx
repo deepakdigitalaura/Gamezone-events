@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
+import { useQuote } from "@/lib/quote";
 
 // Markup and copy follow Ismail's approved v2.8.1 design (gamezoneevents.onrender.com, views/site.js
 // layout()). Classes come from src/styles/gamezone.css; hrefs keep this site's old-WordPress URLs.
@@ -21,6 +22,7 @@ const more = [
 
 export function Header() {
   const { count } = useCart();
+  const { count: quoteCount } = useQuote();
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);
   const burger = useRef<HTMLButtonElement>(null);
@@ -76,6 +78,10 @@ export function Header() {
           ))}
         </nav>
         <div className="nav-actions">
+          <Link className="quote-link" to="/inquiry" hidden={!quoteCount}>
+            <span>Your quote</span>
+            <b>{quoteCount}</b>
+          </Link>
           <Link className="quote-link" to="/cart" hidden={!count}>
             <span>Your quote</span>
             <b>{count}</b>
@@ -120,6 +126,11 @@ export function Header() {
                 {n.label}
               </Link>
             ))}
+            {quoteCount > 0 && (
+              <Link to="/inquiry" onClick={close}>
+                Your event quote
+              </Link>
+            )}
             {count > 0 && (
               <Link to="/cart" onClick={close}>
                 Your event quote

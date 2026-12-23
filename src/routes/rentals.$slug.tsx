@@ -4,6 +4,7 @@ import { applyLive, inquiryOnly } from "@/data/catalog";
 import { liveListingsQuery } from "@/lib/catalog.functions";
 import { useCatalog } from "@/lib/use-catalog";
 import { useCart } from "@/lib/cart";
+import { addToQuote, toggleQuote, useQuote } from "@/lib/quote";
 import { money } from "@/lib/pricing";
 import { Crumbs, PartnerCard } from "@/components/site/iz";
 
@@ -50,6 +51,7 @@ function Detail() {
   const [img, setImg] = useState(0);
   const cat = getCategory(l.category)?.name;
   const inquiry = inquiryOnly(l);
+  const inQ = useQuote().has(l.slug);
   const inCart = items.some((i) => i.slug === l.slug);
   const photo = l.images[img] ?? "/iz/tent-3x2.webp";
   // His "Useful additions": same category first, four cards.
@@ -108,9 +110,25 @@ function Detail() {
             </p>
             <div className="pdp-actions">
               {inquiry ? (
-                <Link className="btn btn-lime" to="/inquiry" search={{ product: l.slug }}>
-                  Request My Quote
-                </Link>
+                <>
+                  <Link
+                    className="btn btn-lime"
+                    to="/inquiry"
+                    search={{ product: l.slug }}
+                    hash="quote-form"
+                    onClick={() => addToQuote(l.slug, l.name)}
+                  >
+                    Request My Quote
+                  </Link>
+                  <button
+                    type="button"
+                    className={`btn btn-ghost${inQ ? " is-added" : ""}`}
+                    aria-pressed={inQ}
+                    onClick={() => toggleQuote(l.slug, l.name)}
+                  >
+                    {inQ ? "Added to Quote ✓" : "Add to Event Quote & Keep Browsing"}
+                  </button>
+                </>
               ) : (
                 <>
                   <button

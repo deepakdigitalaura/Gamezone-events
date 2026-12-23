@@ -7,6 +7,7 @@ import content from "@/data/iz-content.json";
 import { saveAvailabilityQuote } from "@/lib/truck.functions";
 import { PlayIcon } from "./icons";
 import { checkForm } from "@/lib/form-errors";
+import { toggleQuote, useQuote } from "@/lib/quote";
 
 export const dollars = (n: number) => `$${Math.round(n).toLocaleString("en-CA")}`;
 
@@ -144,6 +145,7 @@ export function InclusionNote() {
  */
 export function PartnerCard({ l, cat }: { l: Listing; cat?: string | undefined }) {
   const img = l.images[0] ?? "/iz/tent-3x2.webp";
+  const inQ = useQuote().has(l.slug);
   return (
     <article className="pcard">
       <Link
@@ -165,13 +167,16 @@ export function PartnerCard({ l, cat }: { l: Listing; cat?: string | undefined }
         </h3>
         {l.description && <p className="pcard-use">{l.description}</p>}
         <p className="pcard-price quote">Request a quote</p>
-        <Link
-          className="btn btn-lime btn-sm btn-block pcard-add"
-          to="/inquiry"
-          search={{ product: l.slug }}
+        <button
+          type="button"
+          className={`btn btn-lime btn-sm btn-block pcard-add${inQ ? " is-added" : ""}`}
+          aria-pressed={inQ}
+          title={inQ ? "Tap again to remove" : undefined}
+          onClick={() => toggleQuote(l.slug, l.name)}
         >
-          <span className="sr">{l.name}: </span>Add to Event Quote
-        </Link>
+          <span className="sr">{l.name}: </span>
+          {inQ ? "Added ✓" : "Add to Event Quote"}
+        </button>
       </div>
     </article>
   );
@@ -343,7 +348,7 @@ export function RatingBadge({ cls = "" }: { cls?: string }) {
 }
 
 // ---------- the "Build your event" planner (his plannerForm), saved as a lead ----------
-const OCCASIONS = [
+export const OCCASIONS = [
   "Birthday",
   "School or camp",
   "Corporate event",
