@@ -19,9 +19,11 @@ function useHints(cities: boolean) {
 
 /** Free-text address with Google suggestions (native datalist); picking one fills street + city. */
 export function AddressInput({
+  id,
   value,
   onChange,
 }: {
+  id?: string;
   value: string;
   onChange: (e: { address: string; city?: string }) => void;
 }) {
@@ -41,6 +43,7 @@ export function AddressInput({
   return (
     <>
       <input
+        id={id}
         className="field"
         placeholder="123 Maple Ave"
         autoComplete="street-address"

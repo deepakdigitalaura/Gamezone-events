@@ -8,6 +8,7 @@ import { useCatalog } from "@/lib/use-catalog";
 import { saveInquiry } from "@/lib/truck.functions";
 import { torontoParts } from "@/lib/utils";
 import { PageHero, meta } from "@/components/site/PageHero";
+import { checkForm } from "@/lib/form-errors";
 
 type Search = { product?: string; bundle?: string };
 
@@ -95,12 +96,10 @@ function Inquiry() {
           ) : (
             <form
               className="panel"
+              noValidate
               onSubmit={async (e) => {
                 e.preventDefault();
-                if (!f.name || !/^\S+@\S+\.\S+$/.test(f.email)) {
-                  setErr("Please enter your name and a valid email.");
-                  return;
-                }
+                if (!checkForm(e.currentTarget)) return;
                 setErr("");
                 setBusy(true);
                 const r = await saveInquiry({
@@ -128,11 +127,24 @@ function Inquiry() {
               <div className="formgrid">
                 <label className="gzfield">
                   <span>Your name</span>
-                  <input className="field" value={f.name} onChange={set("name")} />
+                  <input
+                    id="iq-name"
+                    className="field"
+                    required
+                    value={f.name}
+                    onChange={set("name")}
+                  />
                 </label>
                 <label className="gzfield">
                   <span>Email</span>
-                  <input className="field" type="email" value={f.email} onChange={set("email")} />
+                  <input
+                    id="iq-email"
+                    className="field"
+                    type="email"
+                    required
+                    value={f.email}
+                    onChange={set("email")}
+                  />
                 </label>
                 <label className="gzfield">
                   <span>Phone</span>

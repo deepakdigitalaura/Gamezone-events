@@ -4,6 +4,7 @@ import { torontoParts } from "@/lib/utils";
 import { meta } from "@/components/site/PageHero";
 import { Crumbs, SecHead, dollars } from "@/components/site/iz";
 import { getTruckCatalog, saveGroupQuote } from "@/lib/truck.functions";
+import { checkForm } from "@/lib/form-errors";
 
 export const Route = createFileRoute("/groups")({
   head: () =>
@@ -136,8 +137,10 @@ function Groups() {
             <form
               className="enq panel"
               id="group-quote"
+              noValidate
               onSubmit={async (e) => {
                 e.preventDefault();
+                if (!checkForm(e.currentTarget)) return;
                 setErr("");
                 setBusy(true);
                 const r = await saveGroupQuote({ data: f }).catch(() => ({

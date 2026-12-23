@@ -22,6 +22,7 @@ import {
 } from "@/lib/truck-pricing";
 import { getDeliveryQuote } from "@/lib/booking.functions";
 import { slotLabel } from "@/lib/truck-slots";
+import { clearErrors, showErrors } from "@/lib/form-errors";
 import {
   cancelTruckHold,
   confirmTruckHold,
@@ -275,6 +276,7 @@ function TruckCheckout() {
   const go = (n: number) => {
     while (hidden.includes(n)) n += step < n ? 1 : -1;
     setErr("");
+    clearErrors(document.querySelector(".bk-main"));
     setStep(n);
     track(STEPS[n]!.toLowerCase());
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -282,19 +284,39 @@ function TruckCheckout() {
 
   const next = async () => {
     setErr("");
+    // Ismail's validate(): every bad field at once, in the red summary + under each field.
+    const scope = document.querySelector<HTMLElement>(".bk-main");
+    const check = (list: [string, string, boolean][]) =>
+      showErrors(
+        scope,
+        list.filter((c) => !c[2]).map(([id, m]) => [id, m]),
+      );
     if (step === EVENT_STEP) {
-      if (!contact.name.trim()) return setErr("Full name is required.");
-      if (!staff && contact.phone.replace(/\D/g, "").length < 10)
-        return setErr("Please enter a 10-digit phone number.");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim()))
-        return setErr("Please enter a valid email address.");
-      if (!date) return setErr("Please pick your event date.");
-      if (!staff) {
-        const closed = dateClosed(opts, date, torontoParts(new Date()).date);
-        if (closed) return setErr(`${closed}. Please pick another date.`);
-      }
-      if (!contact.city.trim()) return setErr("City or postal code is required.");
-      if (!pkg) return setErr("Please choose your gaming time.");
+      const closed = !staff && date ? dateClosed(opts, date, torontoParts(new Date()).date) : "";
+      const email = contact.email.trim();
+      if (
+        !check([
+          ["bName", "Enter your full name.", !!contact.name.trim()],
+          [
+            "bEmail",
+            email ? "Enter a valid email address." : "Enter your email.",
+            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
+          ],
+          [
+            "bPhone",
+            "Enter a 10-digit phone number.",
+            staff || contact.phone.replace(/\D/g, "").length >= 10,
+          ],
+          [
+            "bDate",
+            closed ? `${closed}. Choose another date.` : "Choose your event date.",
+            !!date && !closed,
+          ],
+          ["bCity", "Enter your city or postal code.", !!contact.city.trim()],
+          ["bDurs", "Choose your gaming time.", !!pkg],
+        ])
+      )
+        return;
       if (!staff && !leadId) {
         const r = await saveTruckLead({ data: contact }).catch(() => network);
         // Carry the event and items already picked onto the new lead.
@@ -309,14 +331,26 @@ function TruckCheckout() {
         track("event");
         return;
       }
-      if (!time) return setErr("Please pick a start time.");
+      if (!check([["bTimes", "Choose a start time.", !!time]])) return;
       if (!place.city) setPlace((p) => ({ ...p, city: contact.city.trim() }));
     }
     if (step === ADDON_STEP && !preview) return setErr("Please check your add-ons.");
     if (step === VENUE_STEP) {
-      if (!place.address.trim()) return setErr("Event address is required.");
-      if (!place.city.trim()) return setErr("City is required.");
-      if (!venue.postal.trim()) return setErr("Postal code is required.");
+      const pc = venue.postal.toUpperCase().replace(/\s+/g, "");
+      if (
+        !check([
+          ["bAddr", "Enter the street address.", place.address.trim().length > 4],
+          ["bCity2", "Enter the city.", !!place.city.trim()],
+          [
+            "bPostal",
+            "Enter a valid postal code, e.g. L5B 1M2.",
+            /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\d[ABCEGHJ-NPRSTV-Z]\d$/.test(pc),
+          ],
+          ["b-parking", "Tell us about parking.", !!venue.parking],
+          ["b-generator", "Tell us about generator restrictions.", !!venue.generator],
+        ])
+      )
+        return;
     }
     // More Rentals has no required fields — skipping it is fine.
     if (step < REVIEW_STEP) go(step + 1);
@@ -588,9 +622,11 @@ function TruckCheckout() {
           )}
 
           {err && (
-            <p role="alert" className="mt-4 text-sm font-medium text-destructive">
-              {err}
-            </p>
+            <div className="err-summary" role="alert">
+              <p>
+                <b>{err}</b>
+              </p>
+            </div>
           )}
           {!review && (
             <div className="bk-nav">
@@ -894,7 +930,7 @@ function EventStep(p: {
         )}
         <fieldset className="field full dur-set">
           <legend>{p.product ? "How long?" : "Gaming time"}</legend>
-          <div className="durs" role="radiogroup">
+          <div className="durs" id="bDurs" role="radiogroup">
             {p.packages.map((k) => {
               const on = k.id === p.picked && !p.extraHours;
               return (
@@ -997,7 +1033,7 @@ function Seg({
   options: [string, string][];
 }) {
   return (
-    <div className="seg">
+    <div className="seg" id={`b-${name}`}>
       {options.map(([v, l]) => (
         <label key={v}>
           <input type="radio" name={name} value={v} checked={value === v} onChange={() => set(v)} />{" "}
@@ -1033,6 +1069,7 @@ function VenueStep({
         <div className="field full">
           <label htmlFor="bAddr">Event address</label>
           <AddressInput
+            id="bAddr"
             value={place.address}
             onChange={(e) =>
               setPlace((p) => ({ ...p, address: e.address, ...(e.city && { city: e.city }) }))
@@ -1218,7 +1255,7 @@ function TimeStep({
         <p className="mt-6">No start times are open on this date. Please pick another day.</p>
       )}
       {slots && slots.length > 0 && (
-        <div className="times" role="radiogroup" aria-label="Start times">
+        <div className="times" id="bTimes" role="radiogroup" aria-label="Start times">
           {slots.map((s) => {
             const on = s.time === time;
             return (

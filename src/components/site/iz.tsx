@@ -6,6 +6,7 @@ import type { Listing } from "@/data/catalog";
 import content from "@/data/iz-content.json";
 import { saveAvailabilityQuote } from "@/lib/truck.functions";
 import { PlayIcon } from "./icons";
+import { checkForm } from "@/lib/form-errors";
 
 export const dollars = (n: number) => `$${Math.round(n).toLocaleString("en-CA")}`;
 
@@ -376,6 +377,7 @@ export function PlannerForm() {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!checkForm(e.currentTarget)) return;
     const f = new FormData(e.currentTarget);
     const s = (k: string) => String(f.get(k) ?? "");
     setStatus("sending");
@@ -422,7 +424,7 @@ export function PlannerForm() {
     );
 
   return (
-    <form className="enq panel" id="build-event-form" onSubmit={submit}>
+    <form className="enq panel" id="build-event-form" noValidate onSubmit={submit}>
       {err && (
         <div className="err-summary" role="alert">
           {err}

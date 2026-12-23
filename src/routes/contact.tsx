@@ -3,6 +3,7 @@ import { useState } from "react";
 import { meta } from "@/components/site/PageHero";
 import { Crumbs } from "@/components/site/iz";
 import { saveContactMessage } from "@/lib/truck.functions";
+import { checkForm } from "@/lib/form-errors";
 
 // Ismail v2.8.1 contact(). Saved as a lead (Admin → Leads); "sent" shows only after the server
 // saved it. Topic and city have no column, so they lead the message text.
@@ -25,6 +26,7 @@ function Contact() {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!checkForm(e.currentTarget)) return;
     const f = new FormData(e.currentTarget);
     const s = (k: string) => String(f.get(k) ?? "").trim();
     const head = [`Enquiry type: ${s("topic")}`, s("city") && `City: ${s("city")}`]
@@ -71,7 +73,7 @@ function Contact() {
               </div>
             </div>
           ) : (
-            <form className="enq panel" onSubmit={submit}>
+            <form className="enq panel" noValidate onSubmit={submit}>
               {err && (
                 <div className="err-summary" role="alert">
                   {err}
