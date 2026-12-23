@@ -39,7 +39,8 @@ export function summarize(
   quoted?: number | null,
 ) {
   const discount = bundleDiscount(partnerSubtotal, hasTruck);
-  const delivery = quoted ?? deliverySurcharge(distanceKm);
+  // Nothing to deliver on an empty order (was showing $50 + HST on an empty cart).
+  const delivery = subtotal <= 0 ? 0 : (quoted ?? deliverySurcharge(distanceKm));
   const taxable = subtotal - discount + delivery;
   const tax = round(taxable * TAX_RATE);
   return { subtotal, discount, delivery, tax, total: round(taxable + tax) };

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { deliverySurcharge, bundleDiscount, lineTotal } from "./pricing";
+import { deliverySurcharge, bundleDiscount, lineTotal, summarize } from "./pricing";
 
 describe("pricing", () => {
   it("never free: inside 25 km the $50 minimum applies", () =>
@@ -14,4 +14,10 @@ describe("pricing", () => {
   });
   it("hourly items multiply by hours", () =>
     expect(lineTotal({ unitPrice: 325, qty: 1, unit: "hour", hours: 3 })).toBe(975));
+});
+
+describe("empty order", () => {
+  it("charges no delivery or tax when nothing is in the cart", () => {
+    expect(summarize(0, 0, false, 30).total).toBe(0);
+  });
 });
