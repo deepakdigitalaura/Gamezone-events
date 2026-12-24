@@ -103,6 +103,7 @@ export async function customerView(db: Db, token: string, opts: { now?: Date } =
       .where(eq(bookingItems.bookingId, b!.id));
     return {
       kind: "booking" as const,
+      ref: `GZE-${b!.id.slice(0, 8).toUpperCase()}`,
       status: b!.status,
       eventStart: b!.eventStart,
       eventEnd: b!.eventEnd,

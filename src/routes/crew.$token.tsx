@@ -69,7 +69,12 @@ function CrewBrief() {
 
   return (
     <div className="mx-auto grid max-w-xl gap-4 px-4 py-6">
-      <h1 className="text-2xl font-bold">Event brief</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Event brief</h1>
+        <button type="button" className="btn btn-ghost noprint" onClick={() => window.print()}>
+          Print job sheet
+        </button>
+      </div>
       <section className="panel grid gap-1 p-5">
         <p className="font-semibold">
           {time(b.eventStart)} – {time(b.eventEnd)}

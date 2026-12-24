@@ -50,7 +50,17 @@ function CustomerLink() {
       />
       <div className="mx-auto grid max-w-3xl gap-6 px-4 py-10">
         <section className="panel p-6">
-          <h2 className="text-lg font-semibold">Items</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">
+              {v.kind === "booking" ? `Invoice ${v.ref}` : "Items"}
+            </h2>
+            <button type="button" className="btn btn-ghost noprint" onClick={() => window.print()}>
+              Print / save PDF
+            </button>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Game Zone Events · issued {new Date().toLocaleDateString()}
+          </p>
           <ul className="mt-3 divide-y divide-border text-sm">
             {v.items.map((i, n) => (
               <li key={n} className="flex justify-between gap-3 py-2">
@@ -102,7 +112,9 @@ function CustomerLink() {
           </a>
         )}
 
-        <ChangeRequest />
+        <div className="noprint">
+          <ChangeRequest />
+        </div>
       </div>
     </>
   );
