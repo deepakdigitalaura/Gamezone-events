@@ -116,6 +116,7 @@ import {
   updateListingFn,
   uploadPhotoFn,
 } from "@/lib/admin.functions";
+import { downloadCsv } from "@/lib/csv";
 import { money } from "@/lib/pricing";
 import { slotLabel } from "@/lib/truck-slots";
 import { useCatalog } from "@/lib/use-catalog";
@@ -1526,6 +1527,43 @@ function BookingsTable({
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!shown.length}
+          onClick={() =>
+            downloadCsv(`bookings-${torontoParts(new Date().toISOString()).date}.csv`, [
+              [
+                "Booking",
+                "Event date",
+                "Start",
+                "End",
+                "Customer",
+                "Email",
+                "Items",
+                "Status",
+                "Total",
+                "Paid",
+                "Balance",
+              ],
+              ...shown.map((r) => [
+                r.id,
+                torontoParts(r.eventStart).date,
+                torontoParts(r.eventStart).time,
+                torontoParts(r.eventEnd).time,
+                r.customer.name,
+                r.customer.email,
+                r.items.map((i) => i.name).join("; "),
+                STAGE[r.stage].label,
+                r.total.toFixed(2),
+                r.amountPaid.toFixed(2),
+                balance(r).toFixed(2),
+              ]),
+            ])
+          }
+        >
+          Export CSV
+        </Button>
         <div className="relative ml-auto min-w-56 flex-1 sm:max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <Input
@@ -1877,6 +1915,43 @@ function PaymentsLedger({
           <strong>{shown.length}</strong> payment{shown.length === 1 ? "" : "s"} ·{" "}
           <strong>{money(total)}</strong> received
         </span>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!shown.length}
+          onClick={() =>
+            downloadCsv(`payments-${day(new Date().toISOString())}.csv`, [
+              [
+                "Date",
+                "Time",
+                "Booking",
+                "Customer",
+                "Email",
+                "Phone",
+                "Items",
+                "Method",
+                "Reference",
+                "Booking status",
+                "Amount",
+              ],
+              ...shown.map((p) => [
+                day(p.at),
+                torontoParts(p.at).time,
+                p.booking.id,
+                p.customer.name,
+                p.customer.email,
+                p.customer.phone ?? "",
+                p.items.map((i) => i.name).join("; "),
+                p.method,
+                p.reference,
+                p.booking.status,
+                p.amount.toFixed(2),
+              ]),
+            ])
+          }
+        >
+          Export CSV
+        </Button>
         {filtered && (
           <Button
             variant="ghost"
