@@ -10156,8 +10156,33 @@
   "title": "Gaming Trailer Parties in East York | GameZone Events",
   "description": "Plan a gaming party in East York with a Game Coach, supplied power and suitable games for your group. Packages from $499.",
   "meta": "Plan a gaming party in East York with a Game Coach, supplied power and suitable games for your group.",
-  "html": "<h2>Travel to East York</h2><p>The approved rate for East York is $75. Travel for your exact address is confirmed before payment.</p><p><a href=\"/booking-gaming-trailer\">Check Availability in East York</a></p>",
-  "faq": [],
+  "html": "<p><a href=\"/booking-gaming-trailer\">Check Availability in East York</a></p><h2>Travel to East York</h2><p>The approved rate for East York is $75. Travel for your exact address is confirmed before payment.</p><h2>A little space, a lot of gaming</h2><p>Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about slopes, gates, access or generator restrictions so we can check the site. We provide gaming power; you arrange venue and parking permission.</p><h2>Choose your gaming time</h2><h3>1.5 hours — $499</h3><p>A shorter gaming celebration.</p><ul><li>1.5 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=1.5\">Choose Package</a></p><h3>2 hours — $575 (Recommended)</h3><p>More time to settle in and enjoy the games.</p><ul><li>2 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=2\">Choose Package</a></p><h3>3 hours — $699</h3><p>Keep the party going, with one eligible activity included.</p><ul><li>3 hours of gaming</li><li>One included activity: VR, Soccer Dart or Basketball</li><li>Game Coach included</li><li>Climate-controlled trailer</li></ul><p><a href=\"/booking-gaming-trailer?hours=3\">Choose Package</a></p><p>Prices before travel and HST. Need more time? After 3 hours, gaming is +$175 per hour, subject to availability.</p>",
+  "faq": [
+   {
+    "q": "How is travel charged?",
+    "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay."
+   },
+   {
+    "q": "Why does travel differ between nearby places?",
+    "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification."
+   },
+   {
+    "q": "Where do you travel?",
+    "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review."
+   },
+   {
+    "q": "How many players can play at once?",
+    "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns."
+   },
+   {
+    "q": "How much parking do we need?",
+    "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review."
+   },
+   {
+    "q": "Do we need to supply electricity?",
+    "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements."
+   }
+  ],
   "images": [],
   "ld": [
    "{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"name\":\"Gaming Trailer Rental East York\",\"serviceType\":\"Mobile Gaming Trailer Rental\",\"areaServed\":{\"@type\":\"City\",\"name\":\"East York\"},\"provider\":{\"@type\":\"LocalBusiness\",\"name\":\"GameZone Events\",\"url\":\"https://gamezoneevents.ca/\"}}"
@@ -10170,8 +10195,33 @@
   "title": "Gaming Trailer Parties in Downtown Toronto | GameZone Events",
   "description": "Plan a gaming party in Downtown Toronto with a Game Coach, supplied power and suitable games for your group. Packages from $499.",
   "meta": "Plan a gaming party in Downtown Toronto with a Game Coach, supplied power and suitable games for your group.",
-  "html": "<h2>Travel to Downtown Toronto</h2><p>The approved rate for Downtown Toronto is $75. Travel for your exact address is confirmed before payment.</p><p><a href=\"/booking-gaming-trailer\">Check Availability in Downtown Toronto</a></p>",
-  "faq": [],
+  "html": "<p><a href=\"/booking-gaming-trailer\">Check Availability in Downtown Toronto</a></p><h2>Travel to Downtown Toronto</h2><p>The approved rate for Downtown Toronto is $75. Travel for your exact address is confirmed before payment.</p><h2>A little space, a lot of gaming</h2><p>Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about slopes, gates, access or generator restrictions so we can check the site. We provide gaming power; you arrange venue and parking permission.</p><h2>Choose your gaming time</h2><h3>1.5 hours — $499</h3><p>A shorter gaming celebration.</p><ul><li>1.5 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=1.5\">Choose Package</a></p><h3>2 hours — $575 (Recommended)</h3><p>More time to settle in and enjoy the games.</p><ul><li>2 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=2\">Choose Package</a></p><h3>3 hours — $699</h3><p>Keep the party going, with one eligible activity included.</p><ul><li>3 hours of gaming</li><li>One included activity: VR, Soccer Dart or Basketball</li><li>Game Coach included</li><li>Climate-controlled trailer</li></ul><p><a href=\"/booking-gaming-trailer?hours=3\">Choose Package</a></p><p>Prices before travel and HST. Need more time? After 3 hours, gaming is +$175 per hour, subject to availability.</p>",
+  "faq": [
+   {
+    "q": "How is travel charged?",
+    "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay."
+   },
+   {
+    "q": "Why does travel differ between nearby places?",
+    "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification."
+   },
+   {
+    "q": "Where do you travel?",
+    "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review."
+   },
+   {
+    "q": "How many players can play at once?",
+    "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns."
+   },
+   {
+    "q": "How much parking do we need?",
+    "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review."
+   },
+   {
+    "q": "Do we need to supply electricity?",
+    "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements."
+   }
+  ],
   "images": [],
   "ld": [
    "{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"name\":\"Gaming Trailer Rental Downtown Toronto\",\"serviceType\":\"Mobile Gaming Trailer Rental\",\"areaServed\":{\"@type\":\"City\",\"name\":\"Downtown Toronto\"},\"provider\":{\"@type\":\"LocalBusiness\",\"name\":\"GameZone Events\",\"url\":\"https://gamezoneevents.ca/\"}}"
@@ -10184,8 +10234,33 @@
   "title": "Gaming Trailer Parties in Liberty Village | GameZone Events",
   "description": "Plan a gaming party in Liberty Village with a Game Coach, supplied power and suitable games for your group. Packages from $499.",
   "meta": "Plan a gaming party in Liberty Village with a Game Coach, supplied power and suitable games for your group.",
-  "html": "<h2>Travel to Liberty Village</h2><p>The approved rate for Liberty Village is $75. Travel for your exact address is confirmed before payment.</p><p><a href=\"/booking-gaming-trailer\">Check Availability in Liberty Village</a></p>",
-  "faq": [],
+  "html": "<p><a href=\"/booking-gaming-trailer\">Check Availability in Liberty Village</a></p><h2>Travel to Liberty Village</h2><p>The approved rate for Liberty Village is $75. Travel for your exact address is confirmed before payment.</p><h2>A little space, a lot of gaming</h2><p>Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about slopes, gates, access or generator restrictions so we can check the site. We provide gaming power; you arrange venue and parking permission.</p><h2>Choose your gaming time</h2><h3>1.5 hours — $499</h3><p>A shorter gaming celebration.</p><ul><li>1.5 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=1.5\">Choose Package</a></p><h3>2 hours — $575 (Recommended)</h3><p>More time to settle in and enjoy the games.</p><ul><li>2 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=2\">Choose Package</a></p><h3>3 hours — $699</h3><p>Keep the party going, with one eligible activity included.</p><ul><li>3 hours of gaming</li><li>One included activity: VR, Soccer Dart or Basketball</li><li>Game Coach included</li><li>Climate-controlled trailer</li></ul><p><a href=\"/booking-gaming-trailer?hours=3\">Choose Package</a></p><p>Prices before travel and HST. Need more time? After 3 hours, gaming is +$175 per hour, subject to availability.</p>",
+  "faq": [
+   {
+    "q": "How is travel charged?",
+    "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay."
+   },
+   {
+    "q": "Why does travel differ between nearby places?",
+    "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification."
+   },
+   {
+    "q": "Where do you travel?",
+    "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review."
+   },
+   {
+    "q": "How many players can play at once?",
+    "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns."
+   },
+   {
+    "q": "How much parking do we need?",
+    "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review."
+   },
+   {
+    "q": "Do we need to supply electricity?",
+    "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements."
+   }
+  ],
   "images": [],
   "ld": [
    "{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"name\":\"Gaming Trailer Rental Liberty Village\",\"serviceType\":\"Mobile Gaming Trailer Rental\",\"areaServed\":{\"@type\":\"City\",\"name\":\"Liberty Village\"},\"provider\":{\"@type\":\"LocalBusiness\",\"name\":\"GameZone Events\",\"url\":\"https://gamezoneevents.ca/\"}}"
@@ -10198,8 +10273,33 @@
   "title": "Gaming Trailer Parties in High Park | GameZone Events",
   "description": "Plan a gaming party in High Park with a Game Coach, supplied power and suitable games for your group. Packages from $499.",
   "meta": "Plan a gaming party in High Park with a Game Coach, supplied power and suitable games for your group.",
-  "html": "<h2>Travel to High Park</h2><p>The approved rate for High Park is $75. Travel for your exact address is confirmed before payment.</p><p><a href=\"/booking-gaming-trailer\">Check Availability in High Park</a></p>",
-  "faq": [],
+  "html": "<p><a href=\"/booking-gaming-trailer\">Check Availability in High Park</a></p><h2>Travel to High Park</h2><p>The approved rate for High Park is $75. Travel for your exact address is confirmed before payment.</p><h2>A little space, a lot of gaming</h2><p>Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about slopes, gates, access or generator restrictions so we can check the site. We provide gaming power; you arrange venue and parking permission.</p><h2>Choose your gaming time</h2><h3>1.5 hours — $499</h3><p>A shorter gaming celebration.</p><ul><li>1.5 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=1.5\">Choose Package</a></p><h3>2 hours — $575 (Recommended)</h3><p>More time to settle in and enjoy the games.</p><ul><li>2 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=2\">Choose Package</a></p><h3>3 hours — $699</h3><p>Keep the party going, with one eligible activity included.</p><ul><li>3 hours of gaming</li><li>One included activity: VR, Soccer Dart or Basketball</li><li>Game Coach included</li><li>Climate-controlled trailer</li></ul><p><a href=\"/booking-gaming-trailer?hours=3\">Choose Package</a></p><p>Prices before travel and HST. Need more time? After 3 hours, gaming is +$175 per hour, subject to availability.</p>",
+  "faq": [
+   {
+    "q": "How is travel charged?",
+    "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay."
+   },
+   {
+    "q": "Why does travel differ between nearby places?",
+    "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification."
+   },
+   {
+    "q": "Where do you travel?",
+    "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review."
+   },
+   {
+    "q": "How many players can play at once?",
+    "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns."
+   },
+   {
+    "q": "How much parking do we need?",
+    "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review."
+   },
+   {
+    "q": "Do we need to supply electricity?",
+    "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements."
+   }
+  ],
   "images": [],
   "ld": [
    "{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"name\":\"Gaming Trailer Rental High Park\",\"serviceType\":\"Mobile Gaming Trailer Rental\",\"areaServed\":{\"@type\":\"City\",\"name\":\"High Park\"},\"provider\":{\"@type\":\"LocalBusiness\",\"name\":\"GameZone Events\",\"url\":\"https://gamezoneevents.ca/\"}}"
@@ -10212,8 +10312,33 @@
   "title": "Gaming Trailer Parties in King City | GameZone Events",
   "description": "Plan a gaming party in King City with a Game Coach, supplied power and suitable games for your group. Packages from $499.",
   "meta": "Plan a gaming party in King City with a Game Coach, supplied power and suitable games for your group.",
-  "html": "<h2>Travel to King City</h2><p>The approved rate for King City is $100. Travel for your exact address is confirmed before payment.</p><p><a href=\"/booking-gaming-trailer\">Check Availability in King City</a></p>",
-  "faq": [],
+  "html": "<p><a href=\"/booking-gaming-trailer\">Check Availability in King City</a></p><h2>Travel to King City</h2><p>The approved rate for King City is $100. Travel for your exact address is confirmed before payment.</p><h2>A little space, a lot of gaming</h2><p>Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about slopes, gates, access or generator restrictions so we can check the site. We provide gaming power; you arrange venue and parking permission.</p><h2>Choose your gaming time</h2><h3>1.5 hours — $499</h3><p>A shorter gaming celebration.</p><ul><li>1.5 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=1.5\">Choose Package</a></p><h3>2 hours — $575 (Recommended)</h3><p>More time to settle in and enjoy the games.</p><ul><li>2 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=2\">Choose Package</a></p><h3>3 hours — $699</h3><p>Keep the party going, with one eligible activity included.</p><ul><li>3 hours of gaming</li><li>One included activity: VR, Soccer Dart or Basketball</li><li>Game Coach included</li><li>Climate-controlled trailer</li></ul><p><a href=\"/booking-gaming-trailer?hours=3\">Choose Package</a></p><p>Prices before travel and HST. Need more time? After 3 hours, gaming is +$175 per hour, subject to availability.</p>",
+  "faq": [
+   {
+    "q": "How is travel charged?",
+    "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay."
+   },
+   {
+    "q": "Why does travel differ between nearby places?",
+    "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification."
+   },
+   {
+    "q": "Where do you travel?",
+    "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review."
+   },
+   {
+    "q": "How many players can play at once?",
+    "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns."
+   },
+   {
+    "q": "How much parking do we need?",
+    "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review."
+   },
+   {
+    "q": "Do we need to supply electricity?",
+    "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements."
+   }
+  ],
   "images": [],
   "ld": [
    "{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"name\":\"Gaming Trailer Rental King City\",\"serviceType\":\"Mobile Gaming Trailer Rental\",\"areaServed\":{\"@type\":\"City\",\"name\":\"King City\"},\"provider\":{\"@type\":\"LocalBusiness\",\"name\":\"GameZone Events\",\"url\":\"https://gamezoneevents.ca/\"}}"
@@ -10226,8 +10351,33 @@
   "title": "Gaming Trailer Parties in Halton Hills | GameZone Events",
   "description": "Plan a gaming party in Halton Hills with a Game Coach, supplied power and suitable games for your group. Packages from $499.",
   "meta": "Plan a gaming party in Halton Hills with a Game Coach, supplied power and suitable games for your group.",
-  "html": "<h2>Travel to Halton Hills</h2><p>The approved rate for Halton Hills is $100. Travel for your exact address is confirmed before payment.</p><p><a href=\"/booking-gaming-trailer\">Check Availability in Halton Hills</a></p>",
-  "faq": [],
+  "html": "<p><a href=\"/booking-gaming-trailer\">Check Availability in Halton Hills</a></p><h2>Travel to Halton Hills</h2><p>The approved rate for Halton Hills is $100. Travel for your exact address is confirmed before payment.</p><h2>A little space, a lot of gaming</h2><p>Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about slopes, gates, access or generator restrictions so we can check the site. We provide gaming power; you arrange venue and parking permission.</p><h2>Choose your gaming time</h2><h3>1.5 hours — $499</h3><p>A shorter gaming celebration.</p><ul><li>1.5 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=1.5\">Choose Package</a></p><h3>2 hours — $575 (Recommended)</h3><p>More time to settle in and enjoy the games.</p><ul><li>2 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=2\">Choose Package</a></p><h3>3 hours — $699</h3><p>Keep the party going, with one eligible activity included.</p><ul><li>3 hours of gaming</li><li>One included activity: VR, Soccer Dart or Basketball</li><li>Game Coach included</li><li>Climate-controlled trailer</li></ul><p><a href=\"/booking-gaming-trailer?hours=3\">Choose Package</a></p><p>Prices before travel and HST. Need more time? After 3 hours, gaming is +$175 per hour, subject to availability.</p>",
+  "faq": [
+   {
+    "q": "How is travel charged?",
+    "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay."
+   },
+   {
+    "q": "Why does travel differ between nearby places?",
+    "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification."
+   },
+   {
+    "q": "Where do you travel?",
+    "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review."
+   },
+   {
+    "q": "How many players can play at once?",
+    "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns."
+   },
+   {
+    "q": "How much parking do we need?",
+    "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review."
+   },
+   {
+    "q": "Do we need to supply electricity?",
+    "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements."
+   }
+  ],
   "images": [],
   "ld": [
    "{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"name\":\"Gaming Trailer Rental Halton Hills\",\"serviceType\":\"Mobile Gaming Trailer Rental\",\"areaServed\":{\"@type\":\"City\",\"name\":\"Halton Hills\"},\"provider\":{\"@type\":\"LocalBusiness\",\"name\":\"GameZone Events\",\"url\":\"https://gamezoneevents.ca/\"}}"
@@ -10240,8 +10390,33 @@
   "title": "Gaming Trailer Parties in Courtice | GameZone Events",
   "description": "Plan a gaming party in Courtice with a Game Coach, supplied power and suitable games for your group. Packages from $499.",
   "meta": "Plan a gaming party in Courtice with a Game Coach, supplied power and suitable games for your group.",
-  "html": "<h2>Travel to Courtice</h2><p>The approved rate for Courtice is $150. Travel for your exact address is confirmed before payment.</p><p><a href=\"/booking-gaming-trailer\">Check Availability in Courtice</a></p>",
-  "faq": [],
+  "html": "<p><a href=\"/booking-gaming-trailer\">Check Availability in Courtice</a></p><h2>Travel to Courtice</h2><p>The approved rate for Courtice is $150. Travel for your exact address is confirmed before payment.</p><h2>A little space, a lot of gaming</h2><p>Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about slopes, gates, access or generator restrictions so we can check the site. We provide gaming power; you arrange venue and parking permission.</p><h2>Choose your gaming time</h2><h3>1.5 hours — $499</h3><p>A shorter gaming celebration.</p><ul><li>1.5 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=1.5\">Choose Package</a></p><h3>2 hours — $575 (Recommended)</h3><p>More time to settle in and enjoy the games.</p><ul><li>2 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=2\">Choose Package</a></p><h3>3 hours — $699</h3><p>Keep the party going, with one eligible activity included.</p><ul><li>3 hours of gaming</li><li>One included activity: VR, Soccer Dart or Basketball</li><li>Game Coach included</li><li>Climate-controlled trailer</li></ul><p><a href=\"/booking-gaming-trailer?hours=3\">Choose Package</a></p><p>Prices before travel and HST. Need more time? After 3 hours, gaming is +$175 per hour, subject to availability.</p>",
+  "faq": [
+   {
+    "q": "How is travel charged?",
+    "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay."
+   },
+   {
+    "q": "Why does travel differ between nearby places?",
+    "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification."
+   },
+   {
+    "q": "Where do you travel?",
+    "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review."
+   },
+   {
+    "q": "How many players can play at once?",
+    "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns."
+   },
+   {
+    "q": "How much parking do we need?",
+    "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review."
+   },
+   {
+    "q": "Do we need to supply electricity?",
+    "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements."
+   }
+  ],
   "images": [],
   "ld": [
    "{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"name\":\"Gaming Trailer Rental Courtice\",\"serviceType\":\"Mobile Gaming Trailer Rental\",\"areaServed\":{\"@type\":\"City\",\"name\":\"Courtice\"},\"provider\":{\"@type\":\"LocalBusiness\",\"name\":\"GameZone Events\",\"url\":\"https://gamezoneevents.ca/\"}}"
@@ -10254,8 +10429,33 @@
   "title": "Gaming Trailer Parties in East Gwillimbury | GameZone Events",
   "description": "Plan a gaming party in East Gwillimbury with a Game Coach, supplied power and suitable games for your group. Packages from $499.",
   "meta": "Plan a gaming party in East Gwillimbury with a Game Coach, supplied power and suitable games for your group.",
-  "html": "<h2>Travel to East Gwillimbury</h2><p>The approved rate for East Gwillimbury is $150. Travel for your exact address is confirmed before payment.</p><p><a href=\"/booking-gaming-trailer\">Check Availability in East Gwillimbury</a></p>",
-  "faq": [],
+  "html": "<p><a href=\"/booking-gaming-trailer\">Check Availability in East Gwillimbury</a></p><h2>Travel to East Gwillimbury</h2><p>The approved rate for East Gwillimbury is $150. Travel for your exact address is confirmed before payment.</p><h2>A little space, a lot of gaming</h2><p>Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about slopes, gates, access or generator restrictions so we can check the site. We provide gaming power; you arrange venue and parking permission.</p><h2>Choose your gaming time</h2><h3>1.5 hours — $499</h3><p>A shorter gaming celebration.</p><ul><li>1.5 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=1.5\">Choose Package</a></p><h3>2 hours — $575 (Recommended)</h3><p>More time to settle in and enjoy the games.</p><ul><li>2 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=2\">Choose Package</a></p><h3>3 hours — $699</h3><p>Keep the party going, with one eligible activity included.</p><ul><li>3 hours of gaming</li><li>One included activity: VR, Soccer Dart or Basketball</li><li>Game Coach included</li><li>Climate-controlled trailer</li></ul><p><a href=\"/booking-gaming-trailer?hours=3\">Choose Package</a></p><p>Prices before travel and HST. Need more time? After 3 hours, gaming is +$175 per hour, subject to availability.</p>",
+  "faq": [
+   {
+    "q": "How is travel charged?",
+    "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay."
+   },
+   {
+    "q": "Why does travel differ between nearby places?",
+    "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification."
+   },
+   {
+    "q": "Where do you travel?",
+    "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review."
+   },
+   {
+    "q": "How many players can play at once?",
+    "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns."
+   },
+   {
+    "q": "How much parking do we need?",
+    "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review."
+   },
+   {
+    "q": "Do we need to supply electricity?",
+    "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements."
+   }
+  ],
   "images": [],
   "ld": [
    "{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"name\":\"Gaming Trailer Rental East Gwillimbury\",\"serviceType\":\"Mobile Gaming Trailer Rental\",\"areaServed\":{\"@type\":\"City\",\"name\":\"East Gwillimbury\"},\"provider\":{\"@type\":\"LocalBusiness\",\"name\":\"GameZone Events\",\"url\":\"https://gamezoneevents.ca/\"}}"
@@ -10268,8 +10468,33 @@
   "title": "Gaming Trailer Parties in New Tecumseth | GameZone Events",
   "description": "Plan a gaming party in New Tecumseth with a Game Coach, supplied power and suitable games for your group. Packages from $499.",
   "meta": "Plan a gaming party in New Tecumseth with a Game Coach, supplied power and suitable games for your group.",
-  "html": "<h2>Travel to New Tecumseth</h2><p>The approved rate for New Tecumseth is $250, with a 2-hour minimum or approved group scope. Travel for your exact address is confirmed before payment.</p><p><a href=\"/booking-gaming-trailer\">Check Availability in New Tecumseth</a></p>",
-  "faq": [],
+  "html": "<p><a href=\"/booking-gaming-trailer\">Check Availability in New Tecumseth</a></p><h2>Travel to New Tecumseth</h2><p>The approved rate for New Tecumseth is $250, with a 2-hour minimum or approved group scope. Travel for your exact address is confirmed before payment.</p><h2>A little space, a lot of gaming</h2><p>Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about slopes, gates, access or generator restrictions so we can check the site. We provide gaming power; you arrange venue and parking permission.</p><h2>Choose your gaming time</h2><h3>1.5 hours — $499</h3><p>A shorter gaming celebration.</p><ul><li>1.5 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=1.5\">Choose Package</a></p><h3>2 hours — $575 (Recommended)</h3><p>More time to settle in and enjoy the games.</p><ul><li>2 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=2\">Choose Package</a></p><h3>3 hours — $699</h3><p>Keep the party going, with one eligible activity included.</p><ul><li>3 hours of gaming</li><li>One included activity: VR, Soccer Dart or Basketball</li><li>Game Coach included</li><li>Climate-controlled trailer</li></ul><p><a href=\"/booking-gaming-trailer?hours=3\">Choose Package</a></p><p>Prices before travel and HST. Need more time? After 3 hours, gaming is +$175 per hour, subject to availability.</p>",
+  "faq": [
+   {
+    "q": "How is travel charged?",
+    "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay."
+   },
+   {
+    "q": "Why does travel differ between nearby places?",
+    "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification."
+   },
+   {
+    "q": "Where do you travel?",
+    "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review."
+   },
+   {
+    "q": "How many players can play at once?",
+    "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns."
+   },
+   {
+    "q": "How much parking do we need?",
+    "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review."
+   },
+   {
+    "q": "Do we need to supply electricity?",
+    "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements."
+   }
+  ],
   "images": [],
   "ld": [
    "{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"name\":\"Gaming Trailer Rental New Tecumseth\",\"serviceType\":\"Mobile Gaming Trailer Rental\",\"areaServed\":{\"@type\":\"City\",\"name\":\"New Tecumseth\"},\"provider\":{\"@type\":\"LocalBusiness\",\"name\":\"GameZone Events\",\"url\":\"https://gamezoneevents.ca/\"}}"
@@ -10282,8 +10507,33 @@
   "title": "Gaming Trailer Parties in Georgina | GameZone Events",
   "description": "Plan a gaming party in Georgina with a Game Coach, supplied power and suitable games for your group. Packages from $499.",
   "meta": "Plan a gaming party in Georgina with a Game Coach, supplied power and suitable games for your group.",
-  "html": "<h2>Travel to Georgina</h2><p>The approved rate for Georgina is $250, with a 2-hour minimum or approved group scope. Travel for your exact address is confirmed before payment.</p><p><a href=\"/booking-gaming-trailer\">Check Availability in Georgina</a></p>",
-  "faq": [],
+  "html": "<p><a href=\"/booking-gaming-trailer\">Check Availability in Georgina</a></p><h2>Travel to Georgina</h2><p>The approved rate for Georgina is $250, with a 2-hour minimum or approved group scope. Travel for your exact address is confirmed before payment.</p><h2>A little space, a lot of gaming</h2><p>Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about slopes, gates, access or generator restrictions so we can check the site. We provide gaming power; you arrange venue and parking permission.</p><h2>Choose your gaming time</h2><h3>1.5 hours — $499</h3><p>A shorter gaming celebration.</p><ul><li>1.5 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=1.5\">Choose Package</a></p><h3>2 hours — $575 (Recommended)</h3><p>More time to settle in and enjoy the games.</p><ul><li>2 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=2\">Choose Package</a></p><h3>3 hours — $699</h3><p>Keep the party going, with one eligible activity included.</p><ul><li>3 hours of gaming</li><li>One included activity: VR, Soccer Dart or Basketball</li><li>Game Coach included</li><li>Climate-controlled trailer</li></ul><p><a href=\"/booking-gaming-trailer?hours=3\">Choose Package</a></p><p>Prices before travel and HST. Need more time? After 3 hours, gaming is +$175 per hour, subject to availability.</p>",
+  "faq": [
+   {
+    "q": "How is travel charged?",
+    "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay."
+   },
+   {
+    "q": "Why does travel differ between nearby places?",
+    "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification."
+   },
+   {
+    "q": "Where do you travel?",
+    "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review."
+   },
+   {
+    "q": "How many players can play at once?",
+    "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns."
+   },
+   {
+    "q": "How much parking do we need?",
+    "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review."
+   },
+   {
+    "q": "Do we need to supply electricity?",
+    "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements."
+   }
+  ],
   "images": [],
   "ld": [
    "{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"name\":\"Gaming Trailer Rental Georgina\",\"serviceType\":\"Mobile Gaming Trailer Rental\",\"areaServed\":{\"@type\":\"City\",\"name\":\"Georgina\"},\"provider\":{\"@type\":\"LocalBusiness\",\"name\":\"GameZone Events\",\"url\":\"https://gamezoneevents.ca/\"}}"
@@ -10296,8 +10546,33 @@
   "title": "Gaming Trailer Parties in Sutton | GameZone Events",
   "description": "Plan a gaming party in Sutton with a Game Coach, supplied power and suitable games for your group. Packages from $499.",
   "meta": "Plan a gaming party in Sutton with a Game Coach, supplied power and suitable games for your group.",
-  "html": "<h2>Travel to Sutton</h2><p>The approved rate for Sutton is $250, with a 2-hour minimum or approved group scope. Travel for your exact address is confirmed before payment.</p><p><a href=\"/booking-gaming-trailer\">Check Availability in Sutton</a></p>",
-  "faq": [],
+  "html": "<p><a href=\"/booking-gaming-trailer\">Check Availability in Sutton</a></p><h2>Travel to Sutton</h2><p>The approved rate for Sutton is $250, with a 2-hour minimum or approved group scope. Travel for your exact address is confirmed before payment.</p><h2>A little space, a lot of gaming</h2><p>Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about slopes, gates, access or generator restrictions so we can check the site. We provide gaming power; you arrange venue and parking permission.</p><h2>Choose your gaming time</h2><h3>1.5 hours — $499</h3><p>A shorter gaming celebration.</p><ul><li>1.5 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=1.5\">Choose Package</a></p><h3>2 hours — $575 (Recommended)</h3><p>More time to settle in and enjoy the games.</p><ul><li>2 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=2\">Choose Package</a></p><h3>3 hours — $699</h3><p>Keep the party going, with one eligible activity included.</p><ul><li>3 hours of gaming</li><li>One included activity: VR, Soccer Dart or Basketball</li><li>Game Coach included</li><li>Climate-controlled trailer</li></ul><p><a href=\"/booking-gaming-trailer?hours=3\">Choose Package</a></p><p>Prices before travel and HST. Need more time? After 3 hours, gaming is +$175 per hour, subject to availability.</p>",
+  "faq": [
+   {
+    "q": "How is travel charged?",
+    "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay."
+   },
+   {
+    "q": "Why does travel differ between nearby places?",
+    "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification."
+   },
+   {
+    "q": "Where do you travel?",
+    "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review."
+   },
+   {
+    "q": "How many players can play at once?",
+    "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns."
+   },
+   {
+    "q": "How much parking do we need?",
+    "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review."
+   },
+   {
+    "q": "Do we need to supply electricity?",
+    "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements."
+   }
+  ],
   "images": [],
   "ld": [
    "{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"name\":\"Gaming Trailer Rental Sutton\",\"serviceType\":\"Mobile Gaming Trailer Rental\",\"areaServed\":{\"@type\":\"City\",\"name\":\"Sutton\"},\"provider\":{\"@type\":\"LocalBusiness\",\"name\":\"GameZone Events\",\"url\":\"https://gamezoneevents.ca/\"}}"
@@ -10310,8 +10585,33 @@
   "title": "Gaming Trailer Parties in Niagara Falls | GameZone Events",
   "description": "Plan a gaming party in Niagara Falls with a Game Coach, supplied power and suitable games for your group. Packages from $499.",
   "meta": "Plan a gaming party in Niagara Falls with a Game Coach, supplied power and suitable games for your group.",
-  "html": "<h2>Travel to Niagara Falls</h2><p>The approved rate for Niagara Falls is $250, with a 2-hour minimum or approved group scope. Travel for your exact address is confirmed before payment.</p><p><a href=\"/booking-gaming-trailer\">Check Availability in Niagara Falls</a></p>",
-  "faq": [],
+  "html": "<p><a href=\"/booking-gaming-trailer\">Check Availability in Niagara Falls</a></p><h2>Travel to Niagara Falls</h2><p>The approved rate for Niagara Falls is $250, with a 2-hour minimum or approved group scope. Travel for your exact address is confirmed before payment.</p><h2>A little space, a lot of gaming</h2><p>Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about slopes, gates, access or generator restrictions so we can check the site. We provide gaming power; you arrange venue and parking permission.</p><h2>Choose your gaming time</h2><h3>1.5 hours — $499</h3><p>A shorter gaming celebration.</p><ul><li>1.5 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=1.5\">Choose Package</a></p><h3>2 hours — $575 (Recommended)</h3><p>More time to settle in and enjoy the games.</p><ul><li>2 hours of gaming</li><li>Game Coach included</li><li>Climate-controlled trailer</li><li>We supply the power</li></ul><p><a href=\"/booking-gaming-trailer?hours=2\">Choose Package</a></p><h3>3 hours — $699</h3><p>Keep the party going, with one eligible activity included.</p><ul><li>3 hours of gaming</li><li>One included activity: VR, Soccer Dart or Basketball</li><li>Game Coach included</li><li>Climate-controlled trailer</li></ul><p><a href=\"/booking-gaming-trailer?hours=3\">Choose Package</a></p><p>Prices before travel and HST. Need more time? After 3 hours, gaming is +$175 per hour, subject to availability.</p>",
+  "faq": [
+   {
+    "q": "How is travel charged?",
+    "a": "Approved city rates apply first; unlisted Ontario addresses use road-distance pricing with a $75 minimum. Complex trips need a quote. Travel is always shown before you pay."
+   },
+   {
+    "q": "Why does travel differ between nearby places?",
+    "a": "We use the event address and approved locality boundaries. Travel is shown before payment; ask us if an address needs clarification."
+   },
+   {
+    "q": "Where do you travel?",
+    "a": "We serve the GTA and selected surrounding Ontario areas through phased coverage. Equipment, staffing and delivery determine availability. Other locations can request a logistics review."
+   },
+   {
+    "q": "How many players can play at once?",
+    "a": "Both trailers accommodate up to 24 players simultaneously with suitable games and layout. Individual titles have lower player limits and may use turns."
+   },
+   {
+    "q": "How much parking do we need?",
+    "a": "Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about tight access, slopes or restrictions for a site review."
+   },
+   {
+    "q": "Do we need to supply electricity?",
+    "a": "No—we provide power for gaming. Tell us about generator restrictions; other attractions may have separately confirmed power requirements."
+   }
+  ],
   "images": [],
   "ld": [
    "{\"@context\":\"https://schema.org\",\"@type\":\"Service\",\"name\":\"Gaming Trailer Rental Niagara Falls\",\"serviceType\":\"Mobile Gaming Trailer Rental\",\"areaServed\":{\"@type\":\"City\",\"name\":\"Niagara Falls\"},\"provider\":{\"@type\":\"LocalBusiness\",\"name\":\"GameZone Events\",\"url\":\"https://gamezoneevents.ca/\"}}"

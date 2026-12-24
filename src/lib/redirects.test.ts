@@ -13,7 +13,7 @@ const router = createRouter({ routeTree, context: { queryClient: new QueryClient
 
 // A path is a page if a route matches it AND, for data-driven routes, the record exists.
 const isPage = (raw: string) => {
-  const path = raw.split("#")[0]!.replace(/\/+$/, "") || "/";
+  const path = raw.split(/[?#]/)[0]!.replace(/\/+$/, "") || "/";
   const id = router.matchRoutes(path).at(-1)?.routeId;
   if (id === "/$city" || id === "/blog/$slug") return path in pages;
   return id !== undefined && id !== rootRouteId;
