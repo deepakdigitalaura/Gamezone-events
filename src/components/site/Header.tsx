@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useCart } from "@/lib/cart";
 import { useQuote } from "@/lib/quote";
 
@@ -25,6 +26,7 @@ export function Header() {
   const { count: quoteCount } = useQuote();
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);
+  const [entered, setEntered] = useState(false);
   const burger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -33,13 +35,18 @@ export function Header() {
   useEffect(() => {
     if (open) {
       setShown(true);
-      const id = requestAnimationFrame(() =>
-        panel.current?.querySelector<HTMLElement>("a,button")?.focus(),
-      );
+      // two frames: one to mount the drawer, one to add .open so the slide-in transitions
+      let id = requestAnimationFrame(() => {
+        id = requestAnimationFrame(() => {
+          setEntered(true);
+          panel.current?.querySelector<HTMLElement>("a,button")?.focus();
+        });
+      });
       document.body.classList.add("no-scroll");
       return () => cancelAnimationFrame(id);
     }
     document.body.classList.remove("no-scroll");
+    setEntered(false);
     const t = setTimeout(() => setShown(false), 220);
     return () => clearTimeout(t);
   }, [open]);
@@ -104,49 +111,65 @@ export function Header() {
           </button>
         </div>
       </div>
-      <div
-        className={`drawer${open && shown ? " open" : ""}`}
-        id="drawer"
-        hidden={!shown}
-        onClick={(e) => e.target === e.currentTarget && close()}
-        onKeyDown={(e) => e.key === "Escape" && close()}
-      >
-        <div className="drawer-panel" role="dialog" aria-modal="true" aria-label="Menu" ref={panel}>
-          <button className="drawer-close" type="button" aria-label="Close menu" onClick={close}>
-            ×
-          </button>
-          <nav aria-label="Mobile">
-            {[...nav, ...more].map((n) => (
-              <Link
-                key={n.label}
-                to={n.to}
-                params={("params" in n ? n.params : {}) as never}
+      {shown &&
+        // Portalled to <body>: .site-head's backdrop-filter makes it the containing block for
+        // position:fixed, which would trap the full-screen drawer inside the header bar.
+        createPortal(
+          <div
+            className={`drawer${open && entered ? " open" : ""}`}
+            id="drawer"
+            onClick={(e) => e.target === e.currentTarget && close()}
+            onKeyDown={(e) => e.key === "Escape" && close()}
+          >
+            <div
+              className="drawer-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
+              ref={panel}
+            >
+              <button
+                className="drawer-close"
+                type="button"
+                aria-label="Close menu"
                 onClick={close}
               >
-                {n.label}
+                ×
+              </button>
+              <nav aria-label="Mobile">
+                {[...nav, ...more].map((n) => (
+                  <Link
+                    key={n.label}
+                    to={n.to}
+                    params={("params" in n ? n.params : {}) as never}
+                    onClick={close}
+                  >
+                    {n.label}
+                  </Link>
+                ))}
+                {quoteCount > 0 && (
+                  <Link to="/inquiry" onClick={close}>
+                    Your event quote
+                  </Link>
+                )}
+                {count > 0 && (
+                  <Link to="/cart" onClick={close}>
+                    Your event quote
+                  </Link>
+                )}
+              </nav>
+              <Link className="btn btn-lime" to="/booking-gaming-trailer" onClick={close}>
+                Book a Gaming Trailer
               </Link>
-            ))}
-            {quoteCount > 0 && (
-              <Link to="/inquiry" onClick={close}>
-                Your event quote
-              </Link>
-            )}
-            {count > 0 && (
-              <Link to="/cart" onClick={close}>
-                Your event quote
-              </Link>
-            )}
-          </nav>
-          <Link className="btn btn-lime" to="/booking-gaming-trailer" onClick={close}>
-            Book a Gaming Trailer
-          </Link>
-          <p className="drawer-contact">
-            <a href="tel:+14377756910">(437) 775-6910</a>
-            <br />
-            <a href="mailto:info@gamezoneevents.ca">info@gamezoneevents.ca</a>
-          </p>
-        </div>
-      </div>
+              <p className="drawer-contact">
+                <a href="tel:+14377756910">(437) 775-6910</a>
+                <br />
+                <a href="mailto:info@gamezoneevents.ca">info@gamezoneevents.ca</a>
+              </p>
+            </div>
+          </div>,
+          document.body,
+        )}
     </header>
   );
 }
