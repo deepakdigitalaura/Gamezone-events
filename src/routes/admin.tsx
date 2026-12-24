@@ -1339,6 +1339,33 @@ function Dashboard({ res, rows, attention, onOpen, go, create }: DashboardProps)
           )}
         </Card>
       </div>
+
+      {res.edits.length > 0 && (
+        <div className="grid gap-6 lg:grid-cols-3">
+          <Card
+            className="lg:col-span-3"
+            title="Recent activity"
+            sub="The latest staff changes"
+            action={
+              <Button variant="ghost" size="sm" onClick={() => go("history")}>
+                See all
+              </Button>
+            }
+          >
+            <ul className="space-y-2 text-sm">
+              {res.edits.slice(0, 5).map((e) => (
+                <li key={e.id} className="flex items-center gap-2">
+                  <History className="h-4 w-4 shrink-0 text-slate-400" />
+                  <span className="flex-1 text-slate-700">
+                    <strong>{e.by}</strong> changed a <strong>{e.entity}</strong>
+                  </span>
+                  <span className="text-slate-500">{when(e.at)}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+      )}
     </>
   );
 }
