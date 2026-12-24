@@ -286,3 +286,6 @@ export function depositSplit(total: number, deposit: number, taxRate: number) {
 export function truckDepositDue(total: number, depositFraction: number) {
   return Math.min(round(total * depositFraction), total);
 }
+
+/** Staff lead pipeline, in order. */
+export const LEAD_STAGES = ["new", "contacted", "quoted", "won", "lost"] as const;

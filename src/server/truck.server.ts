@@ -1012,3 +1012,13 @@ export async function truckListingDetails(db: Db) {
     extraMinutes: Number(l.details["extraMinutes"]) || 0,
   }));
 }
+
+/** Staff moves a lead along the pipeline; the visitor's own step/data stay untouched. */
+export async function setLeadStage(db: Db, id: string, stage: string) {
+  const [row] = await db
+    .update(leads)
+    .set({ stage, updatedAt: new Date() })
+    .where(eq(leads.id, id))
+    .returning({ id: leads.id });
+  if (!row) throw new Error("That lead no longer exists.");
+}

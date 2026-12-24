@@ -37,6 +37,7 @@ import {
   leadUpdate,
   listCoupons,
   listLeads,
+  setLeadStage,
   rentalInquiryInput,
   saveAddonRules,
   saveAvailabilityLead,
@@ -59,7 +60,7 @@ import {
   upcomingBlocks,
   updateLead,
 } from "@/server/truck.server";
-import { checkoutOf } from "@/lib/truck-pricing";
+import { checkoutOf, LEAD_STAGES } from "@/lib/truck-pricing";
 import { torontoTime } from "@/lib/utils";
 
 type Fail = { ok: false; error: string };
@@ -468,3 +469,9 @@ export const blockTruckTime = createServerFn({ method: "POST" })
 export const unblockTruckTime = createServerFn({ method: "POST" })
   .validator((v: unknown) => z.object({ id: z.string().uuid() }).parse(v))
   .handler(({ data }) => staffOnly((db) => unblockTime(db, data.id).then(() => null)));
+
+export const saveLeadStage = createServerFn({ method: "POST" })
+  .validator((v: unknown) =>
+    z.object({ id: z.string().uuid(), stage: z.enum(LEAD_STAGES) }).parse(v),
+  )
+  .handler(({ data }) => staffOnly((db) => setLeadStage(db, data.id, data.stage).then(() => null)));

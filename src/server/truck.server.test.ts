@@ -32,6 +32,8 @@ import {
   saveCheckout,
   saveGroupLead,
   saveLead,
+  setLeadStage,
+  updateLead,
   saveTruckDetails,
   saveTruckSettings,
   setBuffer,
@@ -524,6 +526,16 @@ describe("staff blocks and leads", () => {
     await saveLead(db, lead);
     await saveLead(db, { ...lead, hp: "bot" });
     expect(await db.select().from(s.leads)).toHaveLength(1);
+  });
+
+  it("staff stage survives the visitor's next step", async () => {
+    const lead = { name: "Ann", phone: "4375551234", email: "ann@example.com", city: "Toronto" };
+    const { id } = await saveLead(db, lead);
+    await setLeadStage(db, id!, "contacted");
+    await updateLead(db, { id: id!, step: "date", data: { guests: 10 } });
+    const [row] = await db.select().from(s.leads).where(eq(s.leads.id, id!));
+    expect(row!.stage).toBe("contacted");
+    await expect(setLeadStage(db, crypto.randomUUID(), "won")).rejects.toThrow();
   });
 
   it("group quote requests are saved as leads with their details", async () => {

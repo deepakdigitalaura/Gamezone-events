@@ -19,11 +19,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { money } from "@/lib/pricing";
+import { LEAD_STAGES } from "@/lib/truck-pricing";
 import { gridTimes, slotLabel } from "@/lib/truck-slots";
 import {
   blockTruckTime,
   getTruckAdmin,
   saveTruckAddonRules,
+  saveLeadStage,
   saveTruckBuffer,
   saveTruckCheckout,
   saveTruckCoupon,
@@ -79,7 +81,7 @@ export function TruckPanels({ section }: { section: TruckSection }) {
             opens the customer checkout in staff mode: the 4-hour package, any start time and no
             minimum notice. Availability is still checked.
           </p>
-          <LeadsPanel leads={data.leads} />
+          <LeadsPanel leads={data.leads} onDone={load} />
         </>
       )}
       {section === "coupons" && <CouponsPanel coupons={data.coupons} onDone={load} />}
@@ -208,7 +210,8 @@ function useSave(onDone: () => void) {
 
 type Lead = Data["leads"][number];
 
-function LeadsPanel({ leads }: { leads: Lead[] }) {
+function LeadsPanel({ leads, onDone }: { leads: Lead[]; onDone: () => void }) {
+  const { busy, run } = useSave(onDone);
   const [open, setOpen] = useState<Lead | null>(null);
   return (
     <Panel
@@ -230,6 +233,7 @@ function LeadsPanel({ leads }: { leads: Lead[] }) {
                 <th className="p-3">First seen</th>
                 <th className="p-3">Updated</th>
                 <th className="p-3">Status</th>
+                <th className="p-3">Stage</th>
                 <th className="p-3" />
               </tr>
             </thead>
@@ -264,6 +268,32 @@ function LeadsPanel({ leads }: { leads: Lead[] }) {
                           ? "Group quote"
                           : "Abandoned"}
                     </span>
+                  </td>
+                  <td className="p-3">
+                    <select
+                      aria-label={`Stage for ${l.name}`}
+                      value={l.stage}
+                      disabled={busy}
+                      onChange={(e) =>
+                        void run(
+                          () =>
+                            saveLeadStage({
+                              data: {
+                                id: l.id,
+                                stage: e.target.value as (typeof LEAD_STAGES)[number],
+                              },
+                            }),
+                          "Stage saved",
+                        )
+                      }
+                      className="rounded-lg border border-border bg-background px-2 py-1 text-xs font-semibold capitalize"
+                    >
+                      {LEAD_STAGES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
                   </td>
                   <td className="p-3 text-right">
                     <Button variant="outline" size="sm" onClick={() => setOpen(l)}>
