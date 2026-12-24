@@ -2,9 +2,8 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { createAuthClient } from "better-auth/react";
 import { emailOTPClient } from "better-auth/client/plugins";
 import { useState, type FormEvent } from "react";
-import { PageHero, meta } from "@/components/site/PageHero";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { meta } from "@/components/site/PageHero";
+import { Crumbs } from "@/components/site/iz";
 import { getMyAccount } from "@/lib/account.functions";
 import { money } from "@/lib/pricing";
 
@@ -47,34 +46,49 @@ function Account() {
   const router = useRouter();
   return (
     <>
-      <PageHero eyebrow="Your account" title="My bookings" />
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        {res.state === "offline" && (
-          <p className="text-muted-foreground">Accounts aren't available right now.</p>
-        )}
-        {res.state === "signed-out" &&
-          (res.signInOpen ? (
-            <SignIn done={() => router.invalidate()} />
-          ) : (
-            <section className="panel p-6">
-              <h2 className="text-xl font-bold">Customer sign-in is coming soon</h2>
-              <p className="mt-2 text-muted-foreground">
-                Soon you'll be able to see your bookings and payments here. Until then, call or
-                email us and we'll look up your booking.
-              </p>
-            </section>
-          ))}
-        {res.state === "ok" && (
-          <Bookings
-            email={res.email}
-            bookings={res.bookings}
-            signOut={async () => {
-              await authClient.signOut();
-              await router.invalidate();
-            }}
+      <section className="page-hero">
+        <div className="wrap">
+          <Crumbs
+            list={[
+              ["/", "Home"],
+              ["", "My bookings"],
+            ]}
           />
-        )}
-      </div>
+          <h1>My bookings</h1>
+          <p className="lead">See your Game Zone Events bookings and payments.</p>
+        </div>
+      </section>
+      <section className="sec">
+        <div className="wrap" style={{ maxWidth: 760 }}>
+          {res.state === "offline" && (
+            <div className="err-summary" role="alert">
+              Accounts aren't available right now.
+            </div>
+          )}
+          {res.state === "signed-out" &&
+            (res.signInOpen ? (
+              <SignIn done={() => router.invalidate()} />
+            ) : (
+              <section className="enq panel">
+                <h3>Customer sign-in is coming soon</h3>
+                <p>
+                  Soon you'll be able to see your bookings and payments here. Until then, call (437)
+                  775-6910 or email us and we'll look up your booking.
+                </p>
+              </section>
+            ))}
+          {res.state === "ok" && (
+            <Bookings
+              email={res.email}
+              bookings={res.bookings}
+              signOut={async () => {
+                await authClient.signOut();
+                await router.invalidate();
+              }}
+            />
+          )}
+        </div>
+      </section>
     </>
   );
 }
@@ -100,16 +114,16 @@ function SignIn({ done }: { done: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="panel max-w-md space-y-4 p-6">
+    <form onSubmit={submit} className="enq panel" style={{ maxWidth: 460 }}>
       <div>
-        <h2 className="text-xl font-bold">Sign in</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <h3>Sign in</h3>
+        <p className="muted">
           Use the email you booked with. We'll send you a 6-digit code — no password needed.
         </p>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="acct-email">Email</Label>
-        <Input
+      <div className="field">
+        <label htmlFor="acct-email">Email</label>
+        <input
           id="acct-email"
           type="email"
           autoComplete="email"
@@ -120,9 +134,9 @@ function SignIn({ done }: { done: () => void }) {
         />
       </div>
       {sent && (
-        <div className="space-y-1.5">
-          <Label htmlFor="acct-code">Code from your email</Label>
-          <Input
+        <div className="field">
+          <label htmlFor="acct-code">Code from your email</label>
+          <input
             id="acct-code"
             inputMode="numeric"
             autoComplete="one-time-code"
@@ -136,9 +150,9 @@ function SignIn({ done }: { done: () => void }) {
         </div>
       )}
       {error && (
-        <p role="alert" className="text-sm text-destructive">
+        <div className="err-summary" role="alert">
           {error}
-        </p>
+        </div>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="btn btn-primary" disabled={busy}>
@@ -177,15 +191,15 @@ function Bookings({
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          Signed in as <strong className="text-foreground">{email}</strong>
+        <p className="text-sm muted">
+          Signed in as <strong>{email}</strong>
         </p>
         <button type="button" className="text-sm underline" onClick={signOut}>
           Sign out
         </button>
       </div>
       {!bookings.length && (
-        <p className="text-muted-foreground">
+        <p className="muted">
           No bookings under this email yet. Booked with a different email? Sign in with that one.
         </p>
       )}
@@ -201,13 +215,13 @@ function List({ title, bookings }: { title: string; bookings: Booking[] }) {
       <h2 className="text-lg font-bold">{title}</h2>
       <ul className="mt-3 space-y-4">
         {bookings.map((b) => (
-          <li key={b.id} className="panel p-5">
+          <li key={b.id} className="enq panel">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="font-semibold">{day(b.eventStart)}</p>
-                <p className="text-sm text-muted-foreground">{b.address}</p>
+                <p className="text-sm muted">{b.address}</p>
               </div>
-              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold">
+              <span className="rounded-full border px-3 py-1 text-xs font-semibold">
                 {STATUS[b.status] ?? b.status}
               </span>
             </div>
@@ -217,12 +231,8 @@ function List({ title, bookings }: { title: string; bookings: Booking[] }) {
                   <span>
                     {i.qty > 1 && `${i.qty} × `}
                     {i.name}
-                    {i.approval === "pending" && (
-                      <span className="text-muted-foreground"> (pending)</span>
-                    )}
-                    {i.approval === "declined" && (
-                      <span className="text-muted-foreground"> (not available)</span>
-                    )}
+                    {i.approval === "pending" && <span className="muted"> (pending)</span>}
+                    {i.approval === "declined" && <span className="muted"> (not available)</span>}
                   </span>
                   <span>{money(i.lineTotal)}</span>
                 </li>
@@ -234,7 +244,7 @@ function List({ title, bookings }: { title: string; bookings: Booking[] }) {
                 <span>{money(b.total)}</span>
               </p>
               {b.payments.map((p) => (
-                <p key={p.id} className="flex justify-between text-muted-foreground">
+                <p key={p.id} className="flex justify-between muted">
                   <span>
                     Paid {new Date(p.at).toLocaleDateString("en-CA", { dateStyle: "medium" })}
                     {p.method === "manual" ? "" : ` (${p.method})`}
