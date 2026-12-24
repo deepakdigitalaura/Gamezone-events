@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { quotesForLeads } from "@/server/quotes.server";
 import { asStaff, NotStaff } from "@/server/auth.server";
 import {
   cancelHold,
@@ -393,6 +394,29 @@ export const cancelTruckHold = createServerFn({ method: "POST" })
 
 // ---- Staff tools (admin panels).
 
+async function leadsWithQuotes(db: Db) {
+  const ls = await listLeads(db);
+  const qs = await quotesForLeads(
+    db,
+    ls.map((l) => l.id),
+  );
+  return {
+    leads: ls.map((l) => ({
+      ...l,
+      data: JSON.stringify(l.data),
+      createdAt: l.createdAt.toISOString(),
+      updatedAt: l.updatedAt.toISOString(),
+      quotes: qs
+        .filter((q) => q.leadId === l.id)
+        .map((q) => ({
+          ...q,
+          createdAt: q.createdAt.toISOString(),
+          acceptedAt: q.acceptedAt?.toISOString() ?? null,
+        })),
+    })),
+  };
+}
+
 const staffOnly = <T>(fn: (db: Db) => Promise<T>) =>
   asStaff(headers(), (db) => fn(db)).then(
     (v) => ({ ok: true as const, data: v }),
@@ -406,12 +430,7 @@ export const getTruckAdmin = createServerFn({ method: "GET" }).handler(() =>
       settings,
       checkout: checkoutOf(settings),
       listings: await truckListingDetails(db),
-      leads: (await listLeads(db)).map((l) => ({
-        ...l,
-        data: JSON.stringify(l.data),
-        createdAt: l.createdAt.toISOString(),
-        updatedAt: l.updatedAt.toISOString(),
-      })),
+      ...(await leadsWithQuotes(db)),
       coupons: (await listCoupons(db)).map((c) => ({
         ...c,
         startsAt: c.startsAt?.toISOString() ?? null,

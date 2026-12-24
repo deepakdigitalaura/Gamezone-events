@@ -30,8 +30,15 @@ export const CREW_LINK_DAYS_AFTER = 1; // after the event
 
 const hex = (buf: ArrayBuffer) =>
   [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-const hash = async (s: string) =>
+export const hash = async (s: string) =>
   hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+
+/** 43-char url-safe random token; store only its hash. */
+export const newToken = () =>
+  btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
 
 /** Creates a link and returns the raw token (shown once, e.g. put in an email). */
 export async function issueLink(
@@ -48,10 +55,7 @@ export async function issueLink(
     from = b.eventEnd;
   } else if (audience === "crew") throw new Error("Crew links are for bookings");
   const days = audience === "crew" ? CREW_LINK_DAYS_AFTER : CUSTOMER_LINK_DAYS_AFTER;
-  const token = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+  const token = newToken();
   await db.insert(accessLinks).values({
     ...target,
     tokenHash: await hash(token),

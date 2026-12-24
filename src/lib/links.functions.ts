@@ -10,6 +10,7 @@ import {
   setCheckin,
 } from "@/server/links.server";
 import { siteOrigin } from "@/server/origin.server";
+import { acceptQuote, quoteView } from "@/server/quotes.server";
 import { startCheckout, stripeEnabled } from "@/server/stripe.server";
 
 type Looked<T> = { state: "ok"; view: T } | { state: "not_found" } | { state: "not_connected" };
@@ -111,5 +112,22 @@ export const startPayment = createServerFn({ method: "POST" })
       if (e instanceof NotConnected) return { error: "Not connected yet." };
       console.error("startPayment failed", e);
       return { error: "We couldn't start the payment. Please call or email us." };
+    }
+  });
+
+export const getQuoteView = createServerFn({ method: "GET" })
+  .validator((t: unknown) => token.parse(t))
+  .handler(({ data }) => look((db) => quoteView(db, data)));
+
+export const acceptQuoteFn = createServerFn({ method: "POST" })
+  .validator((t: unknown) => token.parse(t))
+  .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
+    try {
+      await withDb((db) => acceptQuote(db, data));
+      return { ok: true };
+    } catch (e) {
+      if (e instanceof NotConnected) return { ok: false, error: "Not connected yet." };
+      console.error("acceptQuote failed", e);
+      return { ok: false, error: e instanceof Error ? e.message : "We couldn't save that." };
     }
   });

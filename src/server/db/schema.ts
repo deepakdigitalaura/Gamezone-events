@@ -221,6 +221,36 @@ export const leads = pgTable("leads", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * A priced quote for a lead. Each version is a frozen snapshot (never edited); a new
+ * version supersedes the open one. The customer accepts only the latest, by its link.
+ */
+export const quotes = pgTable(
+  "quotes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    leadId: uuid("lead_id")
+      .notNull()
+      .references(() => leads.id),
+    version: integer("version").notNull(),
+    lines: jsonb("lines").$type<{ name: string; qty: number; price: number }[]>().notNull(),
+    subtotal: money("subtotal").notNull(),
+    tax: money("tax").notNull(),
+    total: money("total").notNull(),
+    note: text("note"),
+    /** sent → accepted, or sent → superseded by a newer version. */
+    status: text("status").notNull().default("sent"),
+    tokenHash: text("token_hash").notNull().unique(),
+    createdBy: text("created_by").references(() => users.id),
+    createdAt: created(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+  },
+  (t) => [
+    unique("quotes_lead_version").on(t.leadId, t.version),
+    check("quotes_status", sql`${t.status} in ('sent', 'accepted', 'superseded')`),
+  ],
+);
+
 export const customers = pgTable("customers", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),

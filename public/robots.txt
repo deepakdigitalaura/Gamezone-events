@@ -19,6 +19,7 @@ Disallow: /vendor
 Disallow: /account
 Disallow: /b/
 Disallow: /crew/
+Disallow: /q/
 Disallow: /cart
 Disallow: /book
 Disallow: /confirmation

@@ -44,6 +44,7 @@ import { Route as CrewTokenRouteImport } from './routes/crew.$token'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsBirthdaysRouteImport } from './routes/events.birthdays'
 import { Route as GamingTrucksSlugRouteImport } from './routes/gaming-trucks_.$slug'
+import { Route as QTokenRouteImport } from './routes/q.$token'
 import { Route as RentalsIndexRouteImport } from './routes/rentals.index'
 import { Route as RentalsSlugRouteImport } from './routes/rentals.$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -226,6 +227,11 @@ const GamingTrucksSlugRoute = GamingTrucksSlugRouteImport.update({
   path: '/gaming-trucks/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QTokenRoute = QTokenRouteImport.update({
+  id: '/q/$token',
+  path: '/q/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RentalsIndexRoute = RentalsIndexRouteImport.update({
   id: '/rentals/',
   path: '/rentals/',
@@ -286,6 +292,7 @@ export interface FileRoutesByFullPath {
   '/crew/$token': typeof CrewTokenRoute
   '/events/birthdays': typeof EventsBirthdaysRoute
   '/gaming-trucks/$slug': typeof GamingTrucksSlugRoute
+  '/q/$token': typeof QTokenRoute
   '/rentals/$slug': typeof RentalsSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/events/': typeof EventsIndexRoute
@@ -328,6 +335,7 @@ export interface FileRoutesByTo {
   '/crew/$token': typeof CrewTokenRoute
   '/events/birthdays': typeof EventsBirthdaysRoute
   '/gaming-trucks/$slug': typeof GamingTrucksSlugRoute
+  '/q/$token': typeof QTokenRoute
   '/rentals/$slug': typeof RentalsSlugRoute
   '/blog': typeof BlogIndexRoute
   '/events': typeof EventsIndexRoute
@@ -371,6 +379,7 @@ export interface FileRoutesById {
   '/crew/$token': typeof CrewTokenRoute
   '/events/birthdays': typeof EventsBirthdaysRoute
   '/gaming-trucks_/$slug': typeof GamingTrucksSlugRoute
+  '/q/$token': typeof QTokenRoute
   '/rentals/$slug': typeof RentalsSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/events/': typeof EventsIndexRoute
@@ -415,6 +424,7 @@ export interface FileRouteTypes {
     | '/crew/$token'
     | '/events/birthdays'
     | '/gaming-trucks/$slug'
+    | '/q/$token'
     | '/rentals/$slug'
     | '/blog/'
     | '/events/'
@@ -457,6 +467,7 @@ export interface FileRouteTypes {
     | '/crew/$token'
     | '/events/birthdays'
     | '/gaming-trucks/$slug'
+    | '/q/$token'
     | '/rentals/$slug'
     | '/blog'
     | '/events'
@@ -499,6 +510,7 @@ export interface FileRouteTypes {
     | '/crew/$token'
     | '/events/birthdays'
     | '/gaming-trucks_/$slug'
+    | '/q/$token'
     | '/rentals/$slug'
     | '/blog/'
     | '/events/'
@@ -542,6 +554,7 @@ export interface RootRouteChildren {
   CrewTokenRoute: typeof CrewTokenRoute
   EventsBirthdaysRoute: typeof EventsBirthdaysRoute
   GamingTrucksSlugRoute: typeof GamingTrucksSlugRoute
+  QTokenRoute: typeof QTokenRoute
   RentalsSlugRoute: typeof RentalsSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   EventsIndexRoute: typeof EventsIndexRoute
@@ -798,6 +811,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamingTrucksSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/q/$token': {
+      id: '/q/$token'
+      path: '/q/$token'
+      fullPath: '/q/$token'
+      preLoaderRoute: typeof QTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rentals/': {
       id: '/rentals/'
       path: '/rentals'
@@ -870,6 +890,7 @@ const rootRouteChildren: RootRouteChildren = {
   CrewTokenRoute: CrewTokenRoute,
   EventsBirthdaysRoute: EventsBirthdaysRoute,
   GamingTrucksSlugRoute: GamingTrucksSlugRoute,
+  QTokenRoute: QTokenRoute,
   RentalsSlugRoute: RentalsSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   EventsIndexRoute: EventsIndexRoute,

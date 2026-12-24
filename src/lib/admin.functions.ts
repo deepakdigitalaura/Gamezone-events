@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
 import { issueLink } from "@/server/links.server";
 import { siteOrigin } from "@/server/origin.server";
+import { createQuote, quoteBlocksPayment, quoteInput } from "@/server/quotes.server";
 import { z } from "zod";
 import { NotStaff, asStaff } from "@/server/auth.server";
 import {
@@ -342,14 +343,33 @@ export const paymentLinkFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => idInput.parse(raw))
   .handler(async ({ data }): Promise<Result & { url?: string }> => {
     try {
-      const token = await asStaff(headers(), (db) =>
-        issueLink(db, { bookingId: data.id }, "customer"),
-      );
-      return { ok: true, url: `${siteOrigin()}/b/${token}` };
+      const r = await asStaff(headers(), async (db) => {
+        const blocked = await quoteBlocksPayment(db, data.id);
+        if (blocked) return { blocked };
+        return { token: await issueLink(db, { bookingId: data.id }, "customer") };
+      });
+      if ("blocked" in r) return { ok: false, error: r.blocked };
+      return { ok: true, url: `${siteOrigin()}/b/${r.token}` };
     } catch (e) {
       if (e instanceof NotStaff) return { ok: false, error: "Please sign in again." };
       console.error("make payment link failed", e);
       return { ok: false, error: "Couldn't make that link." };
+    }
+  });
+
+/** Sends quote version N+1 for a lead; the link is shown once for staff to send. */
+export const createQuoteFn = createServerFn({ method: "POST" })
+  .validator((raw: unknown) => quoteInput.parse(raw))
+  .handler(async ({ data }): Promise<Result & { url?: string; version?: number }> => {
+    try {
+      const q = await asStaff(headers(), (db, staff) =>
+        createQuote(db, data, { staffId: staff.id }),
+      );
+      return { ok: true, url: `${siteOrigin()}/q/${q.token}`, version: q.version };
+    } catch (e) {
+      if (e instanceof NotStaff) return { ok: false, error: "Please sign in again." };
+      console.error("create quote failed", e);
+      return { ok: false, error: e instanceof Error ? e.message : "Couldn't save that quote." };
     }
   });
 

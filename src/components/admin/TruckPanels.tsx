@@ -33,6 +33,7 @@ import {
   saveTruckSlots,
   unblockTruckTime,
 } from "@/lib/truck.functions";
+import { createQuoteFn } from "@/lib/admin.functions";
 import { torontoParts, torontoTime } from "@/lib/utils";
 
 type Data = Extract<Awaited<ReturnType<typeof getTruckAdmin>>, { ok: true }>["data"];
@@ -212,7 +213,9 @@ type Lead = Data["leads"][number];
 
 function LeadsPanel({ leads, onDone }: { leads: Lead[]; onDone: () => void }) {
   const { busy, run } = useSave(onDone);
-  const [open, setOpen] = useState<Lead | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  // Looked up from fresh data, so a new quote version shows right after saving.
+  const open = leads.find((l) => l.id === openId) ?? null;
   return (
     <Panel
       icon={Users}
@@ -296,7 +299,7 @@ function LeadsPanel({ leads, onDone }: { leads: Lead[]; onDone: () => void }) {
                     </select>
                   </td>
                   <td className="p-3 text-right">
-                    <Button variant="outline" size="sm" onClick={() => setOpen(l)}>
+                    <Button variant="outline" size="sm" onClick={() => setOpenId(l.id)}>
                       Details
                     </Button>
                   </td>
@@ -310,7 +313,7 @@ function LeadsPanel({ leads, onDone }: { leads: Lead[]; onDone: () => void }) {
         <div className="panel space-y-2 p-5">
           <div className="flex items-center justify-between">
             <p className="font-semibold">{open.name}'s progress</p>
-            <Button variant="ghost" size="sm" onClick={() => setOpen(null)}>
+            <Button variant="ghost" size="sm" onClick={() => setOpenId(null)}>
               Close
             </Button>
           </div>
@@ -343,9 +346,119 @@ function LeadsPanel({ leads, onDone }: { leads: Lead[]; onDone: () => void }) {
             </div>
           </dl>
           <LeadProgress lead={open} />
+          <QuoteBox lead={open} onDone={onDone} />
         </div>
       )}
     </Panel>
+  );
+}
+
+/** Quote versions for one lead: history plus a form that sends the next version. */
+function QuoteBox({ lead, onDone }: { lead: Lead; onDone: () => void }) {
+  const blank = { name: "", qty: 1, price: 0 };
+  const [lines, setLines] = useState([blank]);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [link, setLink] = useState("");
+  const accepted = lead.quotes.some((q) => q.status === "accepted");
+  const set = (i: number, patch: Partial<typeof blank>) =>
+    setLines(lines.map((l, n) => (n === i ? { ...l, ...patch } : l)));
+  const send = async () => {
+    setBusy(true);
+    setError("");
+    const r = await createQuoteFn({
+      data: { leadId: lead.id, lines: lines.filter((l) => l.name.trim()), note },
+    }).catch(() => network);
+    setBusy(false);
+    if (!r.ok) return setError(r.error ?? "Couldn't save that quote.");
+    setLink(r.url ?? "");
+    setLines([blank]);
+    setNote("");
+    toast.success(`Quote v${r.version} saved`);
+    onDone();
+  };
+  return (
+    <div className="space-y-3 border-t border-border/60 pt-3">
+      <p className="font-semibold">Quotes</p>
+      {lead.quotes.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No quote sent yet.</p>
+      ) : (
+        <ul className="space-y-1 text-sm">
+          {lead.quotes.map((q) => (
+            <li key={q.id} className="flex flex-wrap justify-between gap-2">
+              <span>
+                v{q.version} · {q.lines.map((l) => `${l.qty} × ${l.name}`).join(", ")}
+              </span>
+              <span>
+                {money(q.total)} ·{" "}
+                <b className={q.status === "accepted" ? "text-success" : undefined}>
+                  {q.status === "accepted" ? `accepted ${when(q.acceptedAt!)}` : q.status}
+                </b>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {link && (
+        <p className="text-sm">
+          Send this link to the customer (shown once):{" "}
+          <Input readOnly value={link} onFocus={(e) => e.target.select()} className="mt-1" />
+        </p>
+      )}
+      {accepted ? (
+        <p className="text-sm text-muted-foreground">
+          Accepted — the payment link for this lead's booking is now allowed.
+        </p>
+      ) : (
+        <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            New version {lead.quotes.length + 1} (replaces the open one; prices before tax)
+          </p>
+          {lines.map((l, i) => (
+            <div key={i} className="flex flex-wrap gap-2">
+              <Input
+                aria-label="Item"
+                placeholder="Item"
+                value={l.name}
+                onChange={(e) => set(i, { name: e.target.value })}
+                className="min-w-0 flex-1"
+              />
+              <Input
+                aria-label="Qty"
+                type="number"
+                min={1}
+                value={l.qty}
+                onChange={(e) => set(i, { qty: Number(e.target.value) })}
+                className="w-20"
+              />
+              <Input
+                aria-label="Price each"
+                type="number"
+                min={0}
+                step="0.01"
+                value={l.price}
+                onChange={(e) => set(i, { price: Number(e.target.value) })}
+                className="w-28"
+              />
+            </div>
+          ))}
+          <Button variant="outline" size="sm" onClick={() => setLines([...lines, blank])}>
+            Add line
+          </Button>
+          <Input
+            aria-label="Note to customer"
+            placeholder="Note to customer (optional)"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+          {error && <p className="text-sm text-destructive">{error}</p>}
+          <Button size="sm" disabled={busy || !lines.some((l) => l.name.trim())} onClick={send}>
+            {busy ? "Saving…" : `Save quote v${lead.quotes.length + 1}`}
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 
