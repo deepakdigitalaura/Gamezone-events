@@ -1586,6 +1586,45 @@ export async function rescheduleBooking(
   });
 }
 
+export const extraGapInput = z.object({
+  bookingId: z.string().uuid(),
+  minutes: z.number().int().min(0).max(720),
+});
+
+/**
+ * Staff: extra gap after one booking, on top of the trailer's normal buffer (big setup, far
+ * drive). Only the calendar block grows; the customer's event time and price stay the same.
+ * Refused if the next booking on that trailer is already too close.
+ * ponytail: a later reschedule resets the gap to the normal buffer; set it again after moving.
+ */
+export async function setExtraGap(db: Db, raw: z.input<typeof extraGapInput>) {
+  const v = extraGapInput.parse(raw);
+  return db.transaction(async (tx) => {
+    const booking = await lockOpen(tx, v.bookingId);
+    const held = await tx
+      .select()
+      .from(reservations)
+      .where(
+        and(eq(reservations.bookingId, booking.id), inArray(reservations.status, [...ACTIVE])),
+      );
+    if (!held.length) throw new Error("This booking has no time on the calendar");
+    const end = new Date(booking.eventEnd.getTime() + v.minutes * MIN);
+    const { resById } = await lockAndCheck(
+      tx,
+      [...new Set(held.map((r) => r.resourceId))].sort(),
+      held.map((r) => ({ resourceId: r.resourceId, qty: r.qty, start: r.blockedFrom, end })),
+      booking.id,
+    );
+    for (const r of held)
+      await tx
+        .update(reservations)
+        .set({
+          blockedTo: new Date(end.getTime() + resById.get(r.resourceId)!.bufferMinutes * MIN),
+        })
+        .where(eq(reservations.id, r.id));
+  });
+}
+
 export const round = (n: number) => Math.round(n * 100) / 100;
 
 /**

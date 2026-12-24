@@ -18,6 +18,8 @@ import {
   decideItem,
   rescheduleBooking,
   rescheduleInput,
+  extraGapInput,
+  setExtraGap,
 } from "@/server/booking.server";
 import { ordersBySource } from "@/server/store.server";
 import {
@@ -302,6 +304,10 @@ export const rescheduleBookingFn = createServerFn({ method: "POST" })
   .handler(({ data }) =>
     staffAction("reschedule booking", (db) => rescheduleBooking(db, data, { driveMinutes })),
   );
+
+export const extraGapFn = createServerFn({ method: "POST" })
+  .validator((raw: unknown) => extraGapInput.parse(raw))
+  .handler(({ data }) => staffAction("set extra gap", (db) => setExtraGap(db, data)));
 
 export const retryMessageFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => idInput.parse(raw))

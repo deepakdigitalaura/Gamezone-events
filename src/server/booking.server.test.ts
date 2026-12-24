@@ -16,6 +16,7 @@ import {
   markBookingPaid,
   quoteDelivery,
   rescheduleBooking,
+  setExtraGap,
   suggestAlternatives,
   type HoldInput,
 } from "./booking.server";
@@ -541,6 +542,20 @@ describe("cancellation and rescheduling", () => {
     ]);
     // 154-158 (+1h buffer) would have hit the old 158 start; now it fits before 159.
     await createHold(db, order(t1, 154, 158), deps);
+  });
+
+  it("extra gap after one booking keeps the trailer free longer, refused if it hits the next", async () => {
+    const [{ booking }] = await createHold(db, order(t1, 900, 903), deps);
+    await setExtraGap(db, { bookingId: booking.id, minutes: 120 });
+    // 903 + 2h gap + 1h buffer = 906.
+    await expect(createHold(db, order(t1, 905, 907), deps)).rejects.toThrow(BookingConflict);
+    await createHold(db, order(t1, 906, 908), deps);
+    await expect(setExtraGap(db, { bookingId: booking.id, minutes: 180 })).rejects.toThrow(
+      BookingConflict,
+    );
+    expect(
+      (await db.select().from(bookings).where(eq(bookings.id, booking.id)))[0]!.eventEnd,
+    ).toEqual(at(903));
   });
 
   it("refuses partner items and short notice", async () => {

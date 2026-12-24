@@ -105,6 +105,7 @@ import {
   resolveMaintenanceFn,
   getApprovalQueue,
   rescheduleBookingFn,
+  extraGapFn,
   retryMessageFn,
   saveCategoryFn,
   savePartnerFn,
@@ -2457,7 +2458,7 @@ function PaymentLink({ bookingId }: { bookingId: string }) {
 }
 
 function BookingActions({ booking: b, onDone, payable }: CardProps) {
-  const [mode, setMode] = useState<"idle" | "cancel" | "reschedule" | "pay">("idle");
+  const [mode, setMode] = useState<"idle" | "cancel" | "reschedule" | "pay" | "gap">("idle");
   const [amount, setAmount] = useState(String(Math.round((b.total - b.amountPaid) * 100) / 100));
   const [reference, setReference] = useState("");
   const success = {
@@ -2465,7 +2466,9 @@ function BookingActions({ booking: b, onDone, payable }: CardProps) {
     cancel: "Booking cancelled",
     reschedule: "Booking moved",
     pay: "Payment saved",
+    gap: "Gap saved",
   }[mode];
+  const [gap, setGap] = useState("30");
   const { busy, error, run } = useAction(() => {
     setMode("idle");
     onDone();
@@ -2498,6 +2501,9 @@ function BookingActions({ booking: b, onDone, payable }: CardProps) {
           {payable && <PaymentLink bookingId={b.id} />}
           <Button variant="outline" className="gap-2" onClick={() => setMode("reschedule")}>
             <CalendarClock className="h-4 w-4" /> Reschedule
+          </Button>
+          <Button variant="outline" className="gap-2" onClick={() => setMode("gap")}>
+            <Clock className="h-4 w-4" /> Extra gap after
           </Button>
           <Button
             variant="outline"
@@ -2570,6 +2576,39 @@ function BookingActions({ booking: b, onDone, payable }: CardProps) {
             No, keep it
           </Button>
         </div>
+      )}
+      {mode === "gap" && (
+        <form
+          className="grid gap-3 rounded-xl bg-amber-50 p-4 sm:grid-cols-[1fr_auto]"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run(() => extraGapFn({ data: { bookingId: b.id, minutes: Number(gap) } }));
+          }}
+        >
+          <p className="text-amber-900 sm:col-span-2">
+            Keeps the trailer free for longer after this event, on top of the normal buffer (big
+            setup, long drive). The customer&apos;s time and price don&apos;t change. 0 removes it.
+          </p>
+          <Field label="Extra minutes" htmlFor={`gap-${b.id}`}>
+            <Input
+              id={`gap-${b.id}`}
+              type="number"
+              min={0}
+              max={720}
+              step={15}
+              required
+              value={gap}
+              onChange={(e) => setGap(e.target.value)}
+              className="w-36 bg-white"
+            />
+          </Field>
+          <div className="flex items-end gap-2">
+            <SaveButton busy={busy}>Save gap</SaveButton>
+            <Button type="button" variant="ghost" disabled={busy} onClick={() => setMode("idle")}>
+              Back
+            </Button>
+          </div>
+        </form>
       )}
       {mode === "reschedule" && (
         <form
