@@ -791,6 +791,23 @@ function Admin() {
                   ))}
                 </div>
               )}
+              {res.releases.length > 0 && (
+                <div className="panel space-y-2 p-5">
+                  <p className="font-semibold">Recently released to service</p>
+                  <ul className="space-y-2 text-sm">
+                    {res.releases.map((r) => (
+                      <li key={r.id}>
+                        <span className="font-medium">{r.resourceName}</span> · {r.description}
+                        <br />
+                        <span className="text-muted-foreground">
+                          Inspected by {r.by ?? "staff"} · {when(r.resolvedAt)} ·{" "}
+                          {r.releaseNote ?? "no note"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </Section>
           )}
 
@@ -3141,7 +3158,9 @@ function MaintenanceCard({
   onDone: () => void;
 }) {
   const { busy, error, run } = useAction(onDone);
+  const [note, setNote] = useState("");
   const s = SEVERITY[m.severity];
+  const blocking = m.severity !== "note";
   return (
     <article className={`panel space-y-3 border-l-4 p-5 shadow-card ${s.edge}`}>
       <header className="flex flex-wrap items-center justify-between gap-2">
@@ -3155,14 +3174,31 @@ function MaintenanceCard({
         From {m.reportedVia === "crew" ? "crew" : "staff"} · {when(m.reportedAt)}
         {m.severity !== "note" && " · not bookable until resolved"}
       </p>
+      {blocking && (
+        <div className="space-y-1">
+          <Label htmlFor={`release-${m.id}`}>Inspected — what did you check?</Label>
+          <Textarea
+            id={`release-${m.id}`}
+            rows={2}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="New TV fitted, all consoles tested 30 min"
+          />
+        </div>
+      )}
       <Button
         variant="outline"
         className="gap-2"
-        disabled={busy}
-        onClick={() => run(() => resolveMaintenanceFn({ data: { id: m.id } }), "Marked resolved")}
+        disabled={busy || (blocking && !note.trim())}
+        onClick={() =>
+          run(
+            () => resolveMaintenanceFn({ data: { id: m.id, note: note.trim() || undefined } }),
+            blocking ? "Inspected and released" : "Marked resolved",
+          )
+        }
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-        Resolved
+        {blocking ? "Inspected — release to service" : "Resolved"}
       </Button>
       <ErrorText error={error} />
     </article>

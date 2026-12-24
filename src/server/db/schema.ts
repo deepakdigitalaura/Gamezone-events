@@ -447,6 +447,8 @@ export const maintenanceLogs = pgTable("maintenance_logs", {
   reportedAt: created(),
   resolvedAt: timestamp("resolved_at", { withTimezone: true }),
   resolvedBy: text("resolved_by").references(() => users.id),
+  /** Inspection note written when a blocking flag is released back into service. */
+  releaseNote: text("release_note"),
 });
 
 // ---- Holiday store (Track B). Separate from bookings: stock and deadlines, not calendars.

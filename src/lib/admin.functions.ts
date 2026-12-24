@@ -66,6 +66,7 @@ import {
   flagMaintenance,
   maintenanceItems,
   openMaintenanceLogs,
+  recentReleases,
   resolveMaintenance,
 } from "@/server/maintenance.server";
 
@@ -225,6 +226,10 @@ export const getApprovalQueue = createServerFn({ method: "GET" }).handler(async 
         ...m,
         reportedAt: m.reportedAt.toISOString(),
       })),
+      releases: (await recentReleases(db)).map((r) => ({
+        ...r,
+        resolvedAt: r.resolvedAt!.toISOString(),
+      })),
       failed: (await failedMessages(db)).map((m) => ({
         id: m.id,
         kind: m.kind,
@@ -305,9 +310,11 @@ export const reportMaintenanceFn = createServerFn({ method: "POST" })
   );
 
 export const resolveMaintenanceFn = createServerFn({ method: "POST" })
-  .validator((raw: unknown) => idInput.parse(raw))
+  .validator((raw: unknown) => idInput.extend({ note: z.string().max(2000).optional() }).parse(raw))
   .handler(({ data }) =>
-    staffAction("resolve that", (db, staff) => resolveMaintenance(db, data.id, staff.id)),
+    staffAction("resolve that", (db, staff) =>
+      resolveMaintenance(db, data.id, staff.id, data.note),
+    ),
   );
 
 export const cancelBookingFn = createServerFn({ method: "POST" })

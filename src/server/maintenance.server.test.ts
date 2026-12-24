@@ -11,6 +11,7 @@ import {
   flagMaintenance,
   maintenanceItems,
   openMaintenanceLogs,
+  recentReleases,
   resolveMaintenance,
 } from "./maintenance.server";
 import { categories, listings, resources, users, vendors } from "./db/schema";
@@ -31,7 +32,7 @@ it("a damaged flag takes the calendar out of service; resolving puts it back", a
   expect(await active()).toBe(false);
   const [log] = await openMaintenanceLogs(db);
   expect(log).toMatchObject({ resourceId: "trailer-1", resourceName: "Trailer 1" });
-  await resolveMaintenance(db, log!.id, "u-admin");
+  await resolveMaintenance(db, log!.id, "u-admin", "Checked");
   expect(await active()).toBe(true);
   expect(await openMaintenanceLogs(db)).toEqual([]);
   await expect(resolveMaintenance(db, log!.id, "u-admin")).rejects.toThrow();
@@ -42,17 +43,30 @@ it("a note never takes it out of service, and an open note doesn't keep it out",
   expect(await active()).toBe(true);
   const service = await flagMaintenance(db, "trailer-1", "needs_service", "Brakes", "admin");
   expect(await active()).toBe(false);
-  await resolveMaintenance(db, service.id, "u-admin");
+  await resolveMaintenance(db, service.id, "u-admin", "Checked");
   expect(await active()).toBe(true);
 });
 
 it("stays out of service until the last blocking flag is resolved", async () => {
   const a = await flagMaintenance(db, "trailer-1", "needs_service", "Brake check", "admin");
   const b = await flagMaintenance(db, "trailer-1", "damaged", "Dent", "crew");
-  await resolveMaintenance(db, a.id, "u-admin");
+  await resolveMaintenance(db, a.id, "u-admin", "Checked");
   expect(await active()).toBe(false);
-  await resolveMaintenance(db, b.id, "u-admin");
+  await resolveMaintenance(db, b.id, "u-admin", "Checked");
   expect(await active()).toBe(true);
+});
+
+it("won't release a blocking flag without an inspection note, and records who released it", async () => {
+  const log = await flagMaintenance(db, "trailer-1", "damaged", "Cracked TV", "crew");
+  await expect(resolveMaintenance(db, log.id, "u-admin", "  ")).rejects.toThrow(/inspected/);
+  expect(await active()).toBe(false);
+  await resolveMaintenance(db, log.id, "u-admin", "New TV fitted, tested 30 min");
+  expect(await active()).toBe(true);
+  expect((await recentReleases(db))[0]).toMatchObject({
+    resourceName: "Trailer 1",
+    releaseNote: "New TV fitted, tested 30 min",
+    by: "a@example.com",
+  });
 });
 
 it("refuses an empty description or an unknown calendar", async () => {
@@ -67,7 +81,7 @@ it("lists every item with whether it can be booked, for staff to report on", asy
     { id: "jenga", name: "Big Jenga", active: false },
     { id: "trailer-1", name: "Trailer 1", active: true },
   ]);
-  await resolveMaintenance(db, log.id, "u-admin");
+  await resolveMaintenance(db, log.id, "u-admin", "Checked");
 });
 
 it("never lists or flags the shared trailer/crew pools (that would block every trailer)", async () => {
@@ -97,11 +111,11 @@ it("a truck out of service takes one slot off the trailers pool packages reserve
   const a = await flagMaintenance(db, "neon", "damaged", "Screen", "crew");
   const b = await flagMaintenance(db, "neon", "needs_service", "Generator", "admin");
   expect(await pool()).toBe(1);
-  await resolveMaintenance(db, a.id, "u-admin");
+  await resolveMaintenance(db, a.id, "u-admin", "Checked");
   expect(await pool()).toBe(1);
-  await resolveMaintenance(db, b.id, "u-admin");
+  await resolveMaintenance(db, b.id, "u-admin", "Checked");
   expect(await pool()).toBe(2);
   const jenga = await flagMaintenance(db, "jenga", "damaged", "Not a truck", "admin");
   expect(await pool()).toBe(2);
-  await resolveMaintenance(db, jenga.id, "u-admin");
+  await resolveMaintenance(db, jenga.id, "u-admin", "Checked");
 });

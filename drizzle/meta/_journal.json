@@ -197,6 +197,13 @@
       "when": 1798105483963,
       "tag": "0027_event_tasks",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798106116747,
+      "tag": "0028_release_note",
+      "breakpoints": true
     }
   ]
 }

@@ -2,9 +2,9 @@
 // resources.active off, which lockAndCheck already refuses, so no new booking can take it
 // until staff resolve every blocking flag on it. Notes are just notes. A truck out of service
 // also takes one slot off the shared "trailers" pool, so packages can't overbook the others.
-import { and, asc, eq, isNull, ne, notInArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, isNull, ne, notInArray, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
-import { listings, maintenanceLogs, resources } from "./db/schema";
+import { listings, maintenanceLogs, resources, users } from "./db/schema";
 import { BookingRefused } from "./booking.server";
 import { FLEET_POOLS } from "./db/seed";
 
@@ -38,11 +38,25 @@ export async function flagMaintenance(
   });
 }
 
-export async function resolveMaintenance(db: Db, logId: string, resolvedBy: string) {
+/** A blocking flag needs an inspection note (what was checked) before the unit goes back in service. */
+export async function resolveMaintenance(
+  db: Db,
+  logId: string,
+  resolvedBy: string,
+  releaseNote?: string,
+) {
+  const note = releaseNote?.trim() || null;
   await db.transaction(async (tx) => {
+    const [open] = await tx
+      .select({ severity: maintenanceLogs.severity })
+      .from(maintenanceLogs)
+      .where(and(eq(maintenanceLogs.id, logId), isNull(maintenanceLogs.resolvedAt)));
+    if (!open) throw new BookingRefused("Already resolved");
+    if (open.severity !== "note" && !note)
+      throw new BookingRefused("Say what you inspected before releasing it");
     const [log] = await tx
       .update(maintenanceLogs)
-      .set({ resolvedAt: new Date(), resolvedBy })
+      .set({ resolvedAt: new Date(), resolvedBy, releaseNote: note })
       .where(and(eq(maintenanceLogs.id, logId), isNull(maintenanceLogs.resolvedAt)))
       .returning();
     if (!log) throw new BookingRefused("Already resolved");
@@ -102,3 +116,21 @@ export const maintenanceItems = (db: Db) =>
     .from(resources)
     .where(notInArray(resources.id, FLEET_POOLS))
     .orderBy(asc(resources.name));
+
+/** Last few releases back into service: who inspected, when, and what they checked. */
+export const recentReleases = (db: Db) =>
+  db
+    .select({
+      id: maintenanceLogs.id,
+      resourceName: resources.name,
+      description: maintenanceLogs.description,
+      releaseNote: maintenanceLogs.releaseNote,
+      resolvedAt: maintenanceLogs.resolvedAt,
+      by: users.email,
+    })
+    .from(maintenanceLogs)
+    .innerJoin(resources, eq(resources.id, maintenanceLogs.resourceId))
+    .leftJoin(users, eq(users.id, maintenanceLogs.resolvedBy))
+    .where(and(isNotNull(maintenanceLogs.resolvedAt), ne(maintenanceLogs.severity, "note")))
+    .orderBy(desc(maintenanceLogs.resolvedAt))
+    .limit(5);
