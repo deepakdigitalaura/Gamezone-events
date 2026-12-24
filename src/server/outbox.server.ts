@@ -4,6 +4,7 @@
 import { and, desc, eq, inArray, isNotNull, lte } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { customers, messages } from "./db/schema";
+import { MARKETING_KINDS, isUnsubscribed } from "./unsubscribe.server";
 
 // Placeholders until the client confirms timings (docs/client-checklist.html).
 export const APPROVAL_REMINDER_HOURS = 4;
@@ -131,6 +132,10 @@ export async function dispatchDue(
         .limit(1)
         .for("update", { skipLocked: true });
       if (!m) return true;
+      if (MARKETING_KINDS.includes(m.kind) && (await isUnsubscribed(tx, m.to))) {
+        await tx.update(messages).set({ status: "cancelled" }).where(eq(messages.id, m.id));
+        return false;
+      }
       try {
         await send(m);
         await tx

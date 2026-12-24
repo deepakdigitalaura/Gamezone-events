@@ -580,3 +580,10 @@ export const staffEdits = pgTable(
   },
   (t) => [index("staff_edits_entity").on(t.entity, t.entityId)],
 );
+
+// People who clicked the unsubscribe link in a follow-up email (Ismail v2.8.1 parity).
+// Only marketing-type messages are suppressed; booking/service messages still go out.
+export const unsubscribes = pgTable("unsubscribes", {
+  email: text("email").primaryKey(), // stored lower-case
+  createdAt: created(),
+});

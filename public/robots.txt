@@ -22,4 +22,5 @@ Disallow: /crew/
 Disallow: /cart
 Disallow: /book
 Disallow: /confirmation
+Disallow: /unsubscribe
 Sitemap: https://gamezoneevents.ca/sitemap.xml
