@@ -29,7 +29,11 @@ function Contact() {
     if (!checkForm(e.currentTarget)) return;
     const f = new FormData(e.currentTarget);
     const s = (k: string) => String(f.get(k) ?? "").trim();
-    const head = [`Enquiry type: ${s("topic")}`, s("city") && `City: ${s("city")}`]
+    const head = [
+      `Enquiry type: ${s("topic")}`,
+      s("city") && `City: ${s("city")}`,
+      f.get("marketing") === "1" && "Marketing: yes, send offers and event ideas",
+    ]
       .filter(Boolean)
       .join("\n");
     setStatus("sending");
@@ -39,7 +43,7 @@ function Contact() {
         name: s("name"),
         email: s("email"),
         phone: s("phone"),
-        date: s("event_date"),
+        date: f.get("date_flexible") ? "Not sure yet" : s("event_date"),
         message: `${head}\n\n${s("message")}`,
         hp: s("website"),
       },
@@ -106,7 +110,13 @@ function Contact() {
                   <label htmlFor="c-date">
                     Event date <span className="opt">(optional)</span>
                   </label>
-                  <input id="c-date" name="event_date" type="date" />
+                  <span className="date-row">
+                    <input id="c-date" name="event_date" type="date" />
+                    <label className="check small">
+                      <input type="checkbox" name="date_flexible" value="Not sure yet" /> Not sure
+                      yet
+                    </label>
+                  </span>
                 </div>
                 <div className="field">
                   <label htmlFor="c-city">
@@ -117,6 +127,12 @@ function Contact() {
                 <div className="field full">
                   <label htmlFor="c-msg">How can we help?</label>
                   <textarea id="c-msg" name="message" rows={5} required minLength={10} />
+                </div>
+                <div className="field full">
+                  <label className="check">
+                    <input type="checkbox" name="marketing" value="1" /> Send me occasional offers
+                    and event ideas. <span className="opt">(optional)</span>
+                  </label>
                 </div>
               </div>
               <div className="hp" aria-hidden="true">
@@ -129,6 +145,9 @@ function Contact() {
                 <button className="btn btn-lime" type="submit" disabled={status === "sending"}>
                   {status === "sending" ? "Sending…" : "Send Enquiry"}
                 </button>
+              </p>
+              <p className="fine">
+                This sends an enquiry; it does not reserve equipment or take payment.
               </p>
             </form>
           )}
