@@ -8,6 +8,7 @@ import {
   reportProblem,
   requestChange,
   setCheckin,
+  crewTickTask,
 } from "@/server/links.server";
 import { siteOrigin } from "@/server/origin.server";
 import { acceptQuote, quoteView } from "@/server/quotes.server";
@@ -68,6 +69,23 @@ export const saveCheckin = createServerFn({ method: "POST" })
     } catch (e) {
       if (e instanceof NotConnected) return { ok: false, error: "Not connected yet." };
       console.error("saveCheckin failed", e);
+      return { ok: false, error: "Couldn't save. Check your signal and try again." };
+    }
+  });
+
+export const saveCrewTask = createServerFn({ method: "POST" })
+  .validator((v: unknown) =>
+    z.object({ token, task: z.string().max(200), by: z.string().max(80).nullable() }).parse(v),
+  )
+  .handler(async ({ data }): Promise<{ ok: boolean; error?: string }> => {
+    try {
+      const ok = await withDb((db) => crewTickTask(db, data.token, data.task, data.by));
+      return ok ? { ok } : { ok, error: "This link has expired." };
+    } catch (e) {
+      if (e instanceof NotConnected) return { ok: false, error: "Not connected yet." };
+      if (e instanceof Error && e.message === "Add your name first")
+        return { ok: false, error: e.message };
+      console.error("saveCrewTask failed", e);
       return { ok: false, error: "Couldn't save. Check your signal and try again." };
     }
   });

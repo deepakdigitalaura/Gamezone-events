@@ -190,6 +190,13 @@
       "when": 1798103740278,
       "tag": "0026_quotes",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798105483963,
+      "tag": "0027_event_tasks",
+      "breakpoints": true
     }
   ]
 }

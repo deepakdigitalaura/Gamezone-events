@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { CheckCircle2, LogIn, LogOut, Wrench } from "lucide-react";
-import { getCrewBrief, saveCheckin, sendProblemReport } from "@/lib/links.functions";
+import { getCrewBrief, saveCheckin, saveCrewTask, sendProblemReport } from "@/lib/links.functions";
+import { EVENT_TASKS, TASK_NAMES, type TaskTicks } from "@/lib/event-tasks";
 import { LinkProblem } from "@/components/site/LinkProblem";
 
 export const Route = createFileRoute("/crew/$token")({
@@ -159,8 +160,104 @@ function CrewBrief() {
           </p>
         )}
       </section>
+      <EventTasks token={token} initial={b.checkin.tasks} />
       {b.units.length > 0 && <ProblemReport token={token} units={b.units} />}
     </div>
+  );
+}
+
+const NAME_KEY = "gz-crew-name";
+const savedName = () => {
+  try {
+    return localStorage.getItem(NAME_KEY) ?? "";
+  } catch {
+    return "";
+  }
+};
+
+/** Event-day checklist: each tick records who and when. */
+function EventTasks({ token, initial }: { token: string; initial: TaskTicks }) {
+  const [tasks, setTasks] = useState(initial);
+  const [name, setName] = useState(savedName);
+  const [error, setError] = useState("");
+  const done = TASK_NAMES.filter((t) => tasks[t]).length;
+
+  const tick = async (task: string, on: boolean) => {
+    const by = name.trim();
+    if (on && !by) return setError("Add your name first");
+    try {
+      localStorage.setItem(NAME_KEY, by);
+    } catch {
+      /* private window: just ask again next time */
+    }
+    const before = tasks;
+    const next = { ...tasks };
+    if (on) next[task] = { by, at: new Date().toISOString() };
+    else delete next[task];
+    setTasks(next);
+    setError("");
+    const r = await saveCrewTask({ data: { token, task, by: on ? by : null } });
+    if (!r.ok) {
+      setTasks(before);
+      setError(r.error ?? "Couldn't save.");
+    }
+  };
+
+  return (
+    <section className="panel p-5">
+      <div className="flex items-baseline justify-between">
+        <h2 className="font-semibold">Event checklist</h2>
+        <span className="text-sm text-muted-foreground" aria-live="polite">
+          {done} of {TASK_NAMES.length} done
+        </span>
+      </div>
+      <label className="mt-3 block text-sm font-medium">
+        Your name
+        <input
+          className="mt-1 block min-h-11 w-full rounded-lg border px-3"
+          value={name}
+          maxLength={80}
+          autoComplete="name"
+          onChange={(e) => setName(e.target.value)}
+        />
+      </label>
+      {error && (
+        <p role="alert" className="mt-2 text-sm font-medium text-destructive">
+          {error}
+        </p>
+      )}
+      {EVENT_TASKS.map(([group, list]) => (
+        <div key={group} className="mt-4">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            {group}
+          </h3>
+          <ul className="mt-2 grid gap-2">
+            {list.map((t) => (
+              <li key={t}>
+                <label
+                  className={`flex min-h-12 items-center gap-3 rounded-lg border px-3 py-2 ${tasks[t] ? "border-primary bg-primary/5" : ""}`}
+                >
+                  <input
+                    type="checkbox"
+                    className="h-5 w-5 shrink-0"
+                    checked={!!tasks[t]}
+                    onChange={(ev) => tick(t, ev.target.checked)}
+                  />
+                  <span>
+                    {t}
+                    {tasks[t] && (
+                      <span className="block text-xs text-muted-foreground">
+                        {tasks[t].by} · {clock(tasks[t].at)}
+                      </span>
+                    )}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
   );
 }
 

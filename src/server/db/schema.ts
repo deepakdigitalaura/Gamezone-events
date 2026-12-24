@@ -1,6 +1,7 @@
 // Drizzle schema for Neon Postgres. Server-only: never import from a client component.
 // Vendors, categories, regions and rules are rows, not code, so admins can change them.
 import { sql } from "drizzle-orm";
+import type { TaskTicks } from "../../lib/event-tasks";
 import {
   boolean,
   check,
@@ -423,6 +424,8 @@ export const crewCheckins = pgTable("crew_checkins", {
   arrivedAt: timestamp("arrived_at", { withTimezone: true }),
   departedAt: timestamp("departed_at", { withTimezone: true }),
   checklist: jsonb("checklist").$type<Record<string, boolean>>().notNull().default({}),
+  /** Event-day tasks (src/lib/event-tasks.ts): task -> who ticked it and when. */
+  tasks: jsonb("tasks").$type<TaskTicks>().notNull().default({}),
 });
 
 export const maintenanceSeverity = pgEnum("maintenance_severity", [

@@ -1,7 +1,8 @@
 // Server-only: secure customer and crew links (§15). A link is a random token; only its
 // SHA-256 is stored. Views are explicit projections, so commission, supplier costs,
 // reservations and internal notes can't leak by adding a column.
-import { and, eq, gt, inArray, isNull, ne, notInArray } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, ne, notInArray, sql } from "drizzle-orm";
+import { TASK_NAMES, type TaskTicks } from "../lib/event-tasks";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
   accessLinks,
@@ -196,6 +197,7 @@ export async function crewBrief(db: Db, token: string, opts: { now?: Date } = {}
       arrivedAt: ci?.arrivedAt?.toISOString() ?? null,
       departedAt: ci?.departedAt?.toISOString() ?? null,
       checklist: ci?.checklist ?? {},
+      tasks: ci?.tasks ?? {},
     },
   };
 }
@@ -256,6 +258,56 @@ export async function setCheckin(
     .insert(crewCheckins)
     .values(next)
     .onConflictDoUpdate({ target: crewCheckins.bookingId, set: next });
+  return true;
+}
+
+/** Event-day task ticks for a booking (staff view). */
+export async function eventTasks(db: Db, bookingId: string): Promise<TaskTicks> {
+  const [ci] = await db
+    .select({ tasks: crewCheckins.tasks })
+    .from(crewCheckins)
+    .where(eq(crewCheckins.bookingId, bookingId));
+  return ci?.tasks ?? {};
+}
+
+/** Ticks (by = who) or unticks (by = null) one event task; a jsonb merge, so two phones can't clobber each other. */
+export async function tickTask(
+  db: Db,
+  bookingId: string,
+  task: string,
+  by: string | null,
+  now = new Date(),
+) {
+  if (!TASK_NAMES.includes(task)) throw new Error("Unknown task");
+  const who = by?.trim().slice(0, 80);
+  if (by !== null && !who) throw new Error("Add your name first");
+  const tick = who ? { [task]: { by: who, at: now.toISOString() } } : {};
+  const json = JSON.stringify(tick);
+  await db
+    .insert(crewCheckins)
+    .values({ bookingId, tasks: tick })
+    .onConflictDoUpdate({
+      target: crewCheckins.bookingId,
+      set: {
+        tasks: who
+          ? sql`${crewCheckins.tasks} || ${json}::jsonb`
+          : sql`${crewCheckins.tasks} - ${task}::text`,
+      },
+    });
+}
+
+/** Crew ticks an event task from their link. */
+export async function crewTickTask(
+  db: Db,
+  token: string,
+  task: string,
+  by: string | null,
+  opts: { now?: Date } = {},
+) {
+  const now = opts.now ?? new Date();
+  if (!(await crewBrief(db, token, { now }))) return false;
+  const link = (await resolve(db, token, "crew", now))!;
+  await tickTask(db, link.bookingId!, task, by, now);
   return true;
 }
 

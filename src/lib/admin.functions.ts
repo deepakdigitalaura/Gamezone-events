@@ -2,7 +2,8 @@
 // Better Auth session and role on the server; the client is never trusted for this.
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeaders } from "@tanstack/react-start/server";
-import { issueLink } from "@/server/links.server";
+import { eventTasks, issueLink, tickTask } from "@/server/links.server";
+import type { TaskTicks } from "@/lib/event-tasks";
 import { siteOrigin } from "@/server/origin.server";
 import { createQuote, quoteBlocksPayment, quoteInput } from "@/server/quotes.server";
 import { z } from "zod";
@@ -330,6 +331,28 @@ export const rescheduleBookingFn = createServerFn({ method: "POST" })
 export const extraGapFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => extraGapInput.parse(raw))
   .handler(({ data }) => staffAction("set extra gap", (db) => setExtraGap(db, data)));
+
+export const eventTasksFn = createServerFn({ method: "POST" })
+  .validator((raw: unknown) => idInput.parse(raw))
+  .handler(async ({ data }): Promise<{ tasks?: TaskTicks; error?: string }> => {
+    try {
+      return { tasks: await asStaff(headers(), (db) => eventTasks(db, data.id)) };
+    } catch (e) {
+      if (e instanceof NotStaff) return { error: "Please sign in again." };
+      console.error("load event tasks failed", e);
+      return { error: "Couldn't load the checklist." };
+    }
+  });
+
+export const tickTaskFn = createServerFn({ method: "POST" })
+  .validator((raw: unknown) =>
+    z.object({ id: z.string().uuid(), task: z.string().max(200), done: z.boolean() }).parse(raw),
+  )
+  .handler(({ data }) =>
+    staffAction("save that task", (db, staff) =>
+      tickTask(db, data.id, data.task, data.done ? staff.email : null),
+    ),
+  );
 
 export const retryMessageFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => idInput.parse(raw))

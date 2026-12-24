@@ -107,6 +107,8 @@ import {
   getApprovalQueue,
   rescheduleBookingFn,
   extraGapFn,
+  eventTasksFn,
+  tickTaskFn,
   retryMessageFn,
   saveCategoryFn,
   savePartnerFn,
@@ -117,6 +119,7 @@ import {
   updateListingFn,
   uploadPhotoFn,
 } from "@/lib/admin.functions";
+import { EVENT_TASKS, TASK_NAMES, type TaskTicks } from "@/lib/event-tasks";
 import { downloadCsv } from "@/lib/csv";
 import { money } from "@/lib/pricing";
 import { slotLabel } from "@/lib/truck-slots";
@@ -2515,6 +2518,8 @@ function BookingDetail({ booking: b, stage, onDone, payable }: CardProps & { sta
           </ul>
         </div>
 
+        <EventChecklist bookingId={b.id} />
+
         <div className="space-y-2 rounded-2xl bg-slate-50 p-4 text-sm">
           <p className="flex justify-between text-slate-600">
             Paid so far <span className="font-medium text-slate-900">{money(b.amountPaid)}</span>
@@ -2535,6 +2540,68 @@ function BookingDetail({ booking: b, stage, onDone, payable }: CardProps & { sta
         <BookingActions booking={b} onDone={onDone} payable={payable} />
       </div>
     </div>
+  );
+}
+
+/** Event-day checklist with who/when; crew tick the same list from their link. */
+function EventChecklist({ bookingId }: { bookingId: string }) {
+  const [tasks, setTasks] = useState<TaskTicks | null>(null);
+  const [error, setError] = useState("");
+  const load = () =>
+    eventTasksFn({ data: { id: bookingId } }).then((r) => {
+      if (r.tasks) setTasks(r.tasks);
+      else setError(r.error ?? "Couldn't load the checklist.");
+    });
+  const tick = async (task: string, done: boolean) => {
+    setError("");
+    const r = await tickTaskFn({ data: { id: bookingId, task, done } });
+    if (!r.ok) setError(r.error ?? "Couldn't save.");
+    await load();
+  };
+  const done = tasks ? TASK_NAMES.filter((t) => tasks[t]).length : 0;
+  return (
+    <details
+      className="rounded-2xl border border-slate-100 p-4"
+      onToggle={(e) => e.currentTarget.open && !tasks && load()}
+    >
+      <summary className="cursor-pointer text-sm font-semibold uppercase tracking-wider text-slate-500">
+        Event checklist {tasks && `· ${done}/${TASK_NAMES.length}`}
+      </summary>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-600">
+          {error}
+        </p>
+      )}
+      {!tasks && !error && <p className="mt-2 text-sm text-slate-500">Loading…</p>}
+      {tasks &&
+        EVENT_TASKS.map(([group, list]) => (
+          <div key={group} className="mt-3">
+            <p className="text-xs font-semibold text-slate-500">{group}</p>
+            <ul className="mt-1 space-y-1">
+              {list.map((t) => (
+                <li key={t}>
+                  <label className="flex items-start gap-2 text-sm text-slate-700">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5 h-4 w-4"
+                      checked={!!tasks[t]}
+                      onChange={(e) => tick(t, e.target.checked)}
+                    />
+                    <span>
+                      {t}
+                      {tasks[t] && (
+                        <span className="block text-xs text-slate-500">
+                          {tasks[t].by} · {when(tasks[t].at)}
+                        </span>
+                      )}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+    </details>
   );
 }
 

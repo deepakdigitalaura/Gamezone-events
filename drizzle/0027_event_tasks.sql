@@ -1,0 +1,1 @@
+ALTER TABLE "crew_checkins" ADD COLUMN "tasks" jsonb DEFAULT '{}'::jsonb NOT NULL;

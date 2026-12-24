@@ -25,6 +25,9 @@ import {
   reportProblem,
   requestChange,
   setCheckin,
+  crewTickTask,
+  eventTasks,
+  tickTask,
 } from "./links.server";
 import { placeOrder } from "./store.server";
 
@@ -167,6 +170,7 @@ describe("crew link", () => {
       arrivedAt: null,
       departedAt: null,
       checklist: { "Gaming Trailer": true },
+      tasks: {},
     });
 
     await setCheckin(db, token, { arrived: true }, opts);
@@ -176,6 +180,24 @@ describe("crew link", () => {
     expect(brief?.checkin.arrivedAt).toBe(now.toISOString());
     expect(brief?.checkin.checklist).toEqual({ "Gaming Trailer": true, "Bouncy Castle": true });
     expect(await setCheckin(db, "x".repeat(43), { departed: true }, opts)).toBe(false);
+  });
+
+  it("records who/when on event tasks; crew and staff tick the same list", async () => {
+    const token = await issueLink(db, { bookingId }, "crew", opts);
+    const task = "Record actual arrival";
+    await expect(crewTickTask(db, token, task, "  ", opts)).rejects.toThrow("name");
+    await expect(tickTask(db, bookingId, "Made up", "Sam")).rejects.toThrow();
+    expect(await crewTickTask(db, token, task, "Sam", opts)).toBe(true);
+    await tickTask(db, bookingId, "Monitor activities and supervision", "staff@x.ca", now);
+    await setCheckin(db, token, { departed: true }, opts); // doesn't wipe tasks
+    expect(await eventTasks(db, bookingId)).toEqual({
+      [task]: { by: "Sam", at: now.toISOString() },
+      "Monitor activities and supervision": { by: "staff@x.ca", at: now.toISOString() },
+    });
+    await tickTask(db, bookingId, task, null);
+    expect(Object.keys(await eventTasks(db, bookingId))).toEqual([
+      "Monitor activities and supervision",
+    ]);
   });
 
   it("lets crew report a problem only on this booking's units, taking it out of service", async () => {
