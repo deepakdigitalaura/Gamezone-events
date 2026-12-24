@@ -12,6 +12,7 @@ export const REDIRECTS: Record<string, string> = {
   "/video-tournaments": "/groups", // placeholder target, client to confirm
   // Ismail v2.8.1 URLs (his footer/nav) -> our routes.
   "/birthdays": "/events/birthdays",
+  "/birthday-parties": "/events/birthdays", // Ismail v2.8.1 alias
   "/service-areas": "/locations",
   "/gaming-trailers": "/gaming-trucks",
   "/corporate-schools": "/groups",

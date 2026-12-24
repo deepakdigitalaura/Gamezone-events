@@ -78,9 +78,12 @@ export const PKG_COPY: Record<number, { tag: string; features: string[]; rec?: t
 export function PackageCards({
   packages,
   extraHour = 175,
+  occasion,
 }: {
   packages: Pkg[];
   extraHour?: number;
+  /** his packageCards link option: carry the occasion into the booking flow */
+  occasion?: string;
 }) {
   return (
     <>
@@ -104,7 +107,7 @@ export function PackageCards({
               <Link
                 className={`btn ${c?.rec ? "btn-lime" : "btn-ghost"}`}
                 to="/booking-gaming-trailer"
-                search={{ hours }}
+                search={occasion ? { hours, occasion } : { hours }}
               >
                 Choose Package
               </Link>
@@ -116,6 +119,74 @@ export function PackageCards({
         Prices before travel and HST. Need more time? After 3 hours, gaming is +{dollars(extraHour)}{" "}
         per hour, subject to availability.
       </p>
+    </>
+  );
+}
+
+export function Steps({ list }: { list: [string, string][] }) {
+  return (
+    <ol className="steps">
+      {list.map(([t, d]) => (
+        <li key={t}>
+          <h3>{t}</h3>
+          <p>{d}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function Logistics() {
+  return (
+    <div className="logistics">
+      <h2>A little space, a lot of gaming</h2>
+      <p>
+        Allow approximately 3–5 car lengths for our truck and trailer together. Tell us about
+        slopes, gates, access or generator restrictions so we can check the site. We provide gaming
+        power; you arrange venue and parking permission.
+      </p>
+    </div>
+  );
+}
+
+export const GALLERY = [
+  ["photo-group", "Shared multiplayer games"],
+  ["photo-back-wall", "Sports, racing and party games"],
+  ["photo-lounge", "Climate-controlled seating"],
+  ["photo-screens", "Wall-to-wall screens"],
+  ["photo-wide", "Room to spread out"],
+  ["photo-two-screens", "Plenty of game choices"],
+] as const;
+
+/** his gallery(n): trailer photos that open in the lightbox */
+export function TrailerGallery({ n = 6 }: { n?: number }) {
+  const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
+  return (
+    <>
+      <div className="gallery">
+        {GALLERY.slice(0, n).map(([f, c]) => (
+          <figure key={f}>
+            <button
+              type="button"
+              className="zoom"
+              aria-label={`Enlarge photo: ${c}`}
+              onClick={() =>
+                setZoom({ src: `/iz/${f}.webp`, alt: `${c} inside a GameZone trailer` })
+              }
+            >
+              <img
+                src={`/iz/${f}-sm.webp`}
+                alt={`${c} inside a GameZone trailer`}
+                loading="lazy"
+                width={640}
+                height={427}
+              />
+            </button>
+            <figcaption>{c}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <Lightbox src={zoom?.src ?? null} alt={zoom?.alt ?? ""} onClose={() => setZoom(null)} />
     </>
   );
 }

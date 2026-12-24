@@ -42,6 +42,7 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CrewTokenRouteImport } from './routes/crew.$token'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsTypeRouteImport } from './routes/events.$type'
+import { Route as EventsBirthdaysRouteImport } from './routes/events.birthdays'
 import { Route as GamingTrucksSlugRouteImport } from './routes/gaming-trucks_.$slug'
 import { Route as RentalsIndexRouteImport } from './routes/rentals.index'
 import { Route as RentalsSlugRouteImport } from './routes/rentals.$slug'
@@ -215,6 +216,11 @@ const EventsTypeRoute = EventsTypeRouteImport.update({
   path: '/events/$type',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventsBirthdaysRoute = EventsBirthdaysRouteImport.update({
+  id: '/events/birthdays',
+  path: '/events/birthdays',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GamingTrucksSlugRoute = GamingTrucksSlugRouteImport.update({
   id: '/gaming-trucks_/$slug',
   path: '/gaming-trucks/$slug',
@@ -278,6 +284,7 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/crew/$token': typeof CrewTokenRoute
   '/events/$type': typeof EventsTypeRoute
+  '/events/birthdays': typeof EventsBirthdaysRoute
   '/gaming-trucks/$slug': typeof GamingTrucksSlugRoute
   '/rentals/$slug': typeof RentalsSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -319,6 +326,7 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/crew/$token': typeof CrewTokenRoute
   '/events/$type': typeof EventsTypeRoute
+  '/events/birthdays': typeof EventsBirthdaysRoute
   '/gaming-trucks/$slug': typeof GamingTrucksSlugRoute
   '/rentals/$slug': typeof RentalsSlugRoute
   '/blog': typeof BlogIndexRoute
@@ -361,6 +369,7 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/crew/$token': typeof CrewTokenRoute
   '/events/$type': typeof EventsTypeRoute
+  '/events/birthdays': typeof EventsBirthdaysRoute
   '/gaming-trucks_/$slug': typeof GamingTrucksSlugRoute
   '/rentals/$slug': typeof RentalsSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -404,6 +413,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/crew/$token'
     | '/events/$type'
+    | '/events/birthdays'
     | '/gaming-trucks/$slug'
     | '/rentals/$slug'
     | '/blog/'
@@ -445,6 +455,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/crew/$token'
     | '/events/$type'
+    | '/events/birthdays'
     | '/gaming-trucks/$slug'
     | '/rentals/$slug'
     | '/blog'
@@ -486,6 +497,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/crew/$token'
     | '/events/$type'
+    | '/events/birthdays'
     | '/gaming-trucks_/$slug'
     | '/rentals/$slug'
     | '/blog/'
@@ -528,6 +540,7 @@ export interface RootRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
   CrewTokenRoute: typeof CrewTokenRoute
   EventsTypeRoute: typeof EventsTypeRoute
+  EventsBirthdaysRoute: typeof EventsBirthdaysRoute
   GamingTrucksSlugRoute: typeof GamingTrucksSlugRoute
   RentalsSlugRoute: typeof RentalsSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -771,6 +784,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsTypeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/events/birthdays': {
+      id: '/events/birthdays'
+      path: '/events/birthdays'
+      fullPath: '/events/birthdays'
+      preLoaderRoute: typeof EventsBirthdaysRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gaming-trucks_/$slug': {
       id: '/gaming-trucks_/$slug'
       path: '/gaming-trucks/$slug'
@@ -848,6 +868,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
   CrewTokenRoute: CrewTokenRoute,
   EventsTypeRoute: EventsTypeRoute,
+  EventsBirthdaysRoute: EventsBirthdaysRoute,
   GamingTrucksSlugRoute: GamingTrucksSlugRoute,
   RentalsSlugRoute: RentalsSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
