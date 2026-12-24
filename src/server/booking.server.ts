@@ -39,6 +39,7 @@ import {
   listingComponents,
   listings,
   payments,
+  refunds,
   users,
   reservations,
   resources,
@@ -1362,6 +1363,99 @@ export async function cancelBooking(db: Db, bookingId: string, opts: { now?: Dat
       .update(bookings)
       .set({ status: "cancelled" })
       .where(eq(bookings.id, bookingId))
+      .returning();
+    return updated!;
+  });
+}
+
+export const refundInput = z.object({
+  bookingId: z.string().uuid(),
+  /** 0 = cancel and keep everything paid (e.g. a late cancellation). */
+  amount: z.number().min(0),
+  reason: z.string().trim().min(3),
+});
+
+/** Refunds `cents` of a Stripe payment; returns Stripe's refund id. */
+export type RefundStripe = (
+  reference: string,
+  cents: number,
+  idempotencyKey: string,
+) => Promise<string>;
+
+/**
+ * Cancels a paid booking, gives back `amount` and frees its calendar time. Stripe payments
+ * are refunded first (newest first); whatever is left comes off manual payments, which staff
+ * pay back by hand — those are only recorded. Stripe is called before the transaction (an
+ * HTTP call can't roll back) with an idempotency key per payment and amount, so if the DB
+ * write then fails, retrying reuses the same Stripe refund instead of paying twice.
+ * Caller must have checked the user is staff.
+ */
+export async function refundAndCancel(
+  db: Db,
+  raw: z.input<typeof refundInput>,
+  opts: { staffId?: string; now?: Date; refundStripe?: RefundStripe } = {},
+) {
+  const input = refundInput.parse(raw);
+  const now = opts.now ?? new Date();
+  const amount = round(input.amount);
+  const [b] = await db.select().from(bookings).where(eq(bookings.id, input.bookingId));
+  if (!b) throw new Error("No such booking");
+  if (b.status === "cancelled" || b.status === "completed")
+    throw new Error(`Booking is ${b.status}`);
+  if (amount > b.amountPaid)
+    throw new Error(`That's more than was paid (${b.amountPaid.toFixed(2)})`);
+
+  const paid = await db
+    .select()
+    .from(payments)
+    .where(eq(payments.bookingId, b.id))
+    .orderBy(desc(payments.createdAt));
+  const plan: { paymentId: string; amount: number; stripeRefundId?: string }[] = [];
+  let left = amount;
+  for (const p of [
+    ...paid.filter((p) => p.method === "stripe"),
+    ...paid.filter((p) => p.method !== "stripe"),
+  ]) {
+    const take = round(Math.min(left, p.amount));
+    if (take <= 0) break;
+    left = round(left - take);
+    const row: (typeof plan)[number] = { paymentId: p.id, amount: take };
+    if (p.method === "stripe") {
+      if (!opts.refundStripe) throw new Error("Stripe isn't set up yet");
+      const cents = Math.round(take * 100);
+      row.stripeRefundId = await opts.refundStripe(p.reference, cents, `refund-${p.id}-${cents}`);
+    }
+    plan.push(row);
+  }
+  if (left > 0) throw new Error("Payments don't add up to the amount paid; check the ledger");
+
+  return db.transaction(async (tx) => {
+    await releaseExpired(tx, now);
+    const booking = await lockOpen(tx, b.id);
+    if (plan.length)
+      await tx
+        .insert(refunds)
+        .values(
+          plan.map((r) => ({
+            ...r,
+            bookingId: b.id,
+            reason: input.reason,
+            recordedBy: opts.staffId,
+          })),
+        )
+        .onConflictDoNothing();
+    await release(tx, [b.id]);
+    await cancelMessages(tx, { bookingId: b.id });
+    await enqueue(tx, {
+      bookingId: b.id,
+      kind: "booking_cancelled",
+      to: await customerEmail(tx, booking.customerId),
+      sendAt: now,
+    });
+    const [updated] = await tx
+      .update(bookings)
+      .set({ status: "cancelled" })
+      .where(eq(bookings.id, b.id))
       .returning();
     return updated!;
   });

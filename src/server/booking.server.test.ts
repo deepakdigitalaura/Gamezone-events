@@ -15,6 +15,7 @@ import {
   decideItem,
   markBookingPaid,
   quoteDelivery,
+  refundAndCancel,
   rescheduleBooking,
   setExtraGap,
   suggestAlternatives,
@@ -29,6 +30,7 @@ import {
   listingComponents,
   listings,
   messages,
+  refunds,
   reservations,
   resources,
   vendors,
@@ -518,6 +520,41 @@ describe("cancellation and rescheduling", () => {
     await expect(
       rescheduleBooking(db, { bookingId: booking.id, start: at(146), end: at(150) }, deps),
     ).rejects.toThrow(/Stripe/);
+  });
+
+  it("refund & cancel: Stripe first with a stable key, rest recorded, slot freed", async () => {
+    const [{ booking }] = await createHold(db, order(t1, 950, 953), deps);
+    await db
+      .update(bookings)
+      .set({ status: "awaiting_payment" })
+      .where(eq(bookings.id, booking.id));
+    await markBookingPaid(db, { bookingId: booking.id, amount: 100, reference: "etr-1" }, deps);
+    await markBookingPaid(
+      db,
+      { bookingId: booking.id, amount: 50, reference: "pi_abc" },
+      { ...deps, method: "stripe" },
+    );
+    const calls: string[] = [];
+    const refundStripe = async (ref: string, cents: number, key: string) => {
+      calls.push(`${ref}:${cents}:${key.startsWith("refund-")}`);
+      return `re_${cents}`;
+    };
+    await expect(
+      refundAndCancel(db, { bookingId: booking.id, amount: 151, reason: "rain" }, deps),
+    ).rejects.toThrow(/more than was paid/);
+    const done = await refundAndCancel(
+      db,
+      { bookingId: booking.id, amount: 120, reason: "rain" },
+      { ...deps, refundStripe },
+    );
+    expect(done.status).toBe("cancelled");
+    expect(calls).toEqual(["pi_abc:5000:true"]);
+    const rows = await db.select().from(refunds).where(eq(refunds.bookingId, booking.id));
+    expect(rows.map((r) => [r.amount, r.stripeRefundId]).sort()).toEqual([
+      [50, "re_5000"],
+      [70, null],
+    ]);
+    await createHold(db, order(t1, 950, 953), deps); // time is free again
   });
 
   it("moves to a free time (even overlapping its own), reprices hours, moves the buffer", async () => {

@@ -11,6 +11,8 @@ import {
   approveBooking,
   bookingsBySource,
   cancelBooking,
+  refundAndCancel,
+  refundInput,
   markBookingPaid,
   paymentLedger,
   markPaidInput,
@@ -21,6 +23,7 @@ import {
   extraGapInput,
   setExtraGap,
 } from "@/server/booking.server";
+import { refundStripe } from "@/server/stripe.server";
 import { ordersBySource } from "@/server/store.server";
 import {
   categoryInput,
@@ -308,6 +311,14 @@ export const resolveMaintenanceFn = createServerFn({ method: "POST" })
 export const cancelBookingFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => idInput.parse(raw))
   .handler(({ data }) => staffAction("cancel booking", (db) => cancelBooking(db, data.id)));
+
+export const refundBookingFn = createServerFn({ method: "POST" })
+  .validator((raw: unknown) => refundInput.parse(raw))
+  .handler(({ data }) =>
+    staffAction("refund booking", (db, staff) =>
+      refundAndCancel(db, data, { staffId: staff.id, refundStripe }),
+    ),
+  );
 
 export const rescheduleBookingFn = createServerFn({ method: "POST" })
   .validator((raw: unknown) => rescheduleInput.parse(raw))

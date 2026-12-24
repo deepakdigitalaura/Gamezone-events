@@ -297,6 +297,29 @@ export const payments = pgTable(
   ],
 );
 
+/**
+ * Money given back on a cancelled booking. Stripe payments are refunded through Stripe
+ * (`stripeRefundId` set); manual ones are paid back by hand and only recorded here.
+ */
+export const refunds = pgTable(
+  "refunds",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bookingId: uuid("booking_id")
+      .notNull()
+      .references(() => bookings.id),
+    paymentId: uuid("payment_id")
+      .notNull()
+      .references(() => payments.id),
+    amount: money("amount").notNull(),
+    reason: text("reason").notNull(),
+    stripeRefundId: text("stripe_refund_id").unique(),
+    recordedBy: text("recorded_by").references(() => users.id),
+    createdAt: created(),
+  },
+  (t) => [check("refunds_amount_positive", sql`${t.amount} > 0`)],
+);
+
 export const itemApproval = pgEnum("item_approval", ["confirmed", "pending", "declined"]);
 
 export const bookingItems = pgTable("booking_items", {

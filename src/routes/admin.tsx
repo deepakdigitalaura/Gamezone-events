@@ -95,6 +95,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   cancelBookingFn,
+  refundBookingFn,
   createListingFn,
   markPaidFn,
   approveBookingFn,
@@ -2582,6 +2583,8 @@ function BookingActions({ booking: b, onDone, payable }: CardProps) {
   const [mode, setMode] = useState<"idle" | "cancel" | "reschedule" | "pay" | "gap">("idle");
   const [amount, setAmount] = useState(String(Math.round((b.total - b.amountPaid) * 100) / 100));
   const [reference, setReference] = useState("");
+  const [refund, setRefund] = useState(String(b.amountPaid));
+  const [reason, setReason] = useState("");
   const success = {
     idle: undefined,
     cancel: "Booking cancelled",
@@ -2678,7 +2681,58 @@ function BookingActions({ booking: b, onDone, payable }: CardProps) {
           </div>
         </form>
       )}
-      {mode === "cancel" && (
+      {mode === "cancel" && b.amountPaid > 0 && (
+        <form
+          className="grid gap-3 rounded-xl bg-red-50 p-4 sm:grid-cols-[auto_1fr_auto]"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run(
+              () => refundBookingFn({ data: { bookingId: b.id, amount: Number(refund), reason } }),
+              "Refunded and cancelled",
+            );
+          }}
+        >
+          <p className="text-red-900 sm:col-span-3">
+            <AlertTriangle className="mr-1 inline h-4 w-4 text-destructive" />
+            {money(b.amountPaid)} was paid. Card payments are refunded through Stripe; e-transfer or
+            cash you pay back by hand (it is only recorded here). Then the booking is cancelled, its
+            time is freed and the customer is told. 0 keeps the payment.
+          </p>
+          <Field label="Refund amount" htmlFor={`refund-${b.id}`}>
+            <Input
+              id={`refund-${b.id}`}
+              type="number"
+              min={0}
+              max={b.amountPaid}
+              step="0.01"
+              required
+              value={refund}
+              onChange={(e) => setRefund(e.target.value)}
+              className="w-36 bg-white"
+            />
+          </Field>
+          <Field label="Reason" htmlFor={`reason-${b.id}`}>
+            <Input
+              id={`reason-${b.id}`}
+              required
+              minLength={3}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              className="bg-white"
+            />
+          </Field>
+          <div className="flex items-end gap-2">
+            <Button type="submit" variant="destructive" disabled={busy} className="gap-2">
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Ban className="h-4 w-4" />}{" "}
+              Refund &amp; cancel
+            </Button>
+            <Button type="button" variant="ghost" disabled={busy} onClick={() => setMode("idle")}>
+              Back
+            </Button>
+          </div>
+        </form>
+      )}
+      {mode === "cancel" && b.amountPaid === 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl bg-red-50 p-4">
           <AlertTriangle className="h-5 w-5 text-destructive" />
           <span className="flex-1 text-red-900">

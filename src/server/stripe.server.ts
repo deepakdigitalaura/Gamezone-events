@@ -90,3 +90,14 @@ export async function checkoutForBooking(db: Db, bookingId: string, origin: stri
   const token = await issueLink(db, { bookingId }, "customer");
   return startCheckout(db, token, origin);
 }
+
+/** Refunds part of a Checkout payment. Old rows keyed by session id are refunded in Stripe's dashboard. */
+export async function refundStripe(reference: string, cents: number, idempotencyKey: string) {
+  if (!reference.startsWith("pi_"))
+    throw new Error("This payment has no Stripe payment id; refund it in the Stripe dashboard");
+  const r = await stripe().refunds.create(
+    { payment_intent: reference, amount: cents },
+    { idempotencyKey },
+  );
+  return r.id;
+}
