@@ -41,9 +41,9 @@ describe("old-site redirects", () => {
 describe("migrated content", () => {
   const all = Object.entries(pages);
 
-  it("has the 60 city pages and 21 posts", () => {
-    expect(all.filter(([, p]) => p.kind === "city")).toHaveLength(60);
-    expect(all.filter(([, p]) => p.kind === "post")).toHaveLength(21);
+  it("has the 72 city pages (60 old site + 12 Ismail) and 22 posts", () => {
+    expect(all.filter(([, p]) => p.kind === "city")).toHaveLength(72);
+    expect(all.filter(([, p]) => p.kind === "post")).toHaveLength(22);
   });
 
   it("keeps title, description and structured data", () => {
