@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   Circle,
   List,
+  ListChecks,
   Navigation,
   Rocket,
   CalendarCheck,
@@ -104,6 +105,9 @@ import {
   decideDraftFn,
   reportMaintenanceFn,
   resolveMaintenanceFn,
+  addTaskFn,
+  taskDoneFn,
+  deleteTaskFn,
   getApprovalQueue,
   rescheduleBookingFn,
   extraGapFn,
@@ -170,6 +174,7 @@ type View =
   | "partners"
   | "suggestions"
   | "maintenance"
+  | "tasks"
   | "t-leads"
   | "t-coupons"
   | "t-checkout"
@@ -397,6 +402,18 @@ function Admin() {
           icon: Wrench,
           count: res.maintenance.length,
           alert: res.maintenance.some((m) => m.severity !== "note"),
+        },
+      ],
+    },
+    {
+      group: "Team",
+      items: [
+        {
+          id: "tasks",
+          label: "Tasks",
+          icon: ListChecks,
+          count: res.tasks.filter((t) => !t.doneAt).length,
+          alert: res.tasks.some((t) => !t.doneAt && t.dueOn && t.dueOn < today()),
         },
       ],
     },
@@ -807,6 +824,26 @@ function Admin() {
                     ))}
                   </ul>
                 </div>
+              )}
+            </Section>
+          )}
+
+          {view === "tasks" && (
+            <Section
+              icon={ListChecks}
+              title="Tasks"
+              count={res.tasks.filter((t) => !t.doneAt).length}
+              tip="Team to-dos with an owner and a due day. Ticking one records who and when."
+            >
+              <AddTask onDone={refresh} />
+              {res.tasks.length === 0 ? (
+                <EmptyState icon={CheckCircle2} title="No tasks" text="Add one above." />
+              ) : (
+                <ul className="panel divide-y divide-border/60 shadow-card">
+                  {res.tasks.map((t) => (
+                    <TaskRow key={t.id} task={t} onDone={refresh} />
+                  ))}
+                </ul>
               )}
             </Section>
           )}
@@ -3147,6 +3184,104 @@ function ReportProblem({
       </Button>
       <ErrorText error={error} />
     </form>
+  );
+}
+
+/** Today in Toronto as YYYY-MM-DD, to compare with a task's due day. */
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
+
+function AddTask({ onDone }: { onDone: () => void }) {
+  const [v, setV] = useState({ title: "", owner: "", dueOn: "" });
+  const { busy, error, run } = useAction(() => {
+    setV({ title: "", owner: "", dueOn: "" });
+    onDone();
+  });
+  return (
+    <form
+      className="panel grid gap-3 p-5 shadow-card sm:grid-cols-[1fr_10rem_10rem_auto] sm:items-end"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void run(
+          () => addTaskFn({ data: { title: v.title, owner: v.owner, dueOn: v.dueOn || null } }),
+          "Task added",
+        );
+      }}
+    >
+      <div className="space-y-1">
+        <Label htmlFor="task-title">Task</Label>
+        <Input
+          id="task-title"
+          value={v.title}
+          onChange={(e) => setV({ ...v, title: e.target.value })}
+          placeholder="Call supplier about the bouncer"
+        />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor="task-owner">Owner</Label>
+        <Input
+          id="task-owner"
+          value={v.owner}
+          onChange={(e) => setV({ ...v, owner: e.target.value })}
+        />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor="task-due">Due</Label>
+        <Input
+          id="task-due"
+          type="date"
+          value={v.dueOn}
+          onChange={(e) => setV({ ...v, dueOn: e.target.value })}
+        />
+      </div>
+      <Button type="submit" disabled={busy || !v.title.trim()} className="gap-2">
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+        Add
+      </Button>
+      <ErrorText error={error} />
+    </form>
+  );
+}
+
+function TaskRow({ task: t, onDone }: { task: Loaded["tasks"][number]; onDone: () => void }) {
+  const { busy, error, run } = useAction(onDone);
+  const late = !t.doneAt && t.dueOn && t.dueOn < today();
+  return (
+    <li className="flex flex-wrap items-center gap-3 p-4">
+      <input
+        type="checkbox"
+        aria-label={`Done: ${t.title}`}
+        className="h-5 w-5 accent-primary"
+        checked={!!t.doneAt}
+        disabled={busy}
+        onChange={(e) => void run(() => taskDoneFn({ data: { id: t.id, done: e.target.checked } }))}
+      />
+      <div className="min-w-0 flex-1">
+        <p className={cn("font-medium", t.doneAt && "text-muted-foreground line-through")}>
+          {t.title}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {t.owner || "No owner"}
+          {t.dueOn && (
+            <span className={cn(late && "font-semibold text-destructive")}>
+              {" "}
+              · due {t.dueOn}
+              {late && " (late)"}
+            </span>
+          )}
+          {t.doneAt && ` · done by ${t.by ?? "staff"} · ${when(t.doneAt)}`}
+        </p>
+        <ErrorText error={error} />
+      </div>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={`Delete ${t.title}`}
+        disabled={busy}
+        onClick={() => void run(() => deleteTaskFn({ data: { id: t.id } }), "Task deleted")}
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
+    </li>
   );
 }
 

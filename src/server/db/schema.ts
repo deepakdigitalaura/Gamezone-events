@@ -5,6 +5,7 @@ import type { TaskTicks } from "../../lib/event-tasks";
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   jsonb,
@@ -649,5 +650,16 @@ export const staffEdits = pgTable(
 // Only marketing-type messages are suppressed; booking/service messages still go out.
 export const unsubscribes = pgTable("unsubscribes", {
   email: text("email").primaryKey(), // stored lower-case
+  createdAt: created(),
+});
+
+/** Staff to-do list: one line per task, owner is free text (a staff name), due is a day. */
+export const tasks = pgTable("tasks", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  title: text("title").notNull(),
+  owner: text("owner").notNull().default(""),
+  dueOn: date("due_on"),
+  doneAt: timestamp("done_at", { withTimezone: true }),
+  doneBy: text("done_by").references(() => users.id),
   createdAt: created(),
 });

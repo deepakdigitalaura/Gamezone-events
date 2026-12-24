@@ -69,6 +69,7 @@ import {
   recentReleases,
   resolveMaintenance,
 } from "@/server/maintenance.server";
+import { addTask, deleteTask, listTasks, setTaskDone } from "@/server/tasks.server";
 
 type Db = Parameters<Parameters<typeof asStaff>[1]>[0];
 
@@ -230,6 +231,7 @@ export const getApprovalQueue = createServerFn({ method: "GET" }).handler(async 
         ...r,
         resolvedAt: r.resolvedAt!.toISOString(),
       })),
+      tasks: (await listTasks(db)).map((t) => ({ ...t, doneAt: t.doneAt?.toISOString() ?? null })),
       failed: (await failedMessages(db)).map((m) => ({
         id: m.id,
         kind: m.kind,
@@ -490,3 +492,25 @@ export const uploadPhotoFn = createServerFn({ method: "POST" })
       return { ok: false, error: "Couldn't upload that photo." };
     }
   });
+
+export const addTaskFn = createServerFn({ method: "POST" })
+  .validator((raw: unknown) =>
+    z
+      .object({
+        title: z.string().max(300),
+        owner: z.string().max(100),
+        dueOn: z.string().date().nullable(),
+      })
+      .parse(raw),
+  )
+  .handler(({ data }) => staffAction("add that task", (db) => addTask(db, data)));
+
+export const taskDoneFn = createServerFn({ method: "POST" })
+  .validator((raw: unknown) => idInput.extend({ done: z.boolean() }).parse(raw))
+  .handler(({ data }) =>
+    staffAction("update that task", (db, staff) => setTaskDone(db, data.id, data.done, staff.id)),
+  );
+
+export const deleteTaskFn = createServerFn({ method: "POST" })
+  .validator((raw: unknown) => idInput.parse(raw))
+  .handler(({ data }) => staffAction("delete that task", (db) => deleteTask(db, data.id)));
