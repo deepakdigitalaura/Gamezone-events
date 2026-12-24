@@ -1,74 +1,61 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import truckInterior from "@/assets/gz/trailer-a-wide.jpg";
 import { meta } from "@/components/site/PageHero";
-import { getTruckCatalog } from "@/lib/truck.functions";
+import { Crumbs } from "@/components/site/iz";
 
-// Layout follows the client's redesign; copy uses only owner-confirmed trailer facts (Dec 16 2026).
+// Ismail's approved v2.8.1 About page (views/site.js cmsPage() for slug "about", copy from
+// lib/content.js ABOUT), on our URLs.
 export const Route = createFileRoute("/about")({
   head: () =>
     meta(
       "About Us",
-      "GameZone Events brings mobile gaming trailer parties with a Game Coach to birthdays, schools and corporate events across the GTA and Ontario.",
+      "GameZone Events brings hosted gaming and coordinated event options to birthdays, schools, companies and community gatherings across the GTA and selected Ontario areas.",
     ),
   component: About,
 });
 
 function About() {
-  // Staff-editable (Admin → Trailer checkout); both trailers share this value for now.
-  const [capacity, setCapacity] = useState(24);
-  useEffect(() => {
-    getTruckCatalog({ data: {} }).then((r) => {
-      if (r.ok) setCapacity(r.settings.playerCapacity ?? 24);
-    });
-  }, []);
   return (
     <section className="sec">
-      <div
-        className="wrap"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-          gap: 40,
-          alignItems: "center",
-        }}
-      >
+      <div className="wrap split center-y">
         <div>
-          <p className="eyebrow">About GameZone Events</p>
-          <h1 style={{ fontSize: "clamp(1.9rem,4vw,2.8rem)", marginBottom: 16 }}>
-            A party delivered to your front door
-          </h1>
-          <p style={{ color: "var(--gzmuted)" }}>
-            GameZone Events brings a mobile gaming trailer straight to you — for birthdays, schools,
-            corporate events and community celebrations across the GTA and Ontario. Our two
-            climate-controlled trailers (24 ft with 6 TVs, and 40 ft with 8 TVs) host up to{" "}
-            {capacity} players gaming at one time.
-          </p>
-          <p style={{ color: "var(--gzmuted)" }}>
-            A Game Coach helps players and manages gameplay throughout every session, so hosts get
-            to enjoy the party too. We provide our own power; please allow approximately 3–5 car
-            lengths of clear, accessible parking for our truck and trailer together.
-          </p>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 20 }}>
+          <Crumbs
+            list={[
+              ["/", "Home"],
+              ["", "About"],
+            ]}
+          />
+          <h1>Built around great shared experiences</h1>
+          <div className="prose">
+            <p>
+              GameZone Events brings hosted gaming and coordinated event options to birthdays,
+              schools, companies and community gatherings across the GTA and selected Ontario areas.
+            </p>
+            <p>
+              Our two gaming trailers—a 24-foot unit with six TVs and a 40-foot unit with
+              eight—arrive with a Game Coach, climate control and our own power. We plan each event
+              around your group, your site and your schedule, and we work with trusted partners when
+              you want more than gaming.
+            </p>
+          </div>
+          <div className="row-actions">
             <Link className="btn btn-lime" to="/gaming-trucks">
-              See the trailers
+              Meet the Trailers
             </Link>
-            <Link className="btn btn-ghost" to="/contact">
-              Talk to us
+            <Link className="btn btn-ghost" to="/build-your-event">
+              Plan an Event
             </Link>
           </div>
         </div>
-        <img
-          src={truckInterior}
-          alt="Kids playing on the wall of screens inside a GameZone gaming trailer"
-          style={{
-            width: "100%",
-            height: 420,
-            objectFit: "cover",
-            border: "1px solid var(--line)",
-          }}
-          loading="lazy"
-        />
+        <div>
+          <img
+            src="/iz/photo-wide.webp"
+            alt="Inside a GameZone trailer: a row of screens and seating"
+            className="about-img"
+            loading="lazy"
+            width={900}
+            height={600}
+          />
+        </div>
       </div>
     </section>
   );
