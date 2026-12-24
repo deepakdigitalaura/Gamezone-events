@@ -187,6 +187,16 @@ export const getApprovalQueue = createServerFn({ method: "GET" }).handler(async 
       basedResources: await basedResources(db),
       allVendors: await allVendors(db),
       photos: photosConnected(),
+      // Only set/not-set flags reach the browser, never the values.
+      connections: {
+        Database: true,
+        "Stripe payments":
+          !!process.env["STRIPE_SECRET_KEY"] && !!process.env["STRIPE_WEBHOOK_SECRET"],
+        "Email (Resend)": !!process.env["RESEND_API_KEY"] && !!process.env["EMAIL_FROM"],
+        "Google Maps": !!process.env["GOOGLE_MAPS_API_KEY"],
+        "Daily messages (cron)": !!process.env["CRON_SECRET"],
+        "Photo uploads": photosConnected(),
+      },
       listings: await listingsForAdmin(db),
       payments: await paymentLedger(db),
       sources: await sourceReport(db),

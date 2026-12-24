@@ -1223,6 +1223,25 @@ function Dashboard({ res, rows, attention, onOpen, go, create }: DashboardProps)
             ))}
           </div>
         </Card>
+        <Card
+          className="lg:col-span-3"
+          title="Connections"
+          sub="Which outside services are set up on the live site"
+        >
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {Object.entries(res.connections).map(([name, on]) => (
+              <li
+                key={name}
+                className="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 text-sm"
+              >
+                <span className="font-medium text-slate-700">{name}</span>
+                <Pill tone={on ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}>
+                  {on ? "Connected" : "Not set up"}
+                </Pill>
+              </li>
+            ))}
+          </ul>
+        </Card>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
