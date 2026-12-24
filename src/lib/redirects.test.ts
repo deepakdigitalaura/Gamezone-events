@@ -3,7 +3,6 @@ import { QueryClient } from "@tanstack/react-query";
 import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
-import { eventTypes } from "@/data/catalog";
 import type { ContentPage } from "@/lib/content.functions";
 import { routeTree } from "@/routeTree.gen";
 import pagesJson from "@/server/content/pages.json";
@@ -17,7 +16,6 @@ const isPage = (raw: string) => {
   const path = raw.split("#")[0]!.replace(/\/+$/, "") || "/";
   const id = router.matchRoutes(path).at(-1)?.routeId;
   if (id === "/$city" || id === "/blog/$slug") return path in pages;
-  if (id === "/events/$type") return eventTypes.some((e) => `/events/${e.slug}` === path);
   return id !== undefined && id !== rootRouteId;
 };
 

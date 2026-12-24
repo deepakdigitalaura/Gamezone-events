@@ -6,13 +6,19 @@
 export const REDIRECTS: Record<string, string> = {
   "/birthday-party": "/events/birthdays",
   "/corporate-school-events": "/groups",
-  "/summer-camp-party": "/events/summer-camps",
-  "/graduation-party": "/events/graduations",
-  "/church-youth-group-party": "/events/youth-groups",
+  "/summer-camp-party": "/schools-camps",
+  "/graduation-party": "/groups",
+  "/church-youth-group-party": "/groups",
   "/video-tournaments": "/groups", // placeholder target, client to confirm
   // Ismail v2.8.1 URLs (his footer/nav) -> our routes.
   "/birthdays": "/events/birthdays",
   "/birthday-parties": "/events/birthdays", // Ismail v2.8.1 alias
+  // Old Lovable /events/$type pages (no Ismail equivalent) -> closest Ismail page.
+  "/events/corporate": "/corporate-events",
+  "/events/schools": "/schools-camps",
+  "/events/summer-camps": "/schools-camps",
+  "/events/graduations": "/groups",
+  "/events/youth-groups": "/groups",
   "/service-areas": "/locations",
   "/gaming-trailers": "/gaming-trucks",
   "/corporate-schools": "/groups",

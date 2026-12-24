@@ -14,7 +14,7 @@ const nav = [
 ] as const;
 
 const more = [
-  { to: "/events/$type", params: { type: "birthdays" }, label: "Birthday Parties" },
+  { to: "/events/birthdays", label: "Birthday Parties" },
   { to: "/events", label: "All events" },
   { to: "/locations", label: "Service Areas" },
   { to: "/faq", label: "FAQ" },

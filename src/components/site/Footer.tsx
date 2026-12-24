@@ -44,7 +44,7 @@ export function Footer() {
                 <Link to="/gaming-trucks">Gaming Trailers</Link>
               </li>
               <li>
-                <Link to="/events/$type" params={{ type: "birthdays" }}>
+                <Link to="/events/birthdays">
                   Birthday Parties
                 </Link>
               </li>

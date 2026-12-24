@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SITE } from "@/components/site/ContentPage";
-import { applyLive, eventTypes } from "@/data/catalog";
+import { applyLive } from "@/data/catalog";
 import { getLiveListings } from "@/lib/catalog.functions";
 
 // Public, indexable pages only (robots.txt excludes cart/book/admin/links).
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const { listings } = applyLive(await getLiveListings());
         const paths = [
           ...STATIC,
-          ...eventTypes.map((e) => `/events/${e.slug}`),
+          "/events/birthdays",
           ...listings.map((l) => `/rentals/${l.slug}`),
           ...Object.keys(pages).filter((p) => p !== "/blog"),
         ];
