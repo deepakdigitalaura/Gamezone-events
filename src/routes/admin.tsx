@@ -13,6 +13,7 @@ import {
   Circle,
   List,
   ListChecks,
+  BarChart3,
   Navigation,
   Rocket,
   CalendarCheck,
@@ -125,6 +126,7 @@ import {
 } from "@/lib/admin.functions";
 import { EVENT_TASKS, TASK_NAMES, type TaskTicks } from "@/lib/event-tasks";
 import { downloadCsv } from "@/lib/csv";
+import { LEAD_STAGES } from "@/lib/truck-pricing";
 import { money } from "@/lib/pricing";
 import { slotLabel } from "@/lib/truck-slots";
 import { useCatalog } from "@/lib/use-catalog";
@@ -175,6 +177,7 @@ type View =
   | "suggestions"
   | "maintenance"
   | "tasks"
+  | "reports"
   | "t-leads"
   | "t-coupons"
   | "t-checkout"
@@ -415,6 +418,7 @@ function Admin() {
           count: res.tasks.filter((t) => !t.doneAt).length,
           alert: res.tasks.some((t) => !t.doneAt && t.dueOn && t.dueOn < today()),
         },
+        { id: "reports", label: "Reports", icon: BarChart3 },
       ],
     },
     {
@@ -845,6 +849,60 @@ function Admin() {
                   ))}
                 </ul>
               )}
+            </Section>
+          )}
+
+          {view === "reports" && (
+            <Section
+              icon={BarChart3}
+              title="Reports"
+              tip="Leads by the form they came from and where each sits in the pipeline; money taken per month."
+            >
+              <Card
+                title="Money taken per month"
+                sub="Payments recorded minus refunds, by Toronto calendar month. Last 12 months."
+              >
+                <RevenueChart rows={res.revenue} />
+              </Card>
+              <Card
+                title="Leads by source and stage"
+                sub="Source = the form used (old website = imported from WordPress). Visit links (utm) are tracked on bookings, not leads."
+              >
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b text-left text-slate-500">
+                        <th className="py-2 pr-4 font-medium">Source</th>
+                        {LEAD_STAGES.map((st) => (
+                          <th key={st} className="py-2 pr-4 font-medium capitalize">
+                            {st}
+                          </th>
+                        ))}
+                        <th className="py-2 pr-4 font-medium">Total</th>
+                        <th className="py-2 font-medium">Won rate</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {res.pipeline.map((r) => (
+                        <tr key={r.source} className="border-b last:border-0">
+                          <td className="py-2 pr-4 font-medium capitalize text-slate-900">
+                            {r.source}
+                          </td>
+                          {LEAD_STAGES.map((st) => (
+                            <td key={st} className="py-2 pr-4">
+                              {r.stages[st] ?? 0}
+                            </td>
+                          ))}
+                          <td className="py-2 pr-4 font-semibold">{r.total}</td>
+                          <td className="py-2">
+                            {Math.round(((r.stages["won"] ?? 0) / r.total) * 100)}%
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
             </Section>
           )}
 
@@ -1552,6 +1610,67 @@ function UpcomingChart({ rows }: { rows: Row[] }) {
             />
             <Bar
               dataKey="bookings"
+              isAnimationActive={false}
+              fill="var(--primary)"
+              radius={[4, 4, 0, 0]}
+              maxBarSize={28}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}
+
+function RevenueChart({ rows }: { rows: Loaded["revenue"] }) {
+  const data = [...rows].reverse().map((r) => ({
+    ...r,
+    label: new Date(`${r.month}-15T12:00:00Z`).toLocaleDateString("en-CA", {
+      month: "short",
+      year: "2-digit",
+    }),
+  }));
+  return (
+    <div>
+      <p className="mb-4 text-sm text-slate-500">
+        <strong className="text-2xl font-bold text-slate-900">
+          {money(sum(rows.map((r) => r.net)))}
+        </strong>{" "}
+        net in 12 months · {money(rows[0]?.net ?? 0)} this month
+      </p>
+      <div className="h-64">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+            />
+            <Tooltip
+              cursor={{ fill: "var(--muted)" }}
+              content={({ active, payload }) => {
+                const p = payload?.[0]?.payload as (typeof data)[number] | undefined;
+                if (!active || !p) return null;
+                return (
+                  <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm shadow-lg">
+                    <p className="font-semibold text-slate-900">{p.label}</p>
+                    <p className="text-slate-600">
+                      {money(p.paid)} taken · {money(p.refunded)} refunded
+                    </p>
+                    <p className="font-semibold text-slate-900">{money(p.net)} net</p>
+                  </div>
+                );
+              }}
+            />
+            <Bar
+              dataKey="net"
               isAnimationActive={false}
               fill="var(--primary)"
               radius={[4, 4, 0, 0]}

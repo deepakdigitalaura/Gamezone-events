@@ -69,6 +69,7 @@ import {
   recentReleases,
   resolveMaintenance,
 } from "@/server/maintenance.server";
+import { leadPipeline, revenueByMonth } from "@/server/reports.server";
 import { addTask, deleteTask, listTasks, setTaskDone } from "@/server/tasks.server";
 
 type Db = Parameters<Parameters<typeof asStaff>[1]>[0];
@@ -207,6 +208,8 @@ export const getApprovalQueue = createServerFn({ method: "GET" }).handler(async 
       listings: await listingsForAdmin(db),
       payments: await paymentLedger(db),
       sources: await sourceReport(db),
+      pipeline: await leadPipeline(db),
+      revenue: await revenueByMonth(db),
       choices: await listingChoices(db),
       edits: (await recentEdits(db)).map(({ edit: e, by }) => ({
         id: e.id,
