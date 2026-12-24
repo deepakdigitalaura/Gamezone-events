@@ -39,6 +39,7 @@ import {
   listCoupons,
   listLeads,
   setLeadStage,
+  setLeadSupplier,
   rentalInquiryInput,
   saveAddonRules,
   saveAvailabilityLead,
@@ -61,7 +62,7 @@ import {
   upcomingBlocks,
   updateLead,
 } from "@/server/truck.server";
-import { checkoutOf, LEAD_STAGES } from "@/lib/truck-pricing";
+import { checkoutOf, LEAD_STAGES, SUPPLIER_STATUSES } from "@/lib/truck-pricing";
 import { torontoTime } from "@/lib/utils";
 
 type Fail = { ok: false; error: string };
@@ -406,6 +407,7 @@ async function leadsWithQuotes(db: Db) {
       data: JSON.stringify(l.data),
       createdAt: l.createdAt.toISOString(),
       updatedAt: l.updatedAt.toISOString(),
+      holdExpiresAt: l.holdExpiresAt?.toISOString() ?? null,
       quotes: qs
         .filter((q) => q.leadId === l.id)
         .map((q) => ({
@@ -494,3 +496,24 @@ export const saveLeadStage = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid(), stage: z.enum(LEAD_STAGES) }).parse(v),
   )
   .handler(({ data }) => staffOnly((db) => setLeadStage(db, data.id, data.stage).then(() => null)));
+
+export const saveLeadSupplier = createServerFn({ method: "POST" })
+  .validator((v: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        supplierStatus: z.enum(SUPPLIER_STATUSES),
+        holdExpiresAt: z.string().datetime({ offset: true }).nullable(),
+        supplierCost: z.number().nonnegative().max(100_000).nullable(),
+      })
+      .parse(v),
+  )
+  .handler(({ data }) =>
+    staffOnly((db) =>
+      setLeadSupplier(db, data.id, {
+        supplierStatus: data.supplierStatus,
+        holdExpiresAt: data.holdExpiresAt ? new Date(data.holdExpiresAt) : null,
+        supplierCost: data.supplierCost,
+      }).then(() => null),
+    ),
+  );

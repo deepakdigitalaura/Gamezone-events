@@ -289,3 +289,4 @@ export function truckDepositDue(total: number, depositFraction: number) {
 
 /** Staff lead pipeline, in order. */
 export const LEAD_STAGES = ["new", "contacted", "quoted", "won", "lost"] as const;
+export const SUPPLIER_STATUSES = ["not asked", "asked", "accepted", "declined"] as const;

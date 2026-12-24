@@ -1014,6 +1014,20 @@ export async function truckListingDetails(db: Db) {
 }
 
 /** Staff moves a lead along the pipeline; the visitor's own step/data stay untouched. */
+/** Staff-entered partner request fields; holdExpiresAt/supplierCost null = not known yet. */
+export async function setLeadSupplier(
+  db: Db,
+  id: string,
+  v: { supplierStatus: string; holdExpiresAt: Date | null; supplierCost: number | null },
+) {
+  const [row] = await db
+    .update(leads)
+    .set({ ...v, updatedAt: new Date() })
+    .where(eq(leads.id, id))
+    .returning({ id: leads.id });
+  if (!row) throw new Error("That lead no longer exists.");
+}
+
 export async function setLeadStage(db: Db, id: string, stage: string) {
   const [row] = await db
     .update(leads)

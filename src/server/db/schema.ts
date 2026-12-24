@@ -214,6 +214,10 @@ export const leads = pgTable("leads", {
   step: text("step").notNull().default("contact"),
   /** Staff pipeline: new → contacted → quoted → won / lost. Only staff change it. */
   stage: text("stage").notNull().default("new"),
+  /** Partner request (quote-only items): what the supplier said, how long they hold it, their cost. */
+  supplierStatus: text("supplier_status").notNull().default("not asked"),
+  holdExpiresAt: timestamp("hold_expires_at", { withTimezone: true }),
+  supplierCost: money("supplier_cost"),
   data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
   bookingId: uuid("booking_id").references(() => bookings.id),
   // Set only by the WordPress import; the unique key that makes a rerun a no-op.

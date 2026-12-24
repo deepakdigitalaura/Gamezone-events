@@ -33,6 +33,7 @@ import {
   saveGroupLead,
   saveLead,
   setLeadStage,
+  setLeadSupplier,
   updateLead,
   saveTruckDetails,
   saveTruckSettings,
@@ -536,6 +537,38 @@ describe("staff blocks and leads", () => {
     const [row] = await db.select().from(s.leads).where(eq(s.leads.id, id!));
     expect(row!.stage).toBe("contacted");
     await expect(setLeadStage(db, crypto.randomUUID(), "won")).rejects.toThrow();
+  });
+
+  it("partner request fields save on the lead and can be cleared", async () => {
+    const { id } = await saveLead(db, {
+      name: "Bo",
+      phone: "4375551235",
+      email: "bo@example.com",
+      city: "Toronto",
+    });
+    const hold = new Date("2026-11-05T17:00:00Z");
+    await setLeadSupplier(db, id!, {
+      supplierStatus: "accepted",
+      holdExpiresAt: hold,
+      supplierCost: 180.5,
+    });
+    let [row] = await db.select().from(s.leads).where(eq(s.leads.id, id!));
+    expect(row).toMatchObject({
+      supplierStatus: "accepted",
+      holdExpiresAt: hold,
+      supplierCost: 180.5,
+    });
+    await setLeadSupplier(db, id!, {
+      supplierStatus: "declined",
+      holdExpiresAt: null,
+      supplierCost: null,
+    });
+    [row] = await db.select().from(s.leads).where(eq(s.leads.id, id!));
+    expect(row).toMatchObject({
+      supplierStatus: "declined",
+      holdExpiresAt: null,
+      supplierCost: null,
+    });
   });
 
   it("group quote requests are saved as leads with their details", async () => {

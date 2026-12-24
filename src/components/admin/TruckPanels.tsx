@@ -19,13 +19,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { money } from "@/lib/pricing";
-import { LEAD_STAGES } from "@/lib/truck-pricing";
+import { LEAD_STAGES, SUPPLIER_STATUSES } from "@/lib/truck-pricing";
 import { gridTimes, slotLabel } from "@/lib/truck-slots";
 import {
   blockTruckTime,
   getTruckAdmin,
   saveTruckAddonRules,
   saveLeadStage,
+  saveLeadSupplier,
   saveTruckBuffer,
   saveTruckCheckout,
   saveTruckCoupon,
@@ -346,10 +347,84 @@ function LeadsPanel({ leads, onDone }: { leads: Lead[]; onDone: () => void }) {
             </div>
           </dl>
           <LeadProgress lead={open} />
+          <SupplierBox key={open.id} lead={open} onDone={onDone} />
           <QuoteBox lead={open} onDone={onDone} />
         </div>
       )}
     </Panel>
+  );
+}
+
+/** Partner request: supplier's answer, how long they hold the item, and what it costs us. */
+function SupplierBox({ lead, onDone }: { lead: Lead; onDone: () => void }) {
+  const { busy, error, run } = useSave(onDone);
+  const [status, setStatus] = useState(lead.supplierStatus);
+  // datetime-local wants local "YYYY-MM-DDTHH:mm".
+  const local = (iso: string | null) => {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+  };
+  const [hold, setHold] = useState(local(lead.holdExpiresAt));
+  const [cost, setCost] = useState(lead.supplierCost == null ? "" : String(lead.supplierCost));
+  const expired = lead.holdExpiresAt && new Date(lead.holdExpiresAt) < new Date();
+  return (
+    <div className="space-y-3 border-t border-border/60 pt-3">
+      <p className="font-semibold">Partner request</p>
+      {expired && lead.supplierStatus === "accepted" && (
+        <p className="text-sm font-semibold text-destructive">
+          Supplier hold expired {when(lead.holdExpiresAt!)} — ask them again.
+        </p>
+      )}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <L label="Supplier answer">
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            className="rounded-lg border border-border bg-background px-2 py-2 text-sm capitalize"
+          >
+            {SUPPLIER_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </L>
+        <L label="Hold expires">
+          <Input type="datetime-local" value={hold} onChange={(e) => setHold(e.target.value)} />
+        </L>
+        <L label="Supplier cost ($)">
+          <Input
+            type="number"
+            min={0}
+            step="0.01"
+            value={cost}
+            onChange={(e) => setCost(e.target.value)}
+          />
+        </L>
+      </div>
+      <Button
+        variant="outline"
+        disabled={busy}
+        onClick={() =>
+          void run(
+            () =>
+              saveLeadSupplier({
+                data: {
+                  id: lead.id,
+                  supplierStatus: status as (typeof SUPPLIER_STATUSES)[number],
+                  holdExpiresAt: hold ? new Date(hold).toISOString() : null,
+                  supplierCost: cost === "" ? null : Number(cost),
+                },
+              }),
+            "Partner request saved",
+          )
+        }
+      >
+        Save partner request
+      </Button>
+      {error && <p className="text-sm text-destructive">{error}</p>}
+    </div>
   );
 }
 
